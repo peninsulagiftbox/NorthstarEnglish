@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+import local.northstar.config.AccountContext;
 
 @Service
 public class CatalogReader {
@@ -125,7 +126,7 @@ public class CatalogReader {
         var metadata = jdbc.queryForMap("SELECT book_id AS bookId,sequence_no AS sequence,display_number AS displayNumber,kind,availability FROM lesson WHERE id=?", id);
         for (var entry : metadata.entrySet()) result.set(entry.getKey(), mapper.valueToTree(entry.getValue()));
         result.put("publicationState",v.get("publicationState").toString());result.put("contentReadiness",v.get("contentReadiness").toString());
-        result.put("hasHistoricalEvidence",jdbc.queryForObject("SELECT COUNT(*) FROM version_sentence_map m JOIN exercise_attempt a ON a.sentence_id=m.from_sentence_id AND a.version_id=m.from_version_id WHERE m.lesson_id=? AND m.to_version_id=? AND m.relation='equivalent' AND m.mapping_status='confirmed'",Integer.class,id,versionId)>0);
+        result.put("hasHistoricalEvidence",jdbc.queryForObject("SELECT COUNT(*) FROM version_sentence_map m JOIN exercise_attempt a ON a.sentence_id=m.from_sentence_id AND a.version_id=m.from_version_id WHERE m.lesson_id=? AND m.to_version_id=? AND m.relation='equivalent' AND m.mapping_status='confirmed' AND a.owner_key=?",Integer.class,id,versionId,AccountContext.requireId())>0);
         result.put("version", ((Number)v.get("version")).intValue()); result.put("releaseReady", (Boolean)v.get("releaseReady"));
         // No unsupported task UI for a content-only version; this is not a teaching-readiness claim.
         result.set("availableTasks", mapper.valueToTree(jdbc.queryForList("SELECT DISTINCT kind FROM exercise WHERE lesson_id=? AND version_id=? ORDER BY kind", String.class, id, versionId)));

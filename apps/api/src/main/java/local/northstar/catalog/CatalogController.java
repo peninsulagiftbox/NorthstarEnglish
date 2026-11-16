@@ -44,6 +44,7 @@ public class CatalogController {
     @GetMapping("/api/v1/lessons/{id}")
     public JsonNode lesson(@PathVariable String id, @RequestParam(required=false) String versionId) {
         ObjectNode result = reader.lesson(id, versionId);
+        jdbc.update("INSERT INTO assessment_observation(id,owner_key,version_id,kind) VALUES (?,?,?,'text')",java.util.UUID.randomUUID().toString(),local.northstar.config.AccountContext.requireId(),result.path("versionId").asText());
         var assets = jdbc.queryForList("SELECT a.id, a.license_id AS licenseId, a.source_kind AS sourceKind, a.storage_key AS storageKey, a.mime_type AS mimeType, a.byte_size AS byteSize, a.duration_ms AS durationMs, a.sha256, a.status FROM audio_asset a WHERE a.lesson_version_id = ? AND (a.lesson_version_id IN (SELECT id FROM lesson_version WHERE lesson_id='demo-01') OR a.license_id IN (SELECT id FROM content_license WHERE review_status='confirmed'))", result.path("versionId").asText());
         Map<String, Map<String, Object>> byId = new LinkedHashMap<>();
         Map<String,Long> durations = new LinkedHashMap<>();

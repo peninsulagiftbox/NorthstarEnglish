@@ -49,6 +49,16 @@ def grant(env):
                 sql(f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
             sql(f"GRANT INSERT, UPDATE ON {schema}.quiz_progress TO 'northstar_app'@'%';")
             print(f'{schema}: PASS，V007 测验/复习最小写权限；历史只追加。')
+        if sql(f"SELECT COUNT(*) FROM {schema}.flyway_schema_history WHERE version='14.01' AND success=1;") == '1':
+            sql(f"GRANT SELECT,INSERT,UPDATE ON {schema}.user_account TO 'northstar_app'@'%';")
+            sql(f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
+            sql(f"GRANT INSERT ON {schema}.user_setting TO 'northstar_app'@'%';")
+
+        if sql(f"SELECT COUNT(*) FROM {schema}.flyway_schema_history WHERE version='015.05' AND success=1;") == '1':
+            for table in ('step_progress','lesson_version_resume'):
+                sql(f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
+            for table in ('plan_instance','task_evidence','plan_progress_event','output_submission','output_assessment','attempt_context','assessment_session','assessment_submission','assessment_observation'):
+                sql(f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
 
 
 if __name__ == '__main__':

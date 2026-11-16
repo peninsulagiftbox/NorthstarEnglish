@@ -11,6 +11,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @EnabledIfEnvironmentVariable(named="NORTHSTAR_IMPORT_SAMPLE_ROOT", matches=".+")
 class ContentImportRecoveryIntegrationTest {
+    @org.junit.jupiter.api.BeforeEach void authenticated(){local.northstar.config.TestAccount.legacy();}
+    @org.junit.jupiter.api.AfterEach void clearAccount(){local.northstar.config.TestAccount.clear();}
     @Test void fileFailuresStalePlansEmptyExercisesAndVersionCas() throws Exception {
         assertNotEquals("3308", System.getenv("MYSQL_PORT"));
         var source = new DriverManagerDataSource("jdbc:mysql://127.0.0.1:" + System.getenv("MYSQL_PORT")

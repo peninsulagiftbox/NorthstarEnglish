@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -19,8 +20,11 @@ import tools.jackson.databind.node.ObjectNode;
 class AudioIntegrationTest {
     final ContentPublicationIntegrationTest f=new ContentPublicationIntegrationTest();
     JsonNode materials;String base;final HttpClient http=HttpClient.newHttpClient();
+    String cookie;
     @AfterEach void removeSyntheticCatalogRows()throws Exception {
         if(f.db==null)return;
+        // 10F browsing facts retain their source version; preserve this synthetic QA scene too.
+        if(f.db.queryForObject("SELECT COUNT(*) FROM assessment_observation o JOIN lesson_version v ON v.id=o.version_id WHERE v.lesson_id LIKE 'c1-%'",Integer.class)>0)return;
         f.tx.executeWithoutResult(status->{
             f.db.update("DELETE sr FROM study_resume sr JOIN lesson_version v ON v.id=sr.version_id AND v.lesson_id=sr.lesson_id WHERE v.lesson_id LIKE 'c1-%'");
             f.db.update("DELETE aa FROM audio_alignment aa JOIN lesson_version v ON v.id=aa.version_id WHERE v.lesson_id LIKE 'c1-%'");
@@ -78,7 +82,7 @@ class AudioIntegrationTest {
         assertEquals("PUBLISHED",f.service.execute(new ContentPublication.Request(UUID.randomUUID().toString(),"publish",lesson,version,current,hash,"synthetic-isolated-rule-test")).code());return hash;
     }
     HttpResponse<String> request(String path,String method,Object data,String revision)throws Exception {
-        var b=HttpRequest.newBuilder(URI.create(base+path));
+        var b=HttpRequest.newBuilder(URI.create(base+path)).header("Cookie",cookie);
         if(data!=null){b.header("Origin","http://127.0.0.1:"+System.getenv("WEB_PORT")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json");if(revision!=null)b.header("If-Match",revision);b.method(method,HttpRequest.BodyPublishers.ofString(f.json.writeValueAsString(data)));}
         return http.send(b.build(),HttpResponse.BodyHandlers.ofString());
     }
@@ -115,11 +119,12 @@ class AudioIntegrationTest {
         assertThrows(org.springframework.dao.DataAccessException.class,()->f.db.update("UPDATE sentence SET end_ms=start_ms WHERE id='c1-shared-v1-s1'"));
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(http,base);
             var lesson=get("/lessons/c1-shared?versionId=c1-shared-v1",200);assertEquals(12,lesson.path("sentences").size());assertEquals(1,lesson.path("audioAssets").size());assertEquals(800,lesson.path("sentences").get(0).path("startMs").asInt());
             assertNotEquals(lesson.path("fullAudioAssetId").asText(),get("/lessons/c1-shared",200).path("fullAudioAssetId").asText());
             String audio="/audio/c1-shared-v1-a1";
-            var bytes=http.send(HttpRequest.newBuilder(URI.create(base+audio)).build(),HttpResponse.BodyHandlers.ofByteArray());assertEquals(200,bytes.statusCode());assertEquals(material("shared-v1").path("sha256").asText(),ContentPackage.sha256(bytes.body()));
-            for(var entry:Map.of("bytes=0-31",206,"bytes=-32",206,"bytes=999999999-",416).entrySet())assertEquals(entry.getValue(),http.send(HttpRequest.newBuilder(URI.create(base+audio)).header("Range",entry.getKey()).build(),HttpResponse.BodyHandlers.discarding()).statusCode());
+            var bytes=http.send(HttpRequest.newBuilder(URI.create(base+audio)).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofByteArray());assertEquals(200,bytes.statusCode());assertEquals(material("shared-v1").path("sha256").asText(),ContentPackage.sha256(bytes.body()));
+            for(var entry:Map.of("bytes=0-31",206,"bytes=-32",206,"bytes=999999999-",416).entrySet())assertEquals(entry.getValue(),http.send(HttpRequest.newBuilder(URI.create(base+audio)).header("Cookie",cookie).header("Range",entry.getKey()).build(),HttpResponse.BodyHandlers.discarding()).statusCode());
             String key=f.db.queryForObject("SELECT storage_key FROM audio_asset WHERE id='c1-shared-v1-a1'",String.class);Path file=f.root.resolve(key);byte[] original=Files.readAllBytes(file);
             for(String invalid:List.of("missing.mp3","../../outside.mp3","%2e%2e/outside.mp3")) {
                 f.db.update("UPDATE audio_asset SET storage_key=? WHERE id='c1-shared-v1-a1'",invalid);assertEquals("AUDIO_UNAVAILABLE",get(audio,503).path("code").asText());assertEquals("unavailable",get("/lessons/c1-shared?versionId=c1-shared-v1",200).path("sentences").get(0).path("audio").path("status").asText());

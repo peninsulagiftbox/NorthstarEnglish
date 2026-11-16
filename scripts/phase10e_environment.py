@@ -20,7 +20,7 @@ def docker(*args, input=None):
     return subprocess.run(["docker", *args], input=input, capture_output=True, check=True).stdout
 
 
-def prepare(role):
+def prepare(role, project_identity=True):
     directory = STATE / role
     directory.mkdir(parents=True, exist_ok=True)
     state = directory / "state.json"
@@ -49,9 +49,10 @@ def prepare(role):
         except subprocess.CalledProcessError:
             time.sleep(.5)
     for schema in ["northstar_english", "northstar_phase01_test"]:
-        sql(role, f"CREATE DATABASE {schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
-            f"CREATE TABLE {schema}.project_identity(project_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,created_at DATETIME(3) NOT NULL DEFAULT (UTC_TIMESTAMP(3)));"
-            f"INSERT INTO {schema}.project_identity(project_key) VALUES ('northstar-english-local-v1');", bootstrap=True)
+        sql(role, f"CREATE DATABASE {schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;", bootstrap=True)
+        if project_identity:
+            sql(role, f"CREATE TABLE {schema}.project_identity(project_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,created_at DATETIME(3) NOT NULL DEFAULT (UTC_TIMESTAMP(3)));"
+                f"INSERT INTO {schema}.project_identity(project_key) VALUES ('northstar-english-local-v1');", bootstrap=True)
     for account in ["app", "migrator", "importer"]:
         sql(role, f"CREATE USER 'northstar_{account}'@'%' IDENTIFIED BY '{passwords[account]}';", bootstrap=True)
     sql(role, "SET GLOBAL log_bin_trust_function_creators=1;"
@@ -112,20 +113,22 @@ def grant(role, schemas=None):
               "knowledge_point", "exercise", "reading_question", "reading_option", "quiz_question",
               "knowledge_concept", "knowledge_concept_revision", "knowledge_occurrence", "legacy_knowledge_link",
               "exercise_sentence", "exercise_knowledge", "knowledge_projection", "exercise_set", "exercise_set_item",
-              "content_validation", "publication_audit", "import_batch", "import_entry"]
+              "content_validation", "publication_audit", "import_batch", "import_entry", "writing_task", "writing_source", "learning_plan", "learning_step", "learning_task", "step_dependency", "step_task"]
     for schema in schemas or ["northstar_english", "northstar_phase01_test"]:
         present = set(sql(role, f"SELECT table_name FROM information_schema.tables WHERE table_schema='{schema}'").decode().splitlines())
         sql(role, f"GRANT SELECT ON {schema}.* TO 'northstar_app'@'%'; REVOKE ALL PRIVILEGES ON {schema}.* FROM 'northstar_app'@'%'; GRANT SELECT ON {schema}.* TO 'northstar_app'@'%';")
-        for table in ("study_resume", "user_setting", "command_receipt", "study_stage", "exercise_draft",
+        for table in ("study_resume", "user_setting", "user_account", "command_receipt", "study_stage", "exercise_draft",
                       "review_item", "vocabulary_favorite", "reading_progress", "writing_draft", "personal_recording",
-                      "practice_progress", "quiz_progress", "concept_review_card"):
+                      "practice_progress", "quiz_progress", "concept_review_card", "step_progress", "lesson_version_resume"):
             if table in present:
                 sql(role, f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
+        if "auth_session" in present:
+            sql(role, f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
         for table in ("exercise_attempt", "learning_evidence", "study_event", "review_source", "reading_answer",
                       "writing_revision", "recording_observation", "quiz_run", "quiz_answer", "quiz_run_item",
                       "review_result", "attempt_knowledge", "concept_review_source", "concept_review_result",
                       "knowledge_concept", "knowledge_concept_revision", "knowledge_occurrence",
-                      "exercise_sentence", "exercise_knowledge", "legacy_knowledge_link"):
+                      "exercise_sentence", "exercise_knowledge", "legacy_knowledge_link", "plan_instance", "task_evidence", "plan_progress_event", "output_submission", "output_assessment", "attempt_context", "assessment_session", "assessment_observation", "assessment_submission"):
             if table in present:
                 sql(role, f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
         if "knowledge_projection" in present:

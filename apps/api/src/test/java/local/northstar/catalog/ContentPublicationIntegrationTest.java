@@ -14,6 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named="NORTHSTAR_DB_TEST",matches="1")
 class ContentPublicationIntegrationTest {
+    @org.junit.jupiter.api.BeforeEach void authenticated(){local.northstar.config.TestAccount.legacy();}
+    @org.junit.jupiter.api.AfterEach void clearAccount(){local.northstar.config.TestAccount.clear();}
     final JsonMapper json=JsonMapper.builder().build();
     JdbcTemplate db;TransactionTemplate tx;Path root;ContentPublication service;
     void setup(){

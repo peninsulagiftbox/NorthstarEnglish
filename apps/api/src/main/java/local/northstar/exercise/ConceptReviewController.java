@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import local.northstar.config.AccountContext;
 
 /** Cross-lesson concept review cards; visibility mirrors KnowledgeController so withdrawn lessons never leak content. */
 @RestController
@@ -53,7 +54,7 @@ public class ConceptReviewController {
     @GetMapping("/api/v1/concept-reviews/due")
     public Object due(@RequestParam(defaultValue="false") boolean all,@RequestParam(required=false) String cursor,@RequestParam(required=false) String limit) {
         int size=limit(limit);String[] after=cardCursor(cursor);
-        var args=new ArrayList<Object>();
+        var args=new ArrayList<Object>();args.add(AccountContext.requireId());
         String filter="";
         if(!all) {filter+=" AND r.due_at<=UTC_TIMESTAMP(3)";}
         if(after!=null) {filter+=" AND (r.due_at>FROM_UNIXTIME(?/1000) OR (r.due_at=FROM_UNIXTIME(?/1000) AND r.id>?))";args.add(Long.parseLong(after[0]));args.add(Long.parseLong(after[0]));args.add(after[1]);}
@@ -61,7 +62,7 @@ public class ConceptReviewController {
             +"r.prompt_kind AS promptKind,r.protocol_version AS protocolVersion,r.scheduler_version AS schedulerVersion,"
             +"c.id AS conceptId,c.kind,c.canonical_key AS canonicalKey,c.sense_key AS senseKey,rev.display_name AS displayName,rev.explanation "
             +"FROM concept_review_card r JOIN knowledge_concept c ON c.id=r.concept_id "+LATEST_REVISION+" "
-            +"WHERE r.status='pending' AND r.owner_key='local'"+filter+" ORDER BY r.due_at,r.id LIMIT ?",append(args,size));
+            +"WHERE r.status='pending' AND r.owner_key=?"+filter+" ORDER BY r.due_at,r.id LIMIT ?",append(args,size));
         for(var row:rows) row.put("visibleSourceCount",visibleSourceCount(row.get("id").toString()));
         var result=new LinkedHashMap<String,Object>();
         result.put("items",rows);
@@ -72,7 +73,7 @@ public class ConceptReviewController {
         return jdbc.queryForObject("SELECT COUNT(*) FROM concept_review_source s "
             +"JOIN exercise_attempt a ON a.id=s.attempt_id JOIN lesson l ON l.id=a.lesson_id "
             +"JOIN lesson_version v ON v.id=a.version_id AND v.lesson_id=l.id JOIN content_license lc ON lc.id=v.license_id "
-            +"WHERE s.card_id=? AND "+VISIBLE,Integer.class,cardId);
+            +"WHERE s.card_id=? AND s.owner_key=? AND a.owner_key=? AND "+VISIBLE,Integer.class,cardId,AccountContext.requireId(),AccountContext.requireId());
     }
     @GetMapping("/api/v1/concept-reviews/{id}")
     public Object card(@PathVariable String id) {
@@ -87,13 +88,13 @@ public class ConceptReviewController {
             +"r.prompt_kind AS promptKind,r.protocol_version AS protocolVersion,r.scheduler_version AS schedulerVersion,r.created_at AS createdAt,"
             +"c.id AS conceptId,c.kind,c.canonical_key AS canonicalKey,c.sense_key AS senseKey,rev.display_name AS displayName,rev.explanation "
             +"FROM concept_review_card r JOIN knowledge_concept c ON c.id=r.concept_id "+LATEST_REVISION+" "
-            +"WHERE r.id=? AND r.owner_key='local'",id);
+            +"WHERE r.id=? AND r.owner_key=?",id,AccountContext.requireId());
     }
     @GetMapping("/api/v1/concept-reviews/{id}/sources")
     public Object sources(@PathVariable String id,@RequestParam(required=false) String cursor,@RequestParam(required=false) String limit) {
         if(cardRows(id).isEmpty()) throw notFound();
         int size=limit(limit);String after=cursor(cursor);
-        var args=new ArrayList<Object>();args.add(id);
+        var args=new ArrayList<Object>();args.add(id);args.add(AccountContext.requireId());args.add(AccountContext.requireId());
         String filter="";
         if(after!=null) {
             int split=after.indexOf(':');
@@ -113,7 +114,7 @@ public class ConceptReviewController {
             +"JOIN knowledge_occurrence o ON o.id=s.occurrence_id "
             +"JOIN lesson l ON l.id=a.lesson_id JOIN lesson_version v ON v.id=a.version_id AND v.lesson_id=l.id JOIN content_license lc ON lc.id=v.license_id "
             +"LEFT JOIN sentence os ON os.id=o.sentence_id AND os.lesson_version_id=o.version_id "
-            +"WHERE s.card_id=?"+filter+" ORDER BY s.attempt_id,s.occurrence_id LIMIT ?",append(args,size));
+            +"WHERE s.card_id=? AND s.owner_key=? AND a.owner_key=?"+filter+" ORDER BY s.attempt_id,s.occurrence_id LIMIT ?",append(args,size));
         // Restricted rows lose their internal cursor key during response-field pruning.
         String nextCursor=rows.size()==size?rows.getLast().get("cursorKey").toString():null;
         var items=new ArrayList<Map<String,Object>>();
@@ -137,7 +138,8 @@ public class ConceptReviewController {
         return commands.command(value.eventId,"concept-review-rating:"+id,value,()->{
             time(value.clientOccurredAt);
             if(!value.answerRevealed || !Set.of("again","good").contains(value.rating)) throw invalid("请先翻卡，再选择真实的人工自评。");
-            var rows=jdbc.queryForList("SELECT * FROM concept_review_card WHERE id=? AND owner_key='local' FOR UPDATE",id);
+            String owner=AccountContext.requireId();
+            var rows=jdbc.queryForList("SELECT * FROM concept_review_card WHERE id=? AND owner_key=? FOR UPDATE",id,owner);
             if(rows.isEmpty()) throw notFound();
             var row=rows.getFirst();
             if(!"pending".equals(row.get("status").toString())) throw conflict("此卡当前不可复习。");
@@ -145,20 +147,21 @@ public class ConceptReviewController {
             Instant now=clock.instant(),due=row.get("due_at") instanceof Timestamp t ? t.toInstant() : ((LocalDateTime)row.get("due_at")).toInstant(ZoneOffset.UTC);
             if(due.isAfter(now)) throw conflict("此卡尚未到期，请到期后再复习。");
             int reps=((Number)row.get("reps")).intValue();Instant next=SimpleScheduler.next(clock,value.rating,reps);
-            jdbc.update("INSERT INTO concept_review_result(event_id,card_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at) VALUES (?,?,?,?,?,?,?)",
-                    value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt);
-            if(jdbc.update("UPDATE concept_review_card SET due_at=?,reps=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND row_version=?",
-                    Timestamp.from(next),value.rating.equals("good")?reps+1:0,id,value.rowVersion)!=1) throw conflict("此卡已被另一页面更新，请重新读取；原操作未计数。");
+            jdbc.update("INSERT INTO concept_review_result(event_id,card_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at,owner_key) VALUES (?,?,?,?,?,?,?,?)",
+                    value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt,owner);
+            if(jdbc.update("UPDATE concept_review_card SET due_at=?,reps=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND owner_key=? AND row_version=?",
+                    Timestamp.from(next),value.rating.equals("good")?reps+1:0,id,owner,value.rowVersion)!=1) throw conflict("此卡已被另一页面更新，请重新读取；原操作未计数。");
             return mapper.valueToTree(Map.of("eventId",value.eventId,"nextDueAt",next.toString(),"rowVersion",value.rowVersion+1,"origin","self_rating","schedulerVersion","simple_v1"));
         });
     }
     @GetMapping("/api/v1/concept-reviews/{id}/results")
     public Object history(@PathVariable String id) {
         if(cardRows(id).isEmpty()) throw notFound();
+        if(cardRows(id).isEmpty()) throw notFound();
         return jdbc.queryForList("SELECT event_id AS eventId,rating,origin,next_due_at AS nextDueAt,previous_due_at AS previousDueAt,"
-            +"previous_row_version AS previousRowVersion,recorded_at AS recordedAt FROM concept_review_result WHERE card_id=? ORDER BY recorded_at DESC,event_id",id);
+            +"previous_row_version AS previousRowVersion,recorded_at AS recordedAt FROM concept_review_result WHERE card_id=? AND owner_key=? ORDER BY recorded_at DESC,event_id",id,AccountContext.requireId());
     }
-    private Object[] append(List<Object> args,Object extra) {args.add(extra);return args.toArray();}
+    private Object[] append(List<Object> args,Object limit) {args.add(limit);return args.toArray();}
     @ExceptionHandler(ExerciseController.Failure.class)
     public ProblemDetail failure(ExerciseController.Failure error,HttpServletRequest request) {return local.northstar.common.ApiProblems.problem(HttpStatus.valueOf(error.status),error.code,error.getMessage(),request.getRequestURI());}
     public record ConceptRating(@NotBlank String eventId,@Min(1) long rowVersion,@NotBlank String rating,boolean answerRevealed,@NotBlank @Size(max=40) String clientOccurredAt) {}

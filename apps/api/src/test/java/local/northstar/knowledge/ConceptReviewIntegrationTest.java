@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -30,7 +31,7 @@ class ConceptReviewIntegrationTest {
         "quiz_set_no_delete","quiz_item_no_delete"};
     private final JsonMapper mapper=JsonMapper.builder().build();
     private final HttpClient http=HttpClient.newHttpClient();
-    private JdbcTemplate admin;private String base;
+    private JdbcTemplate admin;private String base;private String cookie;private String ownerId;
 
     @Test void conceptCardsCollectCrossLessonSourcesAndRateWithCas() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
@@ -41,6 +42,9 @@ class ConceptReviewIntegrationTest {
             admin=new JdbcTemplate(app.getBean(org.flywaydb.core.Flyway.class).getConfiguration().getDataSource());
             assertEquals(System.getenv("NORTHSTAR_EXPECTED_DB_UUID"),admin.queryForObject("SELECT @@server_uuid",String.class));
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            var session=TestSession.registerSession(http,base);
+            cookie=session.cookie();
+            ownerId=session.accountId();
             fixture(A,1,4,Map.of(3,"The bank opens beside the garden gate."));
             fixture(B,1,3,Map.of(2,"The bank keeps the town's money safe."));
             exercises();
@@ -64,7 +68,7 @@ class ConceptReviewIntegrationTest {
 
     private String collectSources() throws Exception {
         attemptReading("cr-read-1",A,AV,"cr1-a",UUID.randomUUID().toString());
-        var cards=admin.queryForList("SELECT id FROM concept_review_card WHERE concept_id=? AND owner_key='local'",CONCEPT);
+        var cards=admin.queryForList("SELECT id FROM concept_review_card WHERE concept_id=? AND owner_key=?",CONCEPT,ownerId);
         assertEquals(1,cards.size(),"two registrations of one concept must not create two cards");
         String card=cards.getFirst().get("id").toString();
         assertEquals(1,sources(card).size());
@@ -457,8 +461,8 @@ class ConceptReviewIntegrationTest {
     }
     private JsonNode json(HttpResponse<String> response) throws Exception {return mapper.readTree(response.body());}
     private HttpResponse<String> send(String path,String body) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create(base+path)).header("Origin","http://127.0.0.1:3196")
-            .header("X-Northstar-Request","local-workspace").header("Content-Type","application/json")
+        return http.send(HttpRequest.newBuilder(URI.create(base+path)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3196"))
+            .header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie)
             .method(body==null?"GET":"POST",body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());
     }
 }

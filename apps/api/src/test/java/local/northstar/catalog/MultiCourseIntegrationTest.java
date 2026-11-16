@@ -6,6 +6,7 @@ import java.net.http.*;
 import java.nio.file.*;
 import java.util.*;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -20,6 +21,7 @@ class MultiCourseIntegrationTest {
     private final HttpClient http=HttpClient.newHttpClient();
     private String base;
     private JdbcTemplate admin;
+    private String cookie;
 
     @Test void realMultiLessonVersionsParagraphsPaginationAccessAndStartupProtection() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
@@ -30,6 +32,7 @@ class MultiCourseIntegrationTest {
             admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             assertEquals(expected,admin.queryForObject("SELECT @@server_uuid",String.class));
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(http,base);
             var demoBefore=admin.queryForList("SELECT * FROM sentence WHERE lesson_id='demo-01' ORDER BY id");
             var historyBefore=admin.queryForList("SELECT * FROM command_receipt ORDER BY event_id");
             Object pointer=admin.queryForObject("SELECT current_version_id FROM lesson WHERE id='demo-01'",String.class);
@@ -134,7 +137,7 @@ class MultiCourseIntegrationTest {
     }
     private JsonNode get(String path,int status)throws Exception {var r=send(path,null);assertEquals(status,r.statusCode(),path);return json.readTree(r.body());}
     private HttpResponse<byte[]> send(String path,String range)throws Exception {
-        var r=HttpRequest.newBuilder(URI.create(base+path));if(range!=null)r.header("Range",range);
+        var r=HttpRequest.newBuilder(URI.create(base+path)).header("Cookie",cookie);if(range!=null)r.header("Range",range);
         return http.send(r.build(),HttpResponse.BodyHandlers.ofByteArray());
     }
 }

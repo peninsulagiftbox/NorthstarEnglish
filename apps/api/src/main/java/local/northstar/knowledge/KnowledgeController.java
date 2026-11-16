@@ -3,6 +3,7 @@ package local.northstar.knowledge;
 import java.util.*;
 import jakarta.servlet.http.HttpServletRequest;
 import local.northstar.common.ApiProblems;
+import local.northstar.config.AccountContext;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.web.bind.annotation.*;
@@ -91,7 +92,7 @@ public class KnowledgeController {
         int size=limit(limit);String after=cursor(cursor);
         if(versionId!=null && !versionId.matches("[A-Za-z0-9_-]{1,64}")) throw notFound();
         if(lessonId!=null && !lessonId.matches("[A-Za-z0-9_-]{1,64}")) throw notFound();
-        var args=new ArrayList<Object>();args.add(id);
+        var args=new ArrayList<Object>();args.add(AccountContext.requireId());args.add(id);
         String filter="";
         if(after!=null) {filter+=" AND o.id>?";args.add(after);}
         if(versionId!=null) {filter+=" AND o.version_id=?";args.add(versionId);}
@@ -105,7 +106,7 @@ public class KnowledgeController {
                 +"CASE WHEN "+when+" AND o.scope='sentence' THEN s.text END AS sentenceText,"
                 +"CASE WHEN "+when+" THEN CAST(o.usage_json AS CHAR CHARACTER SET utf8mb4) END AS usageJson,"
                 +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM exercise_knowledge ek WHERE ek.occurrence_id=o.id) END AS exerciseCount,"
-                +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM attempt_knowledge ak JOIN exercise_attempt a ON a.id=ak.attempt_id WHERE ak.occurrence_id=o.id AND a.correct=FALSE) END AS wrongAttemptCount,"
+                +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM attempt_knowledge ak JOIN exercise_attempt a ON a.id=ak.attempt_id WHERE ak.occurrence_id=o.id AND a.correct=FALSE AND a.owner_key=?) END AS wrongAttemptCount,"
                 +"CASE WHEN "+when+" THEN o.created_at END AS createdAt "
                 +"FROM knowledge_occurrence o "
                 +"JOIN lesson_version v ON v.id=o.version_id JOIN lesson l ON l.id=o.lesson_id "

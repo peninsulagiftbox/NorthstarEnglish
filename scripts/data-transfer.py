@@ -26,7 +26,7 @@ def load_snapshot(path):
     if digest(envelope['payloadJson'].encode()) != envelope['sha256']:
         raise ValueError('校验和不匹配')
     payload = json.loads(envelope['payloadJson'])
-    if payload['project'] != local.IDENTITY or payload['owner'] != 'local' or payload['schemaVersion'] not in {'008', '009.04', '009.05', '009.14', '009.15', '010.06', '011.09', '012.01', '012.02', '012.03', '012.04', '012.05', '012.06', '012.07', '012.08', '012.09', '012.10', '012.11', '012.12', '013.02', '013.04'}:
+    if payload['project'] != local.IDENTITY or payload['owner'] != 'local' or payload['schemaVersion'] not in {'008', '009.04', '009.05', '009.14', '009.15', '010.06', '011.09', '012.01', '012.02', '012.03', '012.04', '012.05', '012.06', '012.07', '012.08', '012.09', '012.10', '012.11', '012.12', '013.02', '013.04', '015.05'}:
         raise ValueError('版本或归属不匹配')
     return envelope, payload
 
@@ -321,6 +321,17 @@ def main():
         rows = data['rows']
         if table == 'writing_revision':
             rows = sorted(rows, key=lambda r: (r[data['columns'].index('task_id')], int(r[data['columns'].index('version_no')])))
+        if table == 'output_submission':
+            # UUID order does not preserve the immutable parent submission chain.
+            by_id = {row[data['columns'].index('id')]: row for row in rows}
+            rows = []
+            while by_id:
+                ready = [key for key, row in by_id.items() if row[data['columns'].index('parent_submission_id')] not in by_id]
+                if not ready:
+                    raise ValueError('输出提交父链存在循环；保留未完成恢复目标')
+                for key in sorted(ready):
+                    rows.append(by_id.pop(key))
+
         for original in rows:
             values = list(original)
             if table == 'lesson':
@@ -352,12 +363,14 @@ def main():
             write(target_file, source_file.read_bytes())
     grants = [f"GRANT SELECT ON `{target}`.* TO 'northstar_app'@'%'; GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON `{target}`.* TO 'northstar_migrator'@'%';"]
     # Keep immutable history read-only. Runtime writes use the same table policy as the main instance.
-    for table in ('study_resume','user_setting','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card'):
-        grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`{table}` TO 'northstar_app'@'%';")
-    for table in ('exercise_attempt','learning_evidence','study_event','review_source','reading_answer','writing_revision','recording_observation','quiz_run','quiz_answer','quiz_run_item','review_result','attempt_knowledge','concept_review_source','concept_review_result'):
-        grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+    for table in ('study_resume','user_setting','user_account','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card','step_progress','lesson_version_resume'):
+        if table in payload['tables']: grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+    if 'auth_session' in payload['tables']:
+        grants.append(f"GRANT SELECT,INSERT,UPDATE,DELETE ON `{target}`.`auth_session` TO 'northstar_app'@'%';")
+    for table in ('exercise_attempt','learning_evidence','study_event','review_source','reading_answer','writing_revision','recording_observation','quiz_run','quiz_answer','quiz_run_item','review_result','attempt_knowledge','concept_review_source','concept_review_result','plan_instance','task_evidence','plan_progress_event','output_submission','output_assessment','attempt_context','assessment_session','assessment_observation','assessment_submission'):
+        if table in payload['tables']: grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
     for table in ('knowledge_concept','knowledge_concept_revision','knowledge_occurrence','exercise_sentence','exercise_knowledge','legacy_knowledge_link'):
-        grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+        if table in payload['tables']: grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
     grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`knowledge_projection` TO 'northstar_app'@'%';")
     target_sql('\n'.join(grants))
     print('PASS: 逐表行数与媒体哈希通过，恢复到全新隔离库 ' + target + '；没有修改当前库。')

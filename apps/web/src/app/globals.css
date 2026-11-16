@@ -34,6 +34,16 @@
 .login-submit:hover { background:#06695d; box-shadow:0 9px 20px #087f702b; transform:translateY(-1px); }
 .login-submit:hover span { transform:translateX(3px); }
 .login-submit:active { background:#05594f; transform:translateY(0); }
+.auth-form { display:grid; gap:14px; }
+.auth-form label { display:grid; gap:6px; color:#43556a; font-size:12px; font-weight:600; }
+.auth-form input { width:100%; min-height:44px; padding:0 12px; border:1px solid #d9e1df; border-radius:9px; background:#fff; color:var(--text); }
+.auth-form label small { color:#84909c; font-size:10px; font-weight:400; }
+.auth-form .login-submit { width:100%; margin-top:4px; }
+.auth-error { margin:0; color:#a32d2d; font-size:12px; }
+.auth-switch { width:100%; min-height:42px; border-color:#d6e5de; color:#176c5c; }
+.topbar-actions { display:flex; align-items:center; gap:12px; }
+.topbar-actions button { padding:5px 9px; font-size:11px; }
+.app-loading { display:grid; place-items:center; height:100dvh; color:var(--muted); }
 .login-divider { display:flex; align-items:center; gap:14px; margin:27px 0 22px; color:#96a0ad; font-size:11px; }
 .login-divider::before,.login-divider::after { content:""; height:1px; flex:1; background:#e3e8e6; }
 .login-local-note { display:flex; align-items:flex-start; gap:12px; padding:15px 16px; border:1px solid #e4eae6; border-radius:11px; background:#fff; }

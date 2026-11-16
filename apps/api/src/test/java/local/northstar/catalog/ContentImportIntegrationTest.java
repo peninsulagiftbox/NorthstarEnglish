@@ -12,6 +12,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @EnabledIfEnvironmentVariable(named="NORTHSTAR_IMPORT_SAMPLE_ROOT", matches=".+")
 class ContentImportIntegrationTest {
+    @org.junit.jupiter.api.BeforeEach void authenticated(){local.northstar.config.TestAccount.legacy();}
+    @org.junit.jupiter.api.AfterEach void clearAccount(){local.northstar.config.TestAccount.clear();}
     @Test void isolatedImportLifecycle() throws Exception {
         String port = System.getenv("MYSQL_PORT");
         assertNotEquals("3308", port);

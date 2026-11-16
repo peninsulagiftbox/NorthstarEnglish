@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@/lib/api/client';
 import { getPreferences } from '@/lib/api/settings';
 import type { Preferences } from '@/lib/api/settings';
-import { getLesson, getResume, saveResume } from '@/lib/api/catalog';
+import { getLesson, getVersionResume, saveResume } from '@/lib/api/catalog';
 import type { Checkpoint, Lesson, Resume } from '@/lib/api/catalog';
 import { lessonHref, resolveContext } from './context';
 import { Button, Message } from '@/components/ui/Primitives';
@@ -36,7 +36,9 @@ function VersionedLessonProvider({ lessonId, versionId, children }: { lessonId: 
   const queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     let active = true;
-    Promise.all([getLesson(lessonId, versionId ?? undefined), pendingResumeWrite.then(() => getResume()).then(resume => ({ resume, failed: false })).catch(() => ({ resume: null, failed: true })), getPreferences().catch(() => null)]).then(([lesson, result, preferences]) => {
+    Promise.all([getLesson(lessonId, versionId ?? undefined), getPreferences().catch(() => null)]).then(async ([lesson, preferences]) => {
+      await pendingResumeWrite;
+      const result = await getVersionResume(lesson.id, lesson.versionId).then(resume => ({ resume, failed: false })).catch(() => ({ resume: null, failed: true }));
       if (!active) return;
       if (!lesson.sentences.length) { setError(new Error('本课暂无可浏览句子。')); return; }
       revision.current = result.failed ? null : result.resume?.rowVersion ?? 0;

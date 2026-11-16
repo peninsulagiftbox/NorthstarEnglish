@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.*;
 import local.northstar.NorthstarApplication;
 import local.northstar.exercise.QuizSets;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -29,7 +30,7 @@ class KnowledgeSourcesIntegrationTest {
         "quiz_set_no_delete","quiz_item_no_delete"};
     private final JsonMapper mapper=JsonMapper.builder().build();
     private final HttpClient http=HttpClient.newHttpClient();
-    private JdbcTemplate admin;private String base;
+    private JdbcTemplate admin;private String base;private String cookie;
     private String demoVersion,demoSentence,demoEvent,readEvent,quizEvent;
 
     @Test void registeredRelationsFreezeIntoAttemptEvidenceAndVisibility() throws Exception {
@@ -40,6 +41,7 @@ class KnowledgeSourcesIntegrationTest {
             admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             assertEquals(System.getenv("NORTHSTAR_EXPECTED_DB_UUID"),admin.queryForObject("SELECT @@server_uuid",String.class));
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(http,base);
             fixture(A,2,12,Map.of(3,"The bank opens beside the garden gate.",7,"Parents look after the community garden.",
                 9,"There is a bench near the gate.",12,"In spite of the rain, we met."));
             fixture(B,3,24,Map.of(5,"We sat on the bank of the river.",6,"The bank keeps the town's money safe."));
@@ -457,8 +459,8 @@ class KnowledgeSourcesIntegrationTest {
 
     private JsonNode json(HttpResponse<String> response) throws Exception {return mapper.readTree(response.body());}
     private HttpResponse<String> send(String path,String body) throws Exception {
-        return http.send(HttpRequest.newBuilder(URI.create(base+path)).header("Origin","http://127.0.0.1:3196")
-            .header("X-Northstar-Request","local-workspace").header("Content-Type","application/json")
+        return http.send(HttpRequest.newBuilder(URI.create(base+path)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3196"))
+            .header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie)
             .method(body==null?"GET":"POST",body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());
     }
 }

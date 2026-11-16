@@ -26,14 +26,14 @@ class DatabaseIntegrationTest {
             var runtime = context.getBean(JdbcTemplate.class);
             try (var connection = flyway.getConfiguration().getDataSource().getConnection();
                  var statement = connection.createStatement()) {
-                statement.executeUpdate("UPDATE user_setting SET timezone = 'Europe/London', row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3) WHERE owner_key = 'local'");
+                statement.executeUpdate("UPDATE user_setting SET timezone = 'Europe/London', row_version = row_version + 1, updated_at = UTC_TIMESTAMP(3) WHERE owner_key = '00000000-0000-4000-8000-000000000001'");
             }
-            var before = runtime.queryForMap("SELECT * FROM user_setting WHERE owner_key = 'local'");
+            var before = runtime.queryForMap("SELECT * FROM user_setting WHERE owner_key = '00000000-0000-4000-8000-000000000001'");
             assertEquals("Europe/London", before.get("timezone"));
             assertEquals(0, flyway.migrate().migrationsExecuted);
-            assertEquals(before, runtime.queryForMap("SELECT * FROM user_setting WHERE owner_key = 'local'"));
+            assertEquals(before, runtime.queryForMap("SELECT * FROM user_setting WHERE owner_key = '00000000-0000-4000-8000-000000000001'"));
             assertThrows(org.springframework.dao.DataAccessException.class,
-                    () -> runtime.update("DELETE FROM user_setting WHERE owner_key = 'local'"));
+                    () -> runtime.update("DELETE FROM user_setting WHERE owner_key = '00000000-0000-4000-8000-000000000001'"));
             assertEquals(1, runtime.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success = TRUE AND version = '001'", Integer.class));
             var forbidden = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/health"))
                     .header("Origin", "https://untrusted.example").build(), HttpResponse.BodyHandlers.ofString());
