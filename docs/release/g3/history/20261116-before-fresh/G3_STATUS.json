@@ -1,0 +1,21 @@
+{
+  "G3_PREPARATION": "PASS",
+  "TARGET_MIGRATION": "NOT_VERIFIED",
+  "BACKUP_RESTORE": "NOT_VERIFIED",
+  "CONTENT_LEGALITY": "PENDING",
+  "REAL_DEVICE": "PENDING",
+  "G3_RC": "BLOCKED",
+  "DEPLOYMENT_AUTHORIZATION": "NOT_GRANTED",
+  "DEPLOYMENT": "NOT_EXECUTED",
+  "REAL_LEARNING": "NOT_EXECUTED",
+  "G3_FINAL": "BLOCKED",
+  "preparationScope": "authorized environment audit, architecture, synthetic rehearsal and review materials only",
+  "syntheticBackupRestore": "PASS",
+  "reason": [
+    "PERSONAL_TARGET_HISTORY_NOT_VERIFIED",
+    "CONTENT_RIGHTS_AND_HUMAN_REVIEW_PENDING",
+    "REAL_SAFARI_MICROPHONE_PENDING",
+    "PERSONAL_OPERATIONS_NOT_INSTALLED_OR_VERIFIED"
+  ],
+  "finalProductAccepted": false
+}

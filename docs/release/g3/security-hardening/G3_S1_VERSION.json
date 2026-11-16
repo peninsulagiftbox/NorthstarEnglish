@@ -1,0 +1,45 @@
+{
+  "version": "G3-S1-20261116.1",
+  "candidate": {
+    "manifestSha256": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+    "sourceFiles": 667,
+    "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+    "webBuildId": "aBTmXloOWxhDVxC7oGAjD"
+  },
+  "installerScriptManifestSha256": "d9918827d7d9691ff59f423eb347d83962331a3329b75a393a4b873eab3a4702",
+  "installerFiles": {
+    "scripts/g3/browser-smoke.py": "3d489aff984dd15249e6c41eca1382a039489da09af843896826d9aa175260ca",
+    "scripts/g3/check-fresh-constraints.py": "0e0ef54b49b2613804fa57e6a55cb941356eb274e500bb555d5cad4213dbfa46",
+    "scripts/g3/fresh-browser-smoke.py": "2ec66059d3c29c35b56a76e9428f57bc8f3e81e73b47669fe3cca0e8c7c7aa48",
+    "scripts/g3/fresh-install-rehearsal.py": "05f1b3ee53d756afd7c64b34c3392093d209da75adba3f7dbda1f7fe270443cd",
+    "scripts/g3/fresh-route.py": "c54502e4ab01f6c0bedd6a746ac6f8722a4f7572ed5d44520bb636421f797f0d",
+    "scripts/g3/operations-rehearsal.py": "239bb70714d1f6c561ab80483ff181dc4dc70265c252670599918984bf20de1d",
+    "scripts/g3/package-evidence.py": "0e031d44ab5dac60cb721c5509005fe87660f229ec1be27124908df2bfb416ce",
+    "scripts/g3/package-fresh-evidence.py": "1f6f185e6c393d1221a9b471827a9017deaf39eddaa19b5f400c82996e26346f",
+    "scripts/g3/personal-beta.py": "b458de979da77e14d48960f3c423faa7fc9f9ca88d0d5ac4d415bd0d7657a6d8",
+    "scripts/g3/rehearse.py": "2aecef94538be64f5a6d6469639f05f884ae80efb06b476219ac3d0123bb1a3f",
+    "scripts/g3/security.py": "1a9c40a7e4b9d958378fae0045e4e282541f3f3459030874c6199f0bb4500765",
+    "scripts/g3/service-runner.py": "7ce28ab011884872cfcb5a2911f102015302a160552347297f52fd532c3d7451",
+    "scripts/g3/FreshMigrate.java": "deda2cfb157a3b52b8dde08f2267ae0930a8b381ec1e43683b88003bdbfb4460",
+    "scripts/g3/Backup.command": "667e4589ee9dd779550ab48b4e76dc19cb53c91b9063187eb3826add052b8a60",
+    "scripts/g3/Install.command": "5ea08b1979c57f35e69392a5ce103e8d036d1a683b3f3362923c7bea078ca5ca",
+    "scripts/g3/Logs.command": "1a3b236465105330a0875b025f4e29d71e33ae5d7219ec164c2b8ece186266e5",
+    "scripts/g3/Restore.command": "b0ad6c98c013b572af81f2323d2049c760b63dcf9ffd635c820c0b782c96da40",
+    "scripts/g3/Start.command": "1a696872e49c2a6d19b5946581b5b40fb4c1a25df3bda92cc6838ac7150bf9ab",
+    "scripts/g3/Status.command": "82103666beccc0dea285a3d0b8a69ea0f843e09aab885084ca62ad2c206df0fa",
+    "scripts/g3/Stop.command": "19e3ee568409af4d7947a478b782158ca82181be21a88fd174ff861c6dd99bbe",
+    "scripts/r3-db-g2/verify.py": "9da7a5d56342b6ed5b63c5cb9580b31e44c5bea1a032cdacdb1e2c21d038229b",
+    "scripts/r3-db-g2/permissions.py": "cde06c4f321027d68711a194a63da7c5c2d030ab3a96ddba286fa17fa750a1ee",
+    "database/fresh-install/V000__project_identity.sql": "d4509d9ded5dc6166bcc0b11cad2c2356a9c26e22d290633ac88cb7e7cdb6273"
+  },
+  "freshMigrationManifestCanonicalSha256": "fa389376c8a854a85d59708872e994a6dbcfd9395d6c9db656e8e474ce92a011",
+  "freshMigrationManifestFileSha256": "40a6bcc59aac0f58db25459c1cdecb716b8c15a38d911a58eb186a267adc37d9",
+  "testFiles": {
+    "tests/g3/security/browser_retest.py": "2cef1c0468725596a74e5085d36809055d113d8a2bbcca4e82fbca84d42348e9",
+    "tests/g3/security/database_checks.py": "a5596b616292ec55793950893823a142eddd27450442d1b44c825ddf629cb2b2",
+    "tests/g3/security/full_retest.py": "184d0029a5f509b746c5240d1abc6c244517ff23b2c5606c586e4a956b022ca1",
+    "tests/g3/security/guard_regression.py": "414e1d9c0c95c09d8b58826ba42966c79959a50faca1b6cbd46ffce70045222d",
+    "tests/g3/security/regression.py": "f38f47cd3dcd48e4f1a81ef4176c7258208cc293d4813416f9a0bc2782009255",
+    "tests/g3/security/verify_evidence.py": "9b40c48fafd3c2b5323111ee8897b0c45784b69b1f2f1abca7ea84507959ab29"
+  }
+}
