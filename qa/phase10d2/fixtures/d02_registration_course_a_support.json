@@ -1,0 +1,14 @@
+{
+  "reviewer": "qa-fixture-reviewer",
+  "versionId": "qa-ver-a1",
+  "note": "QA 原创合成：为 D02 F-04 增补一个仅含 support 关联的练习；所有文本为合成测试内容",
+  "concepts": [],
+  "occurrences": [],
+  "legacyLinks": [],
+  "exerciseSentences": [
+    {"exerciseId": "qa-ex-support-only", "sentenceId": "qa-sa-008", "role": "primary"}
+  ],
+  "exerciseKnowledge": [
+    {"exerciseId": "qa-ex-support-only", "occurrenceId": "qa-occ-a-passive", "role": "support"}
+  ]
+}
