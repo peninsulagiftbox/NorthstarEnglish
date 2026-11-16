@@ -1,119 +1,115 @@
 # Phase 10E 课程导入使用指南
 
-本指南面向本地隔离环境，不指导批量导入四册教材。`northstar-content.py` 只接受本地冻结课程包；所有数据库操作要求显式隔离目标、显式批准和显式发布。不要在共享终端或 CI 中保留导入密码。
+R1 校正：2026-11-06。**课程通过本地 CLI 导入，Web 端负责展示并学习已经发布的课程。** 没有 Web 上传、审批、Apply 或 Publish 后台。仅支持 `basic_content`，不导入四册版权教材。
 
-## 1. 输入包与来源审校
+## 1. 准备运行时与隔离目标
 
-一个 core-v1 包至少包含：
+使用项目已有 Java 21 / Python 3；不改变全局版本。在仓库根目录编译独立入口（不启动 Spring）：
 
-- `package.json`：课程、段句、音频资产、知识和练习声明。
-- `manifest.json`：`packageId`、`rawSha256`、规范化 `contentSha256`、来源原始文件清单和字节哈希。
-- `sources[].sourceRef` 指向包内原始来源文件；文本、音频与图片分别记录来源。
-- 音频必须真实可解码；manifest 中的音频哈希必须与文件一致。
+```bash
+apps/api/mvnw -f apps/api/pom.xml -DskipTests package dependency:build-classpath -Dmdep.outputFile=target/import-classpath.txt
+python3 scripts/northstar-content.py --help
+```
 
-正式使用前必须人工完成：
+必须通过受限本地配置提供下列变量；不要把密码写到命令行、报告或浏览器：
 
-1. 核对来源、权利范围、授权期限与 `proofRef`。
-2. 将 `sources[].reviewStatus` 改为 `confirmed`，填写真实 `reviewer` 和 `reviewedAt`。
-3. 如涉及真人录音或第三方语音，单独确认录制者、声音使用许可和分发范围。
-4. 真人试听音频后，再决定是否可发布。本阶段样例保持 `pending_review`，不能作为已审校样例。
-
-禁止提交浏览器可读的 API Key 或数据库密码；导入所需密码只通过受限环境变量注入。
-
-## 2. 准备隔离目标
-
-CLI 使用以下环境变量：
-
-| 变量 | 用途 |
+| 变量 | 实际约束 |
 | --- | --- |
-| `MYSQL_PORT` | 目标 MySQL 端口；禁止 3308。 |
-| `DB_NAME` | 仅允许 `northstar_english`、`northstar_phase01_test`；恢复副本须额外设置 `NORTHSTAR_ALLOW_RESTORE_DB=true`，库名须为 `northstar_restore_YYYYMMDDHHMMSS`。 |
-| `NORTHSTAR_IMPORT_DB_UUID` | 目标 MySQL `@@server_uuid`；与 CLI 运行时实际值不一致会拒绝操作。 |
-| `NORTHSTAR_IMPORT_MEDIA_ROOT` | 项目专用导入媒体根目录。 |
-| `DB_IMPORT_PASSWORD` | `northstar_importer` 账号密码。 |
+| `MYSQL_PORT` | 已核对的独立 MySQL 回环端口，禁止个人 3308；本轮也不使用个人 API 8085 / Web 3100。 |
+| `DB_NAME` | `northstar_english` 或 `northstar_phase01_test`；恢复副本仅在 `NORTHSTAR_ALLOW_RESTORE_DB=true` 时允许 `northstar_restore_YYYYMMDDHHMMSS`。 |
+| `NORTHSTAR_IMPORT_DB_UUID` | 必须匹配目标 `@@server_uuid`，个人 UUID 会被拒绝；库内 project_identity 也须匹配。 |
+| `NORTHSTAR_IMPORT_MEDIA_ROOT` | 独立、已创建的导入媒体根目录。 |
+| `DB_IMPORT_PASSWORD` | 目标 `northstar_importer` 的密码。 |
+| `JAVA_HOME` | Java 21 项目运行时。 |
+| `NORTHSTAR_IMPORT_RUNTIME` | 可选，已编译 `classes` 和 `import-classpath.txt` 所在目录，默认 `apps/api/target`。 |
 
-目标库必须已迁移到 V013.04。CLI 不会自动迁移。不要把个人库 UUID 或学习记录放入任何脚本；交接摘要中的个人 UUID 已被 CLI 明确拒绝。
+目标须已由维护流程迁移到 V013.04，且 importer 权限已配置。CLI 从不自动迁移。不要把 R1 部署或迁移到个人环境。
 
-## 3. 离线验证
+以下用 `PACKAGE` 表示人工准备的 core-v1 包目录，用 `SOURCE_ROOT` / `SOURCE_FILE` 表示合法来源目录及其相对路径。输出文件须为新路径，避免覆盖原始校对记录。
 
-在仓库根目录：
-
-```bash
-python3 scripts/northstar-content.py validate /absolute/path/to/course-package
-```
-
-通过时输出：
-
-```json
-{"valid": true, "issues": []}
-```
-
-失败退出码为 2，`issues` 包含 `code/message/path/severity/suggestion`。不要只看首条错误；修复来源后重新生成包与 manifest，不要手工修补哈希。
-
-## 4. 零写入 dry-run
+## 2. inspect 与 extract：只生成候选
 
 ```bash
-python3 scripts/northstar-content.py dry-run /absolute/path/to/course-package
+python3 scripts/northstar-content.py inspect --root "$SOURCE_ROOT" --input "$SOURCE_FILE" --output inventory.json
+python3 scripts/northstar-content.py extract --root "$SOURCE_ROOT" --input "$SOURCE_FILE" --output candidate.json
 ```
 
-dry-run 前后数据库摘要和媒体清单应完全不变。计划中的关键哈希用于后续 apply：
+UTF-8 文本可直接提取；PDF 需提供已编译本地 PDF helper（`NORTHSTAR_PDF_HELPER`）；音频和图片仅清点，仍需转录。提取结果为 `unreviewed`，不是已审校课程包。
 
-- `package_sha256`：原 `package.json` 字节哈希。
-- `raw_sha256`：manifest 中声明的原始包哈希。
-- `manifest_sha256`：外部 manifest 字节哈希。
-- `plan_sha256`：冻结导入计划哈希。
+core-v1 包需另行准备 `package.json`、外部 `manifest.json`、原始来源文件和真实音频；inspect/extract 不会自动编写课程结构。原稿、校对稿、来源 SHA、规范化 SHA、音轨 SHA 和逐句边界均须可追溯。
 
-目标状态或媒体变化后再 dry-run 会得到新的 `plan_sha256`；不要复用旧批准哈希。
+真正的审核人必须核对来源使用权、文本及逐句音频后留下真实记录，才可填写 `confirmed`、reviewer、reviewedAt、verified alignment。不得把测试 fixture 的合成 reviewer 当作人工核验。本轮 A/B 样例保持 `pending_review`，不能照下面流程强制发布。
 
-## 5. 显式 apply 与 resume
+## 3. validate → dry-run → 获取 planHash
 
 ```bash
-python3 scripts/northstar-content.py apply /absolute/path/to/course-package /absolute/path/to/plan.json <approved_package_sha256>
+python3 scripts/northstar-content.py validate "$PACKAGE"
+python3 scripts/northstar-content.py dry-run "$PACKAGE" > plan.json
+python3 -c 'import json; p=json.load(open("plan.json")); print(p["planHash"])'
 ```
 
-`<approved_package_sha256>` 必须是 dry-run 计划中预期的 `package_sha256`。apply 会先落媒体，再在单课数据库事务内创建/复用版本与投影，并记录导入批次与入口。成功返回 `applied`；同包重试返回 `no_op` 并复验一致性。这不是发布。
+每条命令先确认退出码为 0，再继续。validate 验证 Schema、身份与跨课引用、来源审校/许可/到期、原文与校对哈希、音频解码/哈希/对齐、练习语义和 basic_content profile。失败输出结构化 issues，退出 2。
 
-进程中断后不要重新初始化现场：
+dry-run 在只读一致性事务中生成计划，不改数据库和目标媒体；上面的重定向仅创建本地计划文件。真实输出字段均为 **camelCase**：
+
+| 字段 | 作用 |
+| --- | --- |
+| `packageHash` | 规范化 package 内容 SHA-256，标识课程内容；不是 Apply 的批准凭证。 |
+| `rawHash` | package.json 原始字节 SHA-256。 |
+| `manifestHash` | 外部 manifest.json 字节 SHA-256。 |
+| `planHash` | 整个冻结计划（移除自身 planHash 后）的规范化 SHA-256；绑定包、数据库 UUID/schema、媒体根、current 指针、目标内容快照和媒体状态。 |
+| `conflicts` | 必须为空的导入冲突列表。 |
+| `expectedCurrentVersionId` | 干运行时的 current 指针。 |
+
+数据库字段 `package_sha256`、`plan_sha256` 是审计表列名，不是 CLI JSON 字段名。不得将 packageHash 当作 planHash。
+
+## 4. apply → verify
+
+人工检查完整计划与冲突后，明确批准该 planHash：
 
 ```bash
-python3 scripts/northstar-content.py status <packageId>
-python3 scripts/northstar-content.py verify /absolute/path/to/course-package
-python3 scripts/northstar-content.py resume /absolute/path/to/course-package /absolute/path/to/plan.json <approved_package_sha256>
+APPROVED_PLAN_HASH=$(python3 -c 'import json; print(json.load(open("plan.json"))["planHash"])')
+python3 scripts/northstar-content.py apply "$PACKAGE" plan.json "$APPROVED_PLAN_HASH"
+python3 scripts/northstar-content.py verify "$PACKAGE"
 ```
 
-`verify` 用于核对已落媒体和数据库状态；`resume` 只接受原冻结计划与原批准哈希。异常批次保持 `partial_failed`，保留现场再分析。CLI 不自动删除媒体或改写审计。
+设置变量只读取哈希，不代表自动审批；批准人应先完成上一步审查。apply 必须验证批准的 **planHash** 和计划内容哈希，再独立验证 packageHash/rawHash/manifestHash。误传 packageHash 返回 `PLAN_HASH_REQUIRED_NOT_PACKAGE_HASH`，其他错误批准值返回 `PLAN_HASH`。
 
-## 6. 显式发布
+媒体先落地，单课 DML 与导入审计在数据库事务内提交。`applied` 仍未发布；同包重放返回 `no_op`，同时核验已有投影与媒体。verify 返回 `verified` 与导入 state。
 
-只有来源人工审校通过且真人听查完成后才发布：
+目标 current 指针、数据库内容、目标媒体或包发生变化，原计划可能失效（`STALE_CURRENT` / `STALE_PLAN` / `STALE_MEDIA` / `PACKAGE_CHANGED`）。命令会拒绝，**不会静默重新生成计划继续执行**。应保留旧计划，重新 dry-run 到新文件并重新审查批准。
+
+## 5. status 与 resume
 
 ```bash
-python3 scripts/northstar-content.py publish /absolute/path/to/course-package <operationId> <expected_current_version_id_or_null> <actor>
+python3 scripts/northstar-content.py status "$PACKAGE_ID"
+python3 scripts/northstar-content.py resume "$PACKAGE" plan.json "$APPROVED_PLAN_HASH"
+python3 scripts/northstar-content.py verify "$PACKAGE"
 ```
 
-说明：
+status 引用 `packageId`；resume 与 apply 使用同一个入口，必须引用原包、原冻结计划和原批准 **planHash**，不是 operationId 或 packageHash。合法媒体落地中断可恢复；已有 applied/published 导入返回 `no_op`，不会重复生成版本或学习证据。若目标已漂移则安全拒绝。
 
-- `expected_current_version_id_or_null` 写字面 `null` 表示当前无版本，否则填现有版本 ID。不一致会拒绝，防止覆盖并发发布。
-- `actor` 是可追责的真实操作者标识，不要使用自动化占位名冒充审校人。
-- 发布会重新加载导入包、复验哈希与 core-v1、锁定课程并执行 CAS。成功返回 `PUBLISHED`。
-- 已发布课程仍只表示 `basic_content` 可学；没有教学计划时不得展示教学闭环或计划完成率。
+`orphaned_media` 表示媒体 journal 已存在但数据库提交未找到；`partial_failed` 保留失败恢复锚点。不要删除现场、手工 UPDATE 审计或重置指针。
 
-## 7. 验证与故障处理
+resume **不会发布**。发布前中断，仍需显式 publish；发布响应丢失，使用原 operationId、expected current、actor 重放原 publish 请求。
 
-apply 后至少核对：
+## 6. 显式 publish
 
-1. `lesson.contentReadiness` 为 `basic_content`。
-2. 新课当前版本仍为未发布或符合显式发布结果。
-3. 段句、音频、知识和练习数量与包一致。
-4. 读取投影不包含答案键和内部存储键。
-5. 备份/恢复工具已包含导入审计表与内容媒体，且冻结校验通过。
+仅在真实人工审校、权利确认、逐句听查、verified alignment 均满足后执行。以下变量由操作者明确提供：
 
-失败时保留原始包、计划、目标 UUID、日志和媒体目录；执行 `status`/`verify`。不要手工 UPDATE 导入审计表、不要删除孤儿文件、不要用新版本重用旧哈希。升级异常目标应恢复冻结备份到新隔离目标后重试。
+```bash
+python3 scripts/northstar-content.py publish "$PACKAGE" "$OPERATION_ID" "$EXPECTED_CURRENT" "$ACTOR"
+python3 scripts/northstar-content.py status "$PACKAGE_ID"
+```
 
-## 8. 本阶段边界
+`OPERATION_ID` 是一次请求的 UUID；`EXPECTED_CURRENT` 为真实 current version ID，或字面 `null`（当前无版本）；`ACTOR` 为真实操作者标识。同一请求重放必须保持这三项一致。改变请求却复用 operationId 会返回 `OPERATION_CONFLICT`；CAS 不一致返回 `CURRENT_VERSION_CONFLICT`。业务拒绝和其他失败退出 2。
 
-- 只允许 `contentReadiness=basic_content`；`teaching-v1` 属于后续阶段。
-- 不解析或导入四册版权教材；不接受 Web 目录批量导入。
-- 测试损坏包只用于验证拒绝路径，不得当作真实课程。
-- macOS 系统语音样例仅限本地验证，不声明公开再分发。
-- 完成 10E 收尾后停止，等待评审和后续阶段授权。
+R1 将 Publication CAS、Publication 审计、import_entry 和 import_batch 更新合并到同一真实 JDBC 事务。提交前进程退出全部回滚；提交后响应丢失，status 已显示 published，原请求重放返回原 PUBLISHED 事实且不改变后来合法更新的 current 指针、不增加发布审计。`published` 表示历史发布事实；随后 current 可指向另一合法版本，不能靠改历史状态来重设 current。
+
+成功仅表示 `basic_content` 基础内容可学；没有 learningPlan 时不宣称教学闭环。通过 Web 课程中心查看已发布课程；本工具不提供 Web 导入后台。
+
+## 7. 失败处理与边界
+
+保留原始包、计划、隔离身份、日志和媒体，先 status/verify；unexpected DB failure 会回滚并返回失败，恢复后重放原请求。已发布课程的媒体损坏仍须修复文件原因，不能绕过验证或篡改历史哈希。
+
+源码内的故障注入构造器只供 Java 测试；正式 CLI 没有 kill/fault 开关。系统语音样例仅限本地测试，未获得再分发授权。完成本轮后停止，未经另行批准不进入 10F、不提交或部署。
