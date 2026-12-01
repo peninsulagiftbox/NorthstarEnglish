@@ -7,6 +7,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -19,6 +20,8 @@ import tools.jackson.databind.json.JsonMapper;
 class PracticeIntegrationTest {
     final JsonMapper mapper=JsonMapper.builder().build();
     final HttpClient client=HttpClient.newHttpClient();
+    String cookie;
+    String ownerId;
     @Test void immutableRevisionsConcurrentNumberingRecordingEvidenceDeletionAndRestart() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
         Path root=Files.createTempDirectory("northstar-phase06-");
@@ -30,6 +33,9 @@ class PracticeIntegrationTest {
             try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0","--northstar.recording-root="+root)) {
                 var jdbc=app.getBean(JdbcTemplate.class);admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
                 String base="http://127.0.0.1:"+app.getEnvironment().getProperty("local.server.port")+"/api/v1";
+                var session=TestSession.registerSession(client,base);
+                cookie=session.cookie();
+                ownerId=session.accountId();
                 oldDraft=admin.queryForList("SELECT * FROM writing_draft WHERE task_id=?",task);
                 oldProgress=admin.queryForList("SELECT * FROM practice_progress WHERE (target_key=? AND kind='writing') OR (target_key=? AND kind='speaking')",task,sentence);
                 JsonNode initial=json(send(base+"/writing?lessonId=demo-01&versionId=demo-01-v2","GET",null));
@@ -81,7 +87,7 @@ class PracticeIntegrationTest {
             try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0","--northstar.recording-root="+root)) {
                 String base="http://127.0.0.1:"+app.getEnvironment().getProperty("local.server.port")+"/api/v1";String id=recordings.getFirst();
                 assertEquals("ready",admin.queryForObject("SELECT status FROM personal_recording WHERE id=?",String.class,id));
-                Path file=root.resolve("northstar_phase01_test").resolve(id+".audio");byte[] original=Files.readAllBytes(file);Files.delete(file);
+                Path file=root.resolve("northstar_phase01_test").resolve(ownerId).resolve(id+".audio");byte[] original=Files.readAllBytes(file);Files.delete(file);
                 app.getBean(RecordingController.class).reconcile();assertEquals("missing",admin.queryForObject("SELECT status FROM personal_recording WHERE id=?",String.class,id));
                 assertEquals(404,send(base+"/recordings/"+id+"/audio","GET",null).statusCode());
                 Files.write(file,original);Path orphan=file.resolveSibling("unknown.part");Files.write(orphan,new byte[32]);app.getBean(RecordingController.class).reconcile();assertTrue(Files.exists(orphan));
@@ -110,5 +116,5 @@ class PracticeIntegrationTest {
     String event(List<String> events){String id=UUID.randomUUID().toString();events.add(id);return id;}
     JsonNode json(HttpResponse<String> response){return mapper.readTree(response.body());}
     HttpResponse<String> send(String url,String method,Object body)throws Exception{return client.send(req(url,method,body==null?null:mapper.writeValueAsString(body)),HttpResponse.BodyHandlers.ofString());}
-    HttpRequest req(String url,String method,String body){return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build();}
+    HttpRequest req(String url,String method,String body){return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build();}
 }

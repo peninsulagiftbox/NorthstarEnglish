@@ -7,6 +7,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import local.northstar.NorthstarApplication;
 import local.northstar.catalog.ContentSeeder;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -17,6 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 @EnabledIfEnvironmentVariable(named="NORTHSTAR_DB_TEST",matches="1")
 class ReadingIntegrationTest {
     private final JsonMapper mapper=JsonMapper.builder().build();
+    private String cookie;
     @Test void readingContextFavoritesEvidenceHistoryAndIdempotency() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
@@ -24,6 +26,7 @@ class ReadingIntegrationTest {
             var admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             var client=HttpClient.newHttpClient();
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(client,base);
             String question="demo-01-v2-reading-01",sentence="demo-01-v2-s06",word="demo-01-v2-kp-beside";
             var events=new ArrayList<String>();
             var favorite=jdbc.queryForList("SELECT * FROM vocabulary_favorite WHERE knowledge_point_id=?",word);
@@ -94,6 +97,6 @@ class ReadingIntegrationTest {
     }
     private HttpResponse<String> send(HttpClient client,String url,String method,Object body) throws Exception {return client.send(request(url,method,body==null?null:mapper.writeValueAsString(body)),HttpResponse.BodyHandlers.ofString());}
     private HttpRequest request(String url,String method,String json) {
-        return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").method(method,json==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(json)).build();
+        return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).method(method,json==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(json)).build();
     }
 }

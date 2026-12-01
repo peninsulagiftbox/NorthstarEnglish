@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -19,6 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @EnabledIfEnvironmentVariable(named = "NORTHSTAR_DB_TEST", matches = "1")
 class CatalogIntegrationTest {
+    private String cookie;
     @Test void mysqlSeedVersionConstraintsAndRealMediaHttp() throws Exception {
         assertEquals("northstar_phase01_test", System.getenv("DB_NAME"));
         try (var context = new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
@@ -41,6 +43,7 @@ class CatalogIntegrationTest {
             String base = "http://127.0.0.1:" + context.getEnvironment().getRequiredProperty("local.server.port") + "/api/v1";
             var client = HttpClient.newHttpClient();
             var mapper = JsonMapper.builder().build();
+            cookie = TestSession.register(client, base);
             assertEquals(200, get(client, base + "/books", null).statusCode());
             assertProblem(client, base + "/lessons/unknown", 404, "LESSON_NOT_FOUND");
             assertProblem(client, base + "/lessons/nce-book-1", 404, "LESSON_NOT_FOUND");
@@ -115,13 +118,13 @@ class CatalogIntegrationTest {
         return counts;
     }
 
-    private static HttpResponse<byte[]> get(HttpClient client, String uri, String range) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create(uri)).timeout(java.time.Duration.ofSeconds(10));
+    private HttpResponse<byte[]> get(HttpClient client, String uri, String range) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create(uri)).header("Cookie", cookie).timeout(java.time.Duration.ofSeconds(10));
         if (range != null) request.header("Range", range);
         return client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
-    private static void assertProblem(HttpClient client, String uri, int status, String code) throws Exception {
+    private void assertProblem(HttpClient client, String uri, int status, String code) throws Exception {
         var response = get(client, uri, null);
         assertEquals(status, response.statusCode());
         var json = JsonMapper.builder().build().readTree(response.body());

@@ -66,7 +66,7 @@ public final class CoreContent {
     public List<Issue> validate(Bundle bundle) {
         issues.clear();
         var schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-            .getSchema(SchemaLocation.of("classpath:catalog/core-v1.schema.json"));
+            .getSchema(SchemaLocation.of("classpath:catalog/" + (local.northstar.teaching.TeachingPlan.PROFILE.equals(bundle.content().path("schemaVersion").asText()) ? "teaching-v1" : "core-v1") + ".schema.json"));
         for (var error : schema.validate(bundle.content(), context ->
                 context.executionConfig(config -> config.formatAssertionsEnabled(true)))) {
             issues.add(new Issue("SCHEMA_INVALID", error.getMessage(), error.getInstanceLocation().toString(),
@@ -75,6 +75,8 @@ public final class CoreContent {
         if (!issues.isEmpty()) return List.copyOf(issues);
         var content = bundle.content();
         var manifest = bundle.manifest();
+        if(local.northstar.teaching.TeachingPlan.PROFILE.equals(content.path("schemaVersion").asText()))
+            for(String code:local.northstar.teaching.TeachingPlan.validate(content)) require(false,code,"/learningPlan","教学配置不满足完整闭环规则。");
         require(content.path("lesson").path("title").asText().length() <= 255, "FIELD_LENGTH", "/lesson/title", "标题最多255字符。");
         if (!content.path("book").isNull()) {
             require(content.path("book").path("title").asText().length() <= 255
@@ -225,9 +227,9 @@ public final class CoreContent {
                 require(!exercise.path("explanation").asText().isBlank(), "EXPLANATION_REQUIRED", path + "/explanation", "选择题需要解释。");
             }
         }
-        require(content.path("exerciseSets").size() <= 1, "SET_PROTOCOL_UNSUPPORTED", "/exerciseSets", "当前测验运行时每版只支持一个默认题集。");
+        require(content.path("exerciseSets").size() <= (local.northstar.teaching.TeachingPlan.PROFILE.equals(content.path("schemaVersion").asText())?4:1), "SET_PROTOCOL_UNSUPPORTED", "/exerciseSets", "当前测验运行时每版只支持一个默认题集。");
         for (var set : content.path("exerciseSets")) {
-            require(set.path("id").asText().length() <= 36 && "practice".equals(set.path("purpose").asText())
+            require(set.path("id").asText().length() <= 36 && (local.northstar.teaching.TeachingPlan.PROFILE.equals(content.path("schemaVersion").asText()) ? Set.of("practice","immediate","delayed","transfer").contains(set.path("purpose").asText()) : "practice".equals(set.path("purpose").asText()))
                 && "quiz_choice_v1".equals(set.path("protocolVersion").asText()), "SET_PROTOCOL_UNSUPPORTED", "/exerciseSets",
                 "当前运行时只支持 practice / quiz_choice_v1，题集 ID 最多36字符。");
             for (var id : set.path("exerciseIds")) {

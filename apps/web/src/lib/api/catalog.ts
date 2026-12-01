@@ -1,3 +1,4 @@
+import { currentAccount } from '../persistence/account.ts';
 import { ApiError } from './client.ts';
 
 export type PublicationState = 'draft' | 'validated' | 'published' | 'withdrawn';
@@ -21,7 +22,10 @@ export type Resume = Checkpoint & { sessionId: string; rowVersion: number };
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`/api/v1${path}`, { cache: 'no-store', signal: AbortSignal.timeout(6000), ...init });
+    const headers = new Headers(init?.headers);
+    const owner = currentAccount();
+    if (owner) headers.set('X-Northstar-Account', owner);
+    response = await fetch(`/api/v1${path}`, { cache: 'no-store', signal: AbortSignal.timeout(6000), ...init, headers });
   } catch {
     throw new ApiError('暂时无法连接本地服务，请确认服务已启动后重试。', 0, 'NETWORK_ERROR');
   }
@@ -80,6 +84,4 @@ export const getLesson = async (id: string, versionId?: string) => validateLesso
 export const getBookLessons = (id: string, cursor?: string) => request<LessonPage>(`/books/${encodeURIComponent(id)}/lessons?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
 export const getLessonVersions = (id: string, fromVersion?: string, fromSentence?: string) => request<{ versions: LessonVersion[] }>(`/lessons/${encodeURIComponent(id)}/versions${fromVersion && fromSentence ? `?fromVersion=${encodeURIComponent(fromVersion)}&fromSentence=${encodeURIComponent(fromSentence)}` : ''}`);
 export const getResume = () => request<Resume | null>('/study/resume');
-export const saveResume = (value: Checkpoint, revision: number) => request<{ rowVersion: number }>('/study/resume', {
-  method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Northstar-Request': 'local-workspace', 'If-Match': `"${revision}"` }, body: JSON.stringify(value),
-});
+export { saveVersionResume as saveResume, getVersionResume } from './versionResume.ts';

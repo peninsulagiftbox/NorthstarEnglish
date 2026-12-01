@@ -6,6 +6,7 @@ import java.net.http.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -16,12 +17,14 @@ import tools.jackson.databind.json.JsonMapper;
 @EnabledIfEnvironmentVariable(named="NORTHSTAR_DB_TEST",matches="1")
 class ExerciseIntegrationTest {
     private final JsonMapper mapper=JsonMapper.builder().build();
+    private String cookie;
     @Test void realMysqlTransactionsIdempotencyDraftsStagesAndSources() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
             var jdbc=app.getBean(JdbcTemplate.class);var admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             var client=HttpClient.newHttpClient();
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(client,base);
             String sentence="demo-01-v1-s06", attemptPath="/exercises/"+sentence+"-dictation/attempts";
             var events=new ArrayList<String>();
             var originalStage=jdbc.queryForList("SELECT * FROM study_stage WHERE sentence_id=?",sentence);
@@ -67,9 +70,9 @@ class ExerciseIntegrationTest {
                 assertEquals(428,send(client,base+"/drafts/"+sentence,"PUT",draft,null).statusCode());
                 assertEquals(200,send(client,base+"/drafts/"+sentence,"PUT",draft,revision).statusCode());
                 assertEquals(412,send(client,base+"/drafts/"+sentence,"PUT",draft,revision).statusCode());
-                var read=client.send(HttpRequest.newBuilder(URI.create(base+"/drafts/"+sentence+"?lessonId=demo-01&versionId=demo-01-v1")).build(),HttpResponse.BodyHandlers.ofString());
+                var read=client.send(HttpRequest.newBuilder(URI.create(base+"/drafts/"+sentence+"?lessonId=demo-01&versionId=demo-01-v1")).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString());
                 assertEquals("Raw original draft.",mapper.readTree(read.body()).path("text").asText());
-                var reviews=client.send(HttpRequest.newBuilder(URI.create(base+"/reviews/items")).build(),HttpResponse.BodyHandlers.ofString());
+                var reviews=client.send(HttpRequest.newBuilder(URI.create(base+"/reviews/items")).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString());
                 assertTrue(reviews.body().contains(saved.path("attemptId").asText()));
                 assertEquals(0,app.getBean(Flyway.class).migrate().migrationsExecuted);
             } finally {
@@ -94,7 +97,7 @@ class ExerciseIntegrationTest {
     }
     private HttpResponse<String> send(HttpClient client,String url,String method,Object body,Long revision) throws Exception {return client.send(request(url,method,mapper.writeValueAsString(body),revision),HttpResponse.BodyHandlers.ofString());}
     private HttpRequest request(String url,String method,String json,Long revision) {
-        var builder=HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json");
+        var builder=HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie);
         if(revision!=null) builder.header("If-Match","\""+revision+"\"");
         return builder.method(method,HttpRequest.BodyPublishers.ofString(json)).build();
     }

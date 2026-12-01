@@ -6,6 +6,21 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
+if sys.argv[1:] in (["--help"], ["-h"], ["help"]):
+    print("""northstar-content: local CLI import; Web displays published lessons.
+inspect --root ROOT --input FILE --output INVENTORY.json
+extract --root ROOT --input FILE --output CANDIDATE.json
+review --root ROOT --input CANDIDATE.json --output REVIEW.json --corrected FILE --reviewer NAME --summary TEXT [--status in_review|confirmed|rejected]
+validate PACKAGE_DIR
+dry-run PACKAGE_DIR                  # JSON stdout: planHash, packageHash, expectedCurrentVersionId
+apply PACKAGE_DIR PLAN.json APPROVED_PLAN_HASH
+status PACKAGE_ID
+resume PACKAGE_DIR PLAN.json APPROVED_PLAN_HASH
+verify PACKAGE_DIR
+publish PACKAGE_DIR OPERATION_UUID EXPECTED_CURRENT_ID_OR_null ACTOR
+Apply/resume require planHash, never packageHash. No automatic replan, migration or publish.
+Java commands: compile with Maven dependency:build-classpath -Dmdep.outputFile=target/import-classpath.txt""")
+    raise SystemExit(0)
 if len(sys.argv) < 2:
     raise SystemExit("inspect | extract | review | validate | dry-run | apply | publish | status | resume | verify")
 if sys.argv[1] in {"inspect", "extract", "review"}:

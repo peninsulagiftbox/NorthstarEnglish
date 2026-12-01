@@ -5,6 +5,7 @@ import java.net.http.*;
 import java.time.*;
 import java.util.*;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -18,6 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 class QuizScaleIntegrationTest {
     private final JsonMapper mapper=JsonMapper.builder().build();
     private final HttpClient client=HttpClient.newHttpClient();
+    private String cookie;
     @Test void singleQuestionSetSubmitsWithVerifiedRun() throws Exception {run(1);}
     @Test void twelveQuestionSetSubmitsWithVerifiedRun() throws Exception {run(12);}
     @Test void hundredQuestionSetSubmitsCompletelyWithoutTruncation() throws Exception {run(100);}
@@ -29,6 +31,7 @@ class QuizScaleIntegrationTest {
         String parent=UUID.randomUUID().toString();
         try {
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            cookie=TestSession.register(client,base);
             byte[] tone=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(System.getenv("NORTHSTAR_TEST_AUDIO")));
             String toneHash=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(tone));
             admin.update("INSERT INTO content_license(id,source_type,source_ref,review_status,details_json) VALUES (?,?,?,?,?)",version+"-license","original","self-authored-test:quiz-scale","confirmed","{}");
@@ -112,5 +115,5 @@ class QuizScaleIntegrationTest {
         }
     }
     private JsonNode json(HttpResponse<String> r){return mapper.readTree(r.body());}
-    private HttpResponse<String> send(String url,String method,String body)throws Exception{return client.send(HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());}
+    private HttpResponse<String> send(String url,String method,String body)throws Exception{return client.send(HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());}
 }

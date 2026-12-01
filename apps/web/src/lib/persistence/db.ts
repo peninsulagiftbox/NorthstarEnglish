@@ -1,7 +1,8 @@
+import { databaseName } from './account.ts';
 let database: Promise<IDBDatabase> | null = null;
 function open() {
   if (!database) database = new Promise((resolve, reject) => {
-    const request = indexedDB.open('northstar-learning-v1', 1);
+    const request = indexedDB.open(databaseName(), 1);
     request.onupgradeneeded = () => { for (const store of ['drafts', 'outbox', 'exposure']) request.result.createObjectStore(store); };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => { database = null; reject(request.error); };

@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import local.northstar.common.ApiProblems;
+import local.northstar.config.AccountContext;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class StudyController {
 
     @GetMapping("/api/v1/study/resume")
     public ResponseEntity<?> resume() {
-        var rows = jdbc.queryForList("SELECT session_id AS sessionId, lesson_id AS lessonId, version_id AS versionId, sentence_id AS sentenceId, tab_key AS tab, show_english AS showEnglish, show_translation AS showTranslation, row_version AS rowVersion, playing_sentence_id AS playingSentenceId, position_ms AS positionMs, playback_coordinate AS playbackCoordinate,playback_mode AS playbackMode,full_asset_id AS fullAssetId,asset_position_ms AS assetPositionMs FROM study_resume WHERE owner_key='local'");
+        var rows = jdbc.queryForList("SELECT session_id AS sessionId, lesson_id AS lessonId, version_id AS versionId, sentence_id AS sentenceId, tab_key AS tab, show_english AS showEnglish, show_translation AS showTranslation, row_version AS rowVersion, playing_sentence_id AS playingSentenceId, position_ms AS positionMs, playback_coordinate AS playbackCoordinate,playback_mode AS playbackMode,full_asset_id AS fullAssetId,asset_position_ms AS assetPositionMs FROM study_resume WHERE owner_key=?",AccountContext.requireId());
         if (rows.isEmpty()) return ResponseEntity.noContent().build();
         var row = rows.getFirst();
         return ResponseEntity.ok().eTag("\"" + row.get("rowVersion") + "\"").body(row);
@@ -38,16 +39,17 @@ public class StudyController {
         if (!match.matches("\"[0-9]{1,16}\"")) throw new Failure(HttpStatus.BAD_REQUEST, "INVALID_REVISION", "版本号格式不正确。");
         validate(checkpoint);
         long revision = Long.parseLong(match.substring(1, match.length() - 1));
+        String owner=AccountContext.requireId();
         if (revision == 0) {
             try {
-                jdbc.update("INSERT INTO study_resume(owner_key,session_id,lesson_id,version_id,sentence_id,tab_key,show_english,show_translation,playing_sentence_id,position_ms,playback_coordinate,playback_mode,full_asset_id,asset_position_ms) VALUES ('local',?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        UUID.randomUUID().toString(), checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId,
+                jdbc.update("INSERT INTO study_resume(owner_key,session_id,lesson_id,version_id,sentence_id,tab_key,show_english,show_translation,playing_sentence_id,position_ms,playback_coordinate,playback_mode,full_asset_id,asset_position_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        owner,UUID.randomUUID().toString(), checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId,
                         checkpoint.tab, checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs);
             } catch (DuplicateKeyException exception) { throw conflict(); }
         } else {
-            int changed = jdbc.update("UPDATE study_resume SET lesson_id=?,version_id=?,sentence_id=?,tab_key=?,show_english=?,show_translation=?,playing_sentence_id=?,position_ms=?,playback_coordinate=?,playback_mode=?,full_asset_id=?,asset_position_ms=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key='local' AND row_version=?",
+            int changed = jdbc.update("UPDATE study_resume SET lesson_id=?,version_id=?,sentence_id=?,tab_key=?,show_english=?,show_translation=?,playing_sentence_id=?,position_ms=?,playback_coordinate=?,playback_mode=?,full_asset_id=?,asset_position_ms=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND row_version=?",
                     checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId, checkpoint.tab,
-                    checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs, revision);
+                    checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs,owner, revision);
             if (changed != 1) throw conflict();
         }
         // Return the committed revision, not a subsequent reader's potentially newer checkpoint.
@@ -61,7 +63,7 @@ public class StudyController {
         return save(checkpoint, match);
     }
 
-    private void validate(Checkpoint value) {
+    void validate(Checkpoint value) {
         local.northstar.catalog.VersionAccess.require(jdbc,value.lessonId,value.versionId);
         if (value.positionMs != null && value.positionMs < 0) throw new Failure(HttpStatus.BAD_REQUEST, "INVALID_POSITION", "播放位置超出范围。");
         if (value.playingSentenceId != null) {

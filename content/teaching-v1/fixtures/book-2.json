@@ -1,0 +1,828 @@
+{
+  "audioAssets": [
+    {
+      "alignment": {
+        "audioSha256": "ca9246aca5337da69b99a683b63f1ae4b4cad00b716b9ee678d383eb6c76d2ca",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-a-v1-s1",
+          "teaching-a-v1-s2",
+          "teaching-a-v1-s3",
+          "teaching-a-v1-s4",
+          "teaching-a-v1-s5",
+          "teaching-a-v1-s6",
+          "teaching-a-v1-s7",
+          "teaching-a-v1-s8",
+          "teaching-a-v1-s9",
+          "teaching-a-v1-s10",
+          "teaching-a-v1-s11",
+          "teaching-a-v1-s12"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "39bff4c6c59cbd976cd1206313538f63fd4498defe8eba79d41e277e99e46270"
+      },
+      "byteSize": 222145,
+      "durationMs": 27768,
+      "id": "teaching-a-v1-a1",
+      "licenseId": "teaching-a-v1-al1",
+      "mimeType": "audio/mpeg",
+      "sha256": "ca9246aca5337da69b99a683b63f1ae4b4cad00b716b9ee678d383eb6c76d2ca",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-a-v1/1.mp3"
+    }
+  ],
+  "book": null,
+  "exerciseSets": [
+    {
+      "contextGroupId": "teaching-a-v1",
+      "exerciseIds": [
+        "teaching-a-v1-q2",
+        "teaching-a-v1-q3",
+        "teaching-a-v1-q4",
+        "teaching-a-v1-q5",
+        "teaching-a-v1-q6"
+      ],
+      "id": "teaching-a-v1-quiz",
+      "protocolVersion": "quiz_choice_v1",
+      "purpose": "practice"
+    },
+    {
+      "contextGroupId": "teaching-a-v1",
+      "exerciseIds": [
+        "teaching-a-v1-q2-d",
+        "teaching-a-v1-q3-d",
+        "teaching-a-v1-q4-d",
+        "teaching-a-v1-q5-d",
+        "teaching-a-v1-q6-d"
+      ],
+      "id": "teaching-a-v1-delayed",
+      "protocolVersion": "quiz_choice_v1",
+      "purpose": "delayed"
+    }
+  ],
+  "exercises": [
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s1-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s2-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s2"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s3-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s3"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s4-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s4"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s5-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s5"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s6-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s6"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s7-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s7"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s8-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s8"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s9-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s9"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s10-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s10"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s11-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s11"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-a-v1-s12-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-a-v1-s12"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q1-a",
+      "explanation": "Beside describes a position next to another place or object.",
+      "id": "teaching-a-v1-q1",
+      "kind": "reading_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q1-a",
+          "text": "Next to"
+        },
+        {
+          "id": "teaching-a-v1-q1-b",
+          "text": "Far from"
+        }
+      ],
+      "prompt": "What does beside mean in the first sentence?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q2-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q2",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q2-a",
+          "text": "Next to the window"
+        },
+        {
+          "id": "teaching-a-v1-q2-b",
+          "text": "Far from the window"
+        }
+      ],
+      "prompt": "Where is the lamp?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q3-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q3",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q3-a",
+          "text": "Beside the lamp"
+        },
+        {
+          "id": "teaching-a-v1-q3-b",
+          "text": "Under the notebook"
+        }
+      ],
+      "prompt": "Where should the clock be put?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q4-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q4",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q4-a",
+          "text": "Next to"
+        },
+        {
+          "id": "teaching-a-v1-q4-b",
+          "text": "Far away from"
+        }
+      ],
+      "prompt": "Which phrase can replace beside?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q5-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q5",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q5-a",
+          "text": "Beside the window"
+        },
+        {
+          "id": "teaching-a-v1-q5-b",
+          "text": "Before nine"
+        }
+      ],
+      "prompt": "Choose a location phrase using beside.",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q6-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q6",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q6-a",
+          "text": "Yes"
+        },
+        {
+          "id": "teaching-a-v1-q6-b",
+          "text": "No"
+        }
+      ],
+      "prompt": "Does beside describe a nearby position?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q2-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q2-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q2-d-a",
+          "text": "Yes, they are next to each other"
+        },
+        {
+          "id": "teaching-a-v1-q2-d-b",
+          "text": "No, they are far apart"
+        }
+      ],
+      "prompt": "A lamp is beside a window. Are they near each other?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q3-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q3-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q3-d-a",
+          "text": "Put the clock next to the lamp"
+        },
+        {
+          "id": "teaching-a-v1-q3-d-b",
+          "text": "Put the clock far from the lamp"
+        }
+      ],
+      "prompt": "Put a clock beside a lamp: choose a paraphrase.",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q4-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q4-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q4-d-a",
+          "text": "Far from the window"
+        },
+        {
+          "id": "teaching-a-v1-q4-d-b",
+          "text": "Next to the window"
+        }
+      ],
+      "prompt": "Which location is NOT beside a window?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q5-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q5-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q5-d-a",
+          "text": "Beside"
+        },
+        {
+          "id": "teaching-a-v1-q5-d-b",
+          "text": "During"
+        }
+      ],
+      "prompt": "Which preposition expresses next-to position?",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-a-v1-q6-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-a-v1-q6-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-a-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-a-v1-q6-d-a",
+          "text": "Next to the table"
+        },
+        {
+          "id": "teaching-a-v1-q6-d-b",
+          "text": "After the table"
+        }
+      ],
+      "prompt": "Choose the same meaning as beside the table.",
+      "sentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    }
+  ],
+  "fullAudioAssetId": "teaching-a-v1-a1",
+  "knowledge": [
+    {
+      "canonicalKey": "beside",
+      "conceptId": "sample-beside-location",
+      "kind": "vocabulary",
+      "meaning": "在旁边",
+      "occurrenceId": "teaching-a-v1-beside",
+      "senseKey": "next-to",
+      "sentenceId": "teaching-a-v1-s1",
+      "term": "beside"
+    }
+  ],
+  "lesson": {
+    "id": "teaching-a",
+    "kind": "original",
+    "sequence": 1,
+    "slug": "teaching-a",
+    "title": "The Repair Room"
+  },
+  "packageId": "teaching-a-v1-package",
+  "paragraphs": [
+    {
+      "id": "teaching-a-v1-p1",
+      "sequence": 1,
+      "sourceRef": "teaching-a-v1-source.txt",
+      "stableKey": "paragraph-1"
+    },
+    {
+      "id": "teaching-a-v1-p2",
+      "sequence": 2,
+      "sourceRef": "teaching-a-v1-source.txt",
+      "stableKey": "paragraph-2"
+    }
+  ],
+  "schemaVersion": "northstar.content.teaching.v1",
+  "sentences": [
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 2318,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s1",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 1,
+      "speaker": "Narrator",
+      "stableKey": "sentence-1",
+      "startMs": 0,
+      "text": "A small lamp stands beside the window.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 4780,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s2",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 2,
+      "speaker": "Narrator",
+      "stableKey": "sentence-2",
+      "startMs": 2568,
+      "text": "Nora opens the repair room at nine.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 7187,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s3",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 3,
+      "speaker": "Narrator",
+      "stableKey": "sentence-3",
+      "startMs": 5030,
+      "text": "She places a notebook on the table.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 9372,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s4",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 4,
+      "speaker": "Narrator",
+      "stableKey": "sentence-4",
+      "startMs": 7437,
+      "text": "A neighbor brings a broken clock.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 11651,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s5",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 5,
+      "speaker": "Narrator",
+      "stableKey": "sentence-5",
+      "startMs": 9622,
+      "text": "Please put the clock beside the lamp.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 13412,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s6",
+      "paragraphId": "teaching-a-v1-p1",
+      "sequence": 6,
+      "speaker": "Narrator",
+      "stableKey": "sentence-6",
+      "startMs": 11901,
+      "text": "We can look at it together.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 15369,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s7",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 7,
+      "speaker": "Narrator",
+      "stableKey": "sentence-7",
+      "startMs": 13662,
+      "text": "The clock needs a new battery.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 18121,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s8",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 8,
+      "speaker": "Narrator",
+      "stableKey": "sentence-8",
+      "startMs": 15619,
+      "text": "Nora checks the label before she starts.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 20305,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s9",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 9,
+      "speaker": "Narrator",
+      "stableKey": "sentence-9",
+      "startMs": 18371,
+      "text": "Her neighbor holds the small cover.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 22411,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s10",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 10,
+      "speaker": "Narrator",
+      "stableKey": "sentence-10",
+      "startMs": 20555,
+      "text": "They hear a quiet tick at last.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 24751,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s11",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 11,
+      "speaker": "Narrator",
+      "stableKey": "sentence-11",
+      "startMs": 22661,
+      "text": "The neighbor writes the date in the notebook.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-a-v1-a1",
+      "endMs": 27459,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-a-v1-s12",
+      "paragraphId": "teaching-a-v1-p2",
+      "sequence": 12,
+      "speaker": "Narrator",
+      "stableKey": "sentence-12",
+      "startMs": 25001,
+      "text": "A simple repair can save a useful thing.",
+      "translation": ""
+    }
+  ],
+  "sources": [
+    {
+      "id": "teaching-a-v1-text-license",
+      "medium": "text",
+      "proofRef": "Phase10E original engineering text; not a textbook",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "39bff4c6c59cbd976cd1206313538f63fd4498defe8eba79d41e277e99e46270",
+      "sourceRef": "teaching-a-v1-source.txt",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-a-v1-al1",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "ca9246aca5337da69b99a683b63f1ae4b4cad00b716b9ee678d383eb6c76d2ca",
+      "sourceRef": "media/teaching-a-v1/1.mp3",
+      "sourceType": "original"
+    }
+  ],
+  "version": {
+    "contentReadiness": "teaching_complete",
+    "id": "teaching-a-v1",
+    "licenseId": "teaching-a-v1-text-license",
+    "number": 1,
+    "transcriptNormalization": "transcript-v1",
+    "transcriptSha256": "39bff4c6c59cbd976cd1206313538f63fd4498defe8eba79d41e277e99e46270"
+  },
+  "learningPlan": {
+    "planId": "plan-a-book2",
+    "planVersion": 1,
+    "objectives": [
+      {
+        "objectiveId": "goal-a",
+        "description": "叙事与时态"
+      }
+    ],
+    "omittedPhases": {
+      "diagnostic": "使用即时客观练习作为起点",
+      "comprehension": "理解问题合并在客观练习中",
+      "intensive": "复用六Tab中的本地预置讲解"
+    },
+    "steps": [
+      {
+        "stepId": "practice",
+        "phase": "practice",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-quiz"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "output",
+        "phase": "output",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-recording"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "feedback",
+        "phase": "feedback",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-recording"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "feedbackTaskRefs": [
+          "plan-a-recording"
+        ]
+      },
+      {
+        "stepId": "delayed",
+        "phase": "delayed",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-delayed"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "policyVersion": "local_evidence_v1",
+        "window": "24_72h"
+      }
+    ]
+  },
+  "learningTasks": [
+    {
+      "taskId": "plan-a-quiz",
+      "versionId": "teaching-a-v1",
+      "kind": "exercise_set",
+      "title": "独立基础题",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-a-v1-quiz",
+      "assessmentPurpose": "immediate",
+      "contextGroupId": "repair-room",
+      "scenarioKey": "repair-dialogue"
+    },
+    {
+      "taskId": "plan-a-delayed",
+      "versionId": "teaching-a-v1",
+      "kind": "exercise_set",
+      "title": "24–72小时延迟复测",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-a-v1-delayed",
+      "assessmentPurpose": "delayed",
+      "contextGroupId": "repair-room",
+      "scenarioKey": "repair-dialogue"
+    },
+    {
+      "taskId": "plan-a-writing",
+      "versionId": "teaching-a-v1",
+      "kind": "writing",
+      "title": "基础句型应用",
+      "evidenceRule": "submitted_revision",
+      "prompt": "Write three original instructions about a repair.",
+      "sourceSentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "taskId": "plan-a-recording",
+      "versionId": "teaching-a-v1",
+      "kind": "recording_output",
+      "title": "主动复述",
+      "evidenceRule": "recording_playback",
+      "sourceSentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2834 @@
+{
+  "audioAssets": [
+    {
+      "alignment": {
+        "audioSha256": "ee928f72ebda44c6970bfed4b40efbe321ae6e6e0b22a0024923dd983d097185",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s1"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "03b462749d135a20017c30ef45255877a85db58da778c2935ac262bd0b4f394c"
+      },
+      "byteSize": 17345,
+      "durationMs": 2168,
+      "id": "teaching-b-v1-a1",
+      "licenseId": "teaching-b-v1-al1",
+      "mimeType": "audio/mpeg",
+      "sha256": "ee928f72ebda44c6970bfed4b40efbe321ae6e6e0b22a0024923dd983d097185",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/1.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "bd725eb7ba288899328767c49d53c4792cd07163bdd4edffaedc154bde493f20",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s2"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "989f32138bbb6aff263c0fcd298ad6588216df70f50ad7a34c75121f29daf956"
+      },
+      "byteSize": 20480,
+      "durationMs": 2560,
+      "id": "teaching-b-v1-a2",
+      "licenseId": "teaching-b-v1-al2",
+      "mimeType": "audio/mpeg",
+      "sha256": "bd725eb7ba288899328767c49d53c4792cd07163bdd4edffaedc154bde493f20",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/2.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "d4f6ef9db837038ea963d64c9c2fe2b1542e5b08def95ce3e24a923a264df14c",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s3"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "f2f20c252ce8e6ab27c03ec4d4fb25cdd75c87b6b0f5fba2636607e460d35e7d"
+      },
+      "byteSize": 21524,
+      "durationMs": 2690,
+      "id": "teaching-b-v1-a3",
+      "licenseId": "teaching-b-v1-al3",
+      "mimeType": "audio/mpeg",
+      "sha256": "d4f6ef9db837038ea963d64c9c2fe2b1542e5b08def95ce3e24a923a264df14c",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/3.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "a6b3e07f6a447cfe9832346f51d4e011cd7e28c4b556122f8199114a78de4aad",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s4"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "6cbae5456de4eec5309d2f84664aabb60d3db0d4f46a830ff7ae40945757e944"
+      },
+      "byteSize": 19435,
+      "durationMs": 2429,
+      "id": "teaching-b-v1-a4",
+      "licenseId": "teaching-b-v1-al4",
+      "mimeType": "audio/mpeg",
+      "sha256": "a6b3e07f6a447cfe9832346f51d4e011cd7e28c4b556122f8199114a78de4aad",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/4.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "d1c89f31431d2b16718ad9fe8304919ef8ae112dca4beca25256c2bfc1691699",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s5"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "f0a22f5bad44bb4723c48343e55b87323918c34ebcd1872124c393616310ace4"
+      },
+      "byteSize": 22778,
+      "durationMs": 2847,
+      "id": "teaching-b-v1-a5",
+      "licenseId": "teaching-b-v1-al5",
+      "mimeType": "audio/mpeg",
+      "sha256": "d1c89f31431d2b16718ad9fe8304919ef8ae112dca4beca25256c2bfc1691699",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/5.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "24c7936ad570c82413c3b2ec42735dff3c55faf67129e8618ac9021f5afd7cf7",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s6"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "d794aa1ab5d6a5f14014428b8885bad1461eedd9e26404f4b4438306d37c906c"
+      },
+      "byteSize": 21524,
+      "durationMs": 2690,
+      "id": "teaching-b-v1-a6",
+      "licenseId": "teaching-b-v1-al6",
+      "mimeType": "audio/mpeg",
+      "sha256": "24c7936ad570c82413c3b2ec42735dff3c55faf67129e8618ac9021f5afd7cf7",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/6.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "c8dbc2ea4b26c60cdff0780bfa3a3bcd806fd90e41ab50c28a0680454a584cec",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s7"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "f69a0da7c87ab96a79f7d724500f121a2016d33d375c77e3c50ece01291a2def"
+      },
+      "byteSize": 19017,
+      "durationMs": 2377,
+      "id": "teaching-b-v1-a7",
+      "licenseId": "teaching-b-v1-al7",
+      "mimeType": "audio/mpeg",
+      "sha256": "c8dbc2ea4b26c60cdff0780bfa3a3bcd806fd90e41ab50c28a0680454a584cec",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/7.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "798241564498c1d9b08203e10795dcce1427fc478c4939439b6fc89292cbe0c2",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s8"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "9128a4c20a9c23a89bba721c67b0731f98592f1a8150c32ad0cd5f065875c0a1"
+      },
+      "byteSize": 19017,
+      "durationMs": 2377,
+      "id": "teaching-b-v1-a8",
+      "licenseId": "teaching-b-v1-al8",
+      "mimeType": "audio/mpeg",
+      "sha256": "798241564498c1d9b08203e10795dcce1427fc478c4939439b6fc89292cbe0c2",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/8.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "bb8f24193c0c5d7e30bee33fc6af3a0a1c7e4572428128830c1b3b4c37e449e2",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s9"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "c21347cce2696f8e83c08c7a73e1b0842be870f55228c40b434d0ba33027aa58"
+      },
+      "byteSize": 18599,
+      "durationMs": 2324,
+      "id": "teaching-b-v1-a9",
+      "licenseId": "teaching-b-v1-al9",
+      "mimeType": "audio/mpeg",
+      "sha256": "bb8f24193c0c5d7e30bee33fc6af3a0a1c7e4572428128830c1b3b4c37e449e2",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/9.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "c34f9c4d8483a9915d84a0ce05d222040f8e2365e6516de62903333479de99e0",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s10"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "8dad621f07a9b4ecd264b431f397a93f193d6853ae6496089bf09d2883ba7a27"
+      },
+      "byteSize": 17763,
+      "durationMs": 2220,
+      "id": "teaching-b-v1-a10",
+      "licenseId": "teaching-b-v1-al10",
+      "mimeType": "audio/mpeg",
+      "sha256": "c34f9c4d8483a9915d84a0ce05d222040f8e2365e6516de62903333479de99e0",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/10.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "d51f4eff9b26343d3d26fc362bc3c5b465c9097d7f5c765bfd891654a9b8f7af",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s11"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "848bde82408fbab3e52b4360fb5c5584556851bdcb754d532bcbafda2739e788"
+      },
+      "byteSize": 21106,
+      "durationMs": 2638,
+      "id": "teaching-b-v1-a11",
+      "licenseId": "teaching-b-v1-al11",
+      "mimeType": "audio/mpeg",
+      "sha256": "d51f4eff9b26343d3d26fc362bc3c5b465c9097d7f5c765bfd891654a9b8f7af",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/11.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "a04cd87e4c0f19bac8fd56141b1ae3db426b64d24acfb72614ac5c4b9411d630",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s12"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "aa0ef66aefefff1781172020e6db23b202c9a2ffd91b66659d31e7fbe289eab3"
+      },
+      "byteSize": 19853,
+      "durationMs": 2481,
+      "id": "teaching-b-v1-a12",
+      "licenseId": "teaching-b-v1-al12",
+      "mimeType": "audio/mpeg",
+      "sha256": "a04cd87e4c0f19bac8fd56141b1ae3db426b64d24acfb72614ac5c4b9411d630",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/12.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "8a35490aac7608b1d019bd2904109bea4f21b68a4af802933268118bbf53be16",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s13"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "0d4effbb120c4c532148939906ea9f752459a11e91a90f860360d2c91a22f4ad"
+      },
+      "byteSize": 19853,
+      "durationMs": 2481,
+      "id": "teaching-b-v1-a13",
+      "licenseId": "teaching-b-v1-al13",
+      "mimeType": "audio/mpeg",
+      "sha256": "8a35490aac7608b1d019bd2904109bea4f21b68a4af802933268118bbf53be16",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/13.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "e2725edc1efab2128dccc67d98d89723d2dbd535895e982e42109c16e6a91209",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s14"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "fef5330bb613ae5073839b43b9684e50a7d8c9dad984e3fa8ef8c4db81281c3f"
+      },
+      "byteSize": 17763,
+      "durationMs": 2220,
+      "id": "teaching-b-v1-a14",
+      "licenseId": "teaching-b-v1-al14",
+      "mimeType": "audio/mpeg",
+      "sha256": "e2725edc1efab2128dccc67d98d89723d2dbd535895e982e42109c16e6a91209",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/14.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "65f0513198b98c3d94b7de90d96aa694862ab08155bb9b4b37462201dda45a25",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s15"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "9d4b322cfb6e284537d42d7e003c3a73f40e6596ffd9ec47e4f71002189a8b86"
+      },
+      "byteSize": 17763,
+      "durationMs": 2220,
+      "id": "teaching-b-v1-a15",
+      "licenseId": "teaching-b-v1-al15",
+      "mimeType": "audio/mpeg",
+      "sha256": "65f0513198b98c3d94b7de90d96aa694862ab08155bb9b4b37462201dda45a25",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/15.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "d1b399a9af67f66c3c419db6fd8e9002508a2a57e4a611563d86a7de1cd7a02e",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s16"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "4ba0b86cbccb9075bf55dcc8c94956bdf01904ce67e1aa81e1ad952c598572e6"
+      },
+      "byteSize": 17554,
+      "durationMs": 2194,
+      "id": "teaching-b-v1-a16",
+      "licenseId": "teaching-b-v1-al16",
+      "mimeType": "audio/mpeg",
+      "sha256": "d1b399a9af67f66c3c419db6fd8e9002508a2a57e4a611563d86a7de1cd7a02e",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/16.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "e3cff3b09beb415b5fd54a285efda7e35bd42b6ddb2a12d1980de772f3560082",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s17"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "731d6d630cddac2c4a62fcca3018c7ddbb44b06090856e8c983bf75f75be1e8e"
+      },
+      "byteSize": 19853,
+      "durationMs": 2481,
+      "id": "teaching-b-v1-a17",
+      "licenseId": "teaching-b-v1-al17",
+      "mimeType": "audio/mpeg",
+      "sha256": "e3cff3b09beb415b5fd54a285efda7e35bd42b6ddb2a12d1980de772f3560082",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/17.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "4e6bc64e3886c553b2a407fecf135a837daac007c416b472cce1555376092e78",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s18"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "ec761e954183345a678609790a791d44e6e21e9f3d140c9522502964c6be81d6"
+      },
+      "byteSize": 23823,
+      "durationMs": 2977,
+      "id": "teaching-b-v1-a18",
+      "licenseId": "teaching-b-v1-al18",
+      "mimeType": "audio/mpeg",
+      "sha256": "4e6bc64e3886c553b2a407fecf135a837daac007c416b472cce1555376092e78",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/18.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "672e4f105573544a02e91de20efe2f46887536dbbb5d68eed059c6b9dd7f0acd",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s19"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "f6dc582a4c9098709f5c4b814e8ca418669706772c0da9cc6821531e0a3437ba"
+      },
+      "byteSize": 19017,
+      "durationMs": 2377,
+      "id": "teaching-b-v1-a19",
+      "licenseId": "teaching-b-v1-al19",
+      "mimeType": "audio/mpeg",
+      "sha256": "672e4f105573544a02e91de20efe2f46887536dbbb5d68eed059c6b9dd7f0acd",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/19.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "244fc705ef98c0b0da6a12e4b90b9beb6228c29534117d338ac9b04ab7ce32d9",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s20"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "53b0cf3181a1967ec6b52f001d4cb4e6cc318900cf16105c9536d0505203ad6d"
+      },
+      "byteSize": 18390,
+      "durationMs": 2298,
+      "id": "teaching-b-v1-a20",
+      "licenseId": "teaching-b-v1-al20",
+      "mimeType": "audio/mpeg",
+      "sha256": "244fc705ef98c0b0da6a12e4b90b9beb6228c29534117d338ac9b04ab7ce32d9",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/20.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "60146be478aaa22ff4468c3415f84dce518dd7aa46968ee48c56e20875def9c6",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s21"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "6edd43534e70308c6bdb21f2912e6d73d11ee3c837d211d84c39748a27472e8a"
+      },
+      "byteSize": 26958,
+      "durationMs": 3369,
+      "id": "teaching-b-v1-a21",
+      "licenseId": "teaching-b-v1-al21",
+      "mimeType": "audio/mpeg",
+      "sha256": "60146be478aaa22ff4468c3415f84dce518dd7aa46968ee48c56e20875def9c6",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/21.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "cd84877109cc81e57bb9438196eaeb6148c572b658257793f9a6bd413659af84",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s22"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "232a899a1719614e105196a4ac384defca64400213af1b1f0bdaad347050637c"
+      },
+      "byteSize": 19435,
+      "durationMs": 2429,
+      "id": "teaching-b-v1-a22",
+      "licenseId": "teaching-b-v1-al22",
+      "mimeType": "audio/mpeg",
+      "sha256": "cd84877109cc81e57bb9438196eaeb6148c572b658257793f9a6bd413659af84",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/22.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "4a0821f2bd4707746c190ab846acf6536cf1b7c94f1e752a0fd365a6ab6c1a1d",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s23"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "1b4c3f0e07d91de66452b6dfe96638b0883c2082a6f4d2a258e31ac740727326"
+      },
+      "byteSize": 21524,
+      "durationMs": 2690,
+      "id": "teaching-b-v1-a23",
+      "licenseId": "teaching-b-v1-al23",
+      "mimeType": "audio/mpeg",
+      "sha256": "4a0821f2bd4707746c190ab846acf6536cf1b7c94f1e752a0fd365a6ab6c1a1d",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/23.mp3"
+    },
+    {
+      "alignment": {
+        "audioSha256": "5b9af2fe2deabc21f6fbf9d2d117b2b572d96c9d21c23a97112d35f66f175842",
+        "method": "concatenated-source-pcm-candidate",
+        "reviewedAt": "2026-11-05T00:00:00Z",
+        "reviewer": "synthetic-10f-NOT-human-listening",
+        "sentenceIds": [
+          "teaching-b-v1-s24"
+        ],
+        "status": "verified",
+        "transcriptNormalization": "transcript-v1",
+        "transcriptSha256": "c565a17f97cd1137e057448e79d618211f9a5c9aeb34cd73b713424ccabdcd7a"
+      },
+      "byteSize": 17554,
+      "durationMs": 2194,
+      "id": "teaching-b-v1-a24",
+      "licenseId": "teaching-b-v1-al24",
+      "mimeType": "audio/mpeg",
+      "sha256": "5b9af2fe2deabc21f6fbf9d2d117b2b572d96c9d21c23a97112d35f66f175842",
+      "sourceKind": "original_tts",
+      "storageKey": "media/teaching-b-v1/24.mp3"
+    }
+  ],
+  "book": null,
+  "exerciseSets": [
+    {
+      "contextGroupId": "teaching-b-v1",
+      "exerciseIds": [
+        "teaching-b-v1-q2",
+        "teaching-b-v1-q3",
+        "teaching-b-v1-q4",
+        "teaching-b-v1-q5",
+        "teaching-b-v1-q6",
+        "teaching-b-v1-q7",
+        "teaching-b-v1-q8",
+        "teaching-b-v1-q9",
+        "teaching-b-v1-q10",
+        "teaching-b-v1-q11",
+        "teaching-b-v1-q12",
+        "teaching-b-v1-q13"
+      ],
+      "id": "teaching-b-v1-quiz",
+      "protocolVersion": "quiz_choice_v1",
+      "purpose": "practice"
+    },
+    {
+      "contextGroupId": "teaching-b-v1",
+      "exerciseIds": [
+        "teaching-b-v1-q2-d",
+        "teaching-b-v1-q3-d",
+        "teaching-b-v1-q4-d",
+        "teaching-b-v1-q5-d",
+        "teaching-b-v1-q6-d",
+        "teaching-b-v1-q7-d",
+        "teaching-b-v1-q8-d",
+        "teaching-b-v1-q9-d",
+        "teaching-b-v1-q10-d",
+        "teaching-b-v1-q11-d",
+        "teaching-b-v1-q12-d",
+        "teaching-b-v1-q13-d"
+      ],
+      "id": "teaching-b-v1-delayed",
+      "protocolVersion": "quiz_choice_v1",
+      "purpose": "delayed"
+    }
+  ],
+  "exercises": [
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s1-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s2-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s2"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s3-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s3"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s4-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s4"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s5-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s5"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s6-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s6"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s7-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s7"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s8-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s8"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s9-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s9"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s10-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s10"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s11-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s11"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s12-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s12"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s13-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s13"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s14-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s14"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s15-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s15"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s16-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s16"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s17-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s17"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s18-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s18"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s19-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s19"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s20-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s20"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s21-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s21"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s22-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s22"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s23-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s23"
+      ]
+    },
+    {
+      "answerKey": null,
+      "explanation": "",
+      "id": "teaching-b-v1-s24-dictation",
+      "kind": "dictation",
+      "occurrenceIds": [],
+      "options": [],
+      "prompt": "Listen and write.",
+      "sentenceIds": [
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q1-a",
+      "explanation": "Beside describes a position next to another place or object.",
+      "id": "teaching-b-v1-q1",
+      "kind": "reading_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-beside"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q1-a",
+          "text": "Next to"
+        },
+        {
+          "id": "teaching-b-v1-q1-b",
+          "text": "Far from"
+        }
+      ],
+      "prompt": "What does beside mean in the first sentence?",
+      "sentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q2-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q2",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q2-a",
+          "text": "Beside the river"
+        },
+        {
+          "id": "teaching-b-v1-q2-b",
+          "text": "Inside the bank"
+        }
+      ],
+      "prompt": "Where does the class meet?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q3-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q3",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q3-a",
+          "text": "Observing the bridge and river"
+        },
+        {
+          "id": "teaching-b-v1-q3-b",
+          "text": "Buying a clock"
+        }
+      ],
+      "prompt": "What is the purpose of the walk?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q4-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q4",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q4-a",
+          "text": "Three"
+        },
+        {
+          "id": "teaching-b-v1-q4-b",
+          "text": "Five"
+        }
+      ],
+      "prompt": "How many arches do the pupils find?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q5-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q5",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q5-a",
+          "text": "The middle arch"
+        },
+        {
+          "id": "teaching-b-v1-q5-b",
+          "text": "All are equal"
+        }
+      ],
+      "prompt": "Which arch is wider?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q6-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q6",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q6-a",
+          "text": "The path is narrow"
+        },
+        {
+          "id": "teaching-b-v1-q6-b",
+          "text": "The bridge is closed"
+        }
+      ],
+      "prompt": "Why do they let a cyclist pass?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q7-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q7",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q7-a",
+          "text": "Grass for its nest"
+        },
+        {
+          "id": "teaching-b-v1-q7-b",
+          "text": "A bank leaflet"
+        }
+      ],
+      "prompt": "What does the bird carry?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q8-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q8",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q8-a",
+          "text": "Above the water"
+        },
+        {
+          "id": "teaching-b-v1-q8-b",
+          "text": "Inside the school"
+        }
+      ],
+      "prompt": "Where is the nest?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q9-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q9",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q9-a",
+          "text": "They watch without reaching"
+        },
+        {
+          "id": "teaching-b-v1-q9-b",
+          "text": "They pick up the nest"
+        }
+      ],
+      "prompt": "How do pupils protect the bird?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q10-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q10",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q10-a",
+          "text": "To ask about saving for a bicycle"
+        },
+        {
+          "id": "teaching-b-v1-q10-b",
+          "text": "To photograph a bird"
+        }
+      ],
+      "prompt": "Why does Jon visit the small bank?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q11-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q11",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q11-a",
+          "text": "Learning about savings"
+        },
+        {
+          "id": "teaching-b-v1-q11-b",
+          "text": "Counting bridge arches"
+        }
+      ],
+      "prompt": "What does the leaflet support?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q12-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q12",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q12-a",
+          "text": "A word may have different meanings"
+        },
+        {
+          "id": "teaching-b-v1-q12-b",
+          "text": "Both places are made of grass"
+        }
+      ],
+      "prompt": "What does the contrast between the two banks show?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q13-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q13",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q13-a",
+          "text": "A walk connects observation and word meaning"
+        },
+        {
+          "id": "teaching-b-v1-q13-b",
+          "text": "The class repairs a clock"
+        }
+      ],
+      "prompt": "Which summary fits the passage?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q2-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q2-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q2-d-a",
+          "text": "River edge and financial place"
+        },
+        {
+          "id": "teaching-b-v1-q2-d-b",
+          "text": "School and bridge"
+        }
+      ],
+      "prompt": "Which two senses of bank appear?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q3-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q3-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q3-d-a",
+          "text": "It is wider"
+        },
+        {
+          "id": "teaching-b-v1-q3-d-b",
+          "text": "It has no water below"
+        }
+      ],
+      "prompt": "What makes the middle arch distinct?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q4-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q4-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q4-d-a",
+          "text": "To avoid disturbing the bird"
+        },
+        {
+          "id": "teaching-b-v1-q4-d-b",
+          "text": "To touch its nest"
+        }
+      ],
+      "prompt": "Why do pupils remain on the path while watching?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q5-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q5-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q5-d-a",
+          "text": "Nobody reaches toward the nest"
+        },
+        {
+          "id": "teaching-b-v1-q5-d-b",
+          "text": "A worker gives a leaflet"
+        }
+      ],
+      "prompt": "Which detail supports care for wildlife?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q6-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q6-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q6-d-a",
+          "text": "A bicycle"
+        },
+        {
+          "id": "teaching-b-v1-q6-d-b",
+          "text": "A camera"
+        }
+      ],
+      "prompt": "What goal motivates the savings question?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q7-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q7-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q7-d-a",
+          "text": "A visit to the bank"
+        },
+        {
+          "id": "teaching-b-v1-q7-d-b",
+          "text": "The class first counts the arches"
+        }
+      ],
+      "prompt": "Which event follows lunch?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q8-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q8-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q8-d-a",
+          "text": "Two meanings of bank"
+        },
+        {
+          "id": "teaching-b-v1-q8-d-b",
+          "text": "Two kinds of lamp"
+        }
+      ],
+      "prompt": "What links the final examples in notebooks?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q9-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q9-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q9-d-a",
+          "text": "The nest is above the water"
+        },
+        {
+          "id": "teaching-b-v1-q9-d-b",
+          "text": "The leaflet has numbers"
+        }
+      ],
+      "prompt": "Which evidence locates the bird near water?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q10-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q10-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q10-d-a",
+          "text": "Letting a cyclist pass"
+        },
+        {
+          "id": "teaching-b-v1-q10-d-b",
+          "text": "Reading the leaflet"
+        }
+      ],
+      "prompt": "Which event illustrates taking turns?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q11-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q11-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q11-d-a",
+          "text": "Reading the numbers together"
+        },
+        {
+          "id": "teaching-b-v1-q11-d-b",
+          "text": "Taking the nest home"
+        }
+      ],
+      "prompt": "How does the teacher support Jon?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q12-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q12-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q12-d-a",
+          "text": "Natural place versus financial institution"
+        },
+        {
+          "id": "teaching-b-v1-q12-d-b",
+          "text": "Clock versus battery"
+        }
+      ],
+      "prompt": "What is the main contrast in paragraph meaning?",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    },
+    {
+      "answerKey": "teaching-b-v1-q13-d-a",
+      "explanation": "本地预置讲解：核对原创课文证据。",
+      "id": "teaching-b-v1-q13-d",
+      "kind": "quiz_choice",
+      "occurrenceIds": [
+        "teaching-b-v1-narrative"
+      ],
+      "options": [
+        {
+          "id": "teaching-b-v1-q13-d-a",
+          "text": "The walk offers practical vocabulary learning"
+        },
+        {
+          "id": "teaching-b-v1-q13-d-b",
+          "text": "The bank owns every river"
+        }
+      ],
+      "prompt": "Choose a supported inference.",
+      "sentenceIds": [
+        "teaching-b-v1-s1",
+        "teaching-b-v1-s2",
+        "teaching-b-v1-s3",
+        "teaching-b-v1-s4",
+        "teaching-b-v1-s5",
+        "teaching-b-v1-s6",
+        "teaching-b-v1-s7",
+        "teaching-b-v1-s8",
+        "teaching-b-v1-s9",
+        "teaching-b-v1-s10",
+        "teaching-b-v1-s11",
+        "teaching-b-v1-s12",
+        "teaching-b-v1-s13",
+        "teaching-b-v1-s14",
+        "teaching-b-v1-s15",
+        "teaching-b-v1-s16",
+        "teaching-b-v1-s17",
+        "teaching-b-v1-s18",
+        "teaching-b-v1-s19",
+        "teaching-b-v1-s20",
+        "teaching-b-v1-s21",
+        "teaching-b-v1-s22",
+        "teaching-b-v1-s23",
+        "teaching-b-v1-s24"
+      ]
+    }
+  ],
+  "knowledge": [
+    {
+      "canonicalKey": "beside",
+      "conceptId": "sample-beside-location",
+      "kind": "vocabulary",
+      "meaning": "在旁边",
+      "occurrenceId": "teaching-b-v1-beside",
+      "senseKey": "next-to",
+      "sentenceId": "teaching-b-v1-s1",
+      "term": "beside"
+    },
+    {
+      "canonicalKey": "bank",
+      "conceptId": "sample-bank-river-edge",
+      "kind": "vocabulary",
+      "meaning": "河岸",
+      "occurrenceId": "teaching-b-v1-bank-river-edge",
+      "senseKey": "river-edge",
+      "sentenceId": "teaching-b-v1-s4",
+      "term": "bank"
+    },
+    {
+      "canonicalKey": "bank",
+      "conceptId": "sample-bank-finance",
+      "kind": "vocabulary",
+      "meaning": "银行",
+      "occurrenceId": "teaching-b-v1-bank-finance",
+      "senseKey": "finance",
+      "sentenceId": "teaching-b-v1-s17",
+      "term": "bank"
+    },
+    {
+      "canonicalKey": "narrative evidence",
+      "conceptId": "original-narrative-evidence",
+      "kind": "pattern",
+      "meaning": "从叙述中提取证据并概括",
+      "occurrenceId": "teaching-b-v1-narrative",
+      "senseKey": "source-supported-summary",
+      "sentenceId": "teaching-b-v1-s1",
+      "term": "narrative evidence"
+    }
+  ],
+  "lesson": {
+    "id": "teaching-b",
+    "kind": "original",
+    "sequence": 2,
+    "slug": "teaching-b",
+    "title": "A Walk Beside the River"
+  },
+  "packageId": "teaching-b-v1-package",
+  "paragraphs": [
+    {
+      "id": "teaching-b-v1-p1",
+      "sequence": 1,
+      "sourceRef": "teaching-b-v1-source.txt",
+      "stableKey": "paragraph-1"
+    },
+    {
+      "id": "teaching-b-v1-p2",
+      "sequence": 2,
+      "sourceRef": "teaching-b-v1-source.txt",
+      "stableKey": "paragraph-2"
+    },
+    {
+      "id": "teaching-b-v1-p3",
+      "sequence": 3,
+      "sourceRef": "teaching-b-v1-source.txt",
+      "stableKey": "paragraph-3"
+    }
+  ],
+  "schemaVersion": "northstar.content.teaching.v1",
+  "sentences": [
+    {
+      "audioAssetId": "teaching-b-v1-a1",
+      "endMs": 1865,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s1",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 1,
+      "speaker": "Narrator",
+      "stableKey": "sentence-1",
+      "startMs": 0,
+      "text": "Our class meets beside the river.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a2",
+      "endMs": 2243,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s2",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 2,
+      "speaker": "Narrator",
+      "stableKey": "sentence-2",
+      "startMs": 0,
+      "text": "We carry light bags for the short walk.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a3",
+      "endMs": 2388,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s3",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 3,
+      "speaker": "Narrator",
+      "stableKey": "sentence-3",
+      "startMs": 0,
+      "text": "A wooden bank sign points toward the town.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a4",
+      "endMs": 2101,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s4",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 4,
+      "speaker": "Narrator",
+      "stableKey": "sentence-4",
+      "startMs": 0,
+      "text": "The river bank is covered with grass.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a5",
+      "endMs": 2536,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s5",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 5,
+      "speaker": "Narrator",
+      "stableKey": "sentence-5",
+      "startMs": 0,
+      "text": "Jon takes a photograph of the old bridge.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a6",
+      "endMs": 2376,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s6",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 6,
+      "speaker": "Narrator",
+      "stableKey": "sentence-6",
+      "startMs": 0,
+      "text": "A teacher asks us to count the arches.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a7",
+      "endMs": 2068,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s7",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 7,
+      "speaker": "Narrator",
+      "stableKey": "sentence-7",
+      "startMs": 0,
+      "text": "We find three arches above the water.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a8",
+      "endMs": 2067,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s8",
+      "paragraphId": "teaching-b-v1-p1",
+      "sequence": 8,
+      "speaker": "Narrator",
+      "stableKey": "sentence-8",
+      "startMs": 0,
+      "text": "The middle arch is wider than the others.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a9",
+      "endMs": 2006,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s9",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 9,
+      "speaker": "Narrator",
+      "stableKey": "sentence-9",
+      "startMs": 0,
+      "text": "Please stand beside the stone wall.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a10",
+      "endMs": 1892,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s10",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 10,
+      "speaker": "Narrator",
+      "stableKey": "sentence-10",
+      "startMs": 0,
+      "text": "The path is narrow near the bridge.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a11",
+      "endMs": 2312,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s11",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 11,
+      "speaker": "Narrator",
+      "stableKey": "sentence-11",
+      "startMs": 0,
+      "text": "We let a cyclist pass before we move.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a12",
+      "endMs": 2176,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s12",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 12,
+      "speaker": "Narrator",
+      "stableKey": "sentence-12",
+      "startMs": 0,
+      "text": "Jon notices a bird under the arch.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a13",
+      "endMs": 2171,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s13",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 13,
+      "speaker": "Narrator",
+      "stableKey": "sentence-13",
+      "startMs": 0,
+      "text": "The bird carries a thin piece of grass.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a14",
+      "endMs": 1900,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s14",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 14,
+      "speaker": "Narrator",
+      "stableKey": "sentence-14",
+      "startMs": 0,
+      "text": "It is building a nest above the water.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a15",
+      "endMs": 1894,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s15",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 15,
+      "speaker": "Narrator",
+      "stableKey": "sentence-15",
+      "startMs": 0,
+      "text": "We watch quietly from the path.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a16",
+      "endMs": 1875,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s16",
+      "paragraphId": "teaching-b-v1-p2",
+      "sequence": 16,
+      "speaker": "Narrator",
+      "stableKey": "sentence-16",
+      "startMs": 0,
+      "text": "Nobody reaches toward the nest.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a17",
+      "endMs": 2179,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s17",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 17,
+      "speaker": "Narrator",
+      "stableKey": "sentence-17",
+      "startMs": 0,
+      "text": "After lunch we visit a small bank.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a18",
+      "endMs": 2675,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s18",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 18,
+      "speaker": "Narrator",
+      "stableKey": "sentence-18",
+      "startMs": 0,
+      "text": "Jon asks about saving money for a bicycle.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a19",
+      "endMs": 2063,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s19",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 19,
+      "speaker": "Narrator",
+      "stableKey": "sentence-19",
+      "startMs": 0,
+      "text": "A worker gives him a simple leaflet.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a20",
+      "endMs": 1981,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s20",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 20,
+      "speaker": "Narrator",
+      "stableKey": "sentence-20",
+      "startMs": 0,
+      "text": "He reads the numbers with his teacher.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a21",
+      "endMs": 3053,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s21",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 21,
+      "speaker": "Narrator",
+      "stableKey": "sentence-21",
+      "startMs": 0,
+      "text": "The river bank and the savings bank are different places.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a22",
+      "endMs": 2125,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s22",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 22,
+      "speaker": "Narrator",
+      "stableKey": "sentence-22",
+      "startMs": 0,
+      "text": "The same word can have different meanings.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a23",
+      "endMs": 2370,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s23",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 23,
+      "speaker": "Narrator",
+      "stableKey": "sentence-23",
+      "startMs": 0,
+      "text": "We write two examples in our notebooks.",
+      "translation": ""
+    },
+    {
+      "audioAssetId": "teaching-b-v1-a24",
+      "endMs": 1890,
+      "explanation": "本地预置讲解",
+      "focus": "beside",
+      "id": "teaching-b-v1-s24",
+      "paragraphId": "teaching-b-v1-p3",
+      "sequence": 24,
+      "speaker": "Narrator",
+      "stableKey": "sentence-24",
+      "startMs": 0,
+      "text": "Then we walk back beside the river.",
+      "translation": ""
+    }
+  ],
+  "sources": [
+    {
+      "id": "teaching-b-v1-text-license",
+      "medium": "text",
+      "proofRef": "Phase10E original engineering text; not a textbook",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "9b2c1dfd80a203f2ad5afb2f73d4d3e2e6de28382650a700f19dcda111f8552f",
+      "sourceRef": "teaching-b-v1-source.txt",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al1",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "ee928f72ebda44c6970bfed4b40efbe321ae6e6e0b22a0024923dd983d097185",
+      "sourceRef": "media/teaching-b-v1/1.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al2",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "bd725eb7ba288899328767c49d53c4792cd07163bdd4edffaedc154bde493f20",
+      "sourceRef": "media/teaching-b-v1/2.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al3",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "d4f6ef9db837038ea963d64c9c2fe2b1542e5b08def95ce3e24a923a264df14c",
+      "sourceRef": "media/teaching-b-v1/3.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al4",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "a6b3e07f6a447cfe9832346f51d4e011cd7e28c4b556122f8199114a78de4aad",
+      "sourceRef": "media/teaching-b-v1/4.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al5",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "d1c89f31431d2b16718ad9fe8304919ef8ae112dca4beca25256c2bfc1691699",
+      "sourceRef": "media/teaching-b-v1/5.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al6",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "24c7936ad570c82413c3b2ec42735dff3c55faf67129e8618ac9021f5afd7cf7",
+      "sourceRef": "media/teaching-b-v1/6.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al7",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "c8dbc2ea4b26c60cdff0780bfa3a3bcd806fd90e41ab50c28a0680454a584cec",
+      "sourceRef": "media/teaching-b-v1/7.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al8",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "798241564498c1d9b08203e10795dcce1427fc478c4939439b6fc89292cbe0c2",
+      "sourceRef": "media/teaching-b-v1/8.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al9",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "bb8f24193c0c5d7e30bee33fc6af3a0a1c7e4572428128830c1b3b4c37e449e2",
+      "sourceRef": "media/teaching-b-v1/9.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al10",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "c34f9c4d8483a9915d84a0ce05d222040f8e2365e6516de62903333479de99e0",
+      "sourceRef": "media/teaching-b-v1/10.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al11",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "d51f4eff9b26343d3d26fc362bc3c5b465c9097d7f5c765bfd891654a9b8f7af",
+      "sourceRef": "media/teaching-b-v1/11.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al12",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "a04cd87e4c0f19bac8fd56141b1ae3db426b64d24acfb72614ac5c4b9411d630",
+      "sourceRef": "media/teaching-b-v1/12.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al13",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "8a35490aac7608b1d019bd2904109bea4f21b68a4af802933268118bbf53be16",
+      "sourceRef": "media/teaching-b-v1/13.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al14",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "e2725edc1efab2128dccc67d98d89723d2dbd535895e982e42109c16e6a91209",
+      "sourceRef": "media/teaching-b-v1/14.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al15",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "65f0513198b98c3d94b7de90d96aa694862ab08155bb9b4b37462201dda45a25",
+      "sourceRef": "media/teaching-b-v1/15.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al16",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "d1b399a9af67f66c3c419db6fd8e9002508a2a57e4a611563d86a7de1cd7a02e",
+      "sourceRef": "media/teaching-b-v1/16.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al17",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "e3cff3b09beb415b5fd54a285efda7e35bd42b6ddb2a12d1980de772f3560082",
+      "sourceRef": "media/teaching-b-v1/17.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al18",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "4e6bc64e3886c553b2a407fecf135a837daac007c416b472cce1555376092e78",
+      "sourceRef": "media/teaching-b-v1/18.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al19",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "672e4f105573544a02e91de20efe2f46887536dbbb5d68eed059c6b9dd7f0acd",
+      "sourceRef": "media/teaching-b-v1/19.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al20",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "244fc705ef98c0b0da6a12e4b90b9beb6228c29534117d338ac9b04ab7ce32d9",
+      "sourceRef": "media/teaching-b-v1/20.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al21",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "60146be478aaa22ff4468c3415f84dce518dd7aa46968ee48c56e20875def9c6",
+      "sourceRef": "media/teaching-b-v1/21.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al22",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "cd84877109cc81e57bb9438196eaeb6148c572b658257793f9a6bd413659af84",
+      "sourceRef": "media/teaching-b-v1/22.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al23",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "4a0821f2bd4707746c190ab846acf6536cf1b7c94f1e752a0fd365a6ab6c1a1d",
+      "sourceRef": "media/teaching-b-v1/23.mp3",
+      "sourceType": "original"
+    },
+    {
+      "id": "teaching-b-v1-al24",
+      "medium": "audio",
+      "proofRef": "macOS SLA section 2.F; local personal non-commercial use only; redistribution not authorized",
+      "reviewStatus": "confirmed",
+      "reviewedAt": "2026-11-05T00:00:00Z",
+      "reviewer": "synthetic-10f-NOT-human-review",
+      "rightsScope": "local_test_only",
+      "sha256": "5b9af2fe2deabc21f6fbf9d2d117b2b572d96c9d21c23a97112d35f66f175842",
+      "sourceRef": "media/teaching-b-v1/24.mp3",
+      "sourceType": "original"
+    }
+  ],
+  "version": {
+    "contentReadiness": "teaching_complete",
+    "id": "teaching-b-v1",
+    "licenseId": "teaching-b-v1-text-license",
+    "number": 1,
+    "transcriptNormalization": "transcript-v1",
+    "transcriptSha256": "9b2c1dfd80a203f2ad5afb2f73d4d3e2e6de28382650a700f19dcda111f8552f"
+  },
+  "learningPlan": {
+    "planId": "plan-b-book4",
+    "planVersion": 1,
+    "objectives": [
+      {
+        "objectiveId": "goal-b",
+        "description": "论证与独立写作"
+      }
+    ],
+    "omittedPhases": {
+      "diagnostic": "使用即时客观练习作为起点",
+      "comprehension": "理解问题合并在客观练习中",
+      "intensive": "复用六Tab中的本地预置讲解"
+    },
+    "steps": [
+      {
+        "stepId": "practice",
+        "phase": "practice",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-quiz"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "output",
+        "phase": "output",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-writing"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "feedback",
+        "phase": "feedback",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-writing"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "feedbackTaskRefs": [
+          "plan-b-writing"
+        ]
+      },
+      {
+        "stepId": "delayed",
+        "phase": "delayed",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-delayed"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "policyVersion": "local_evidence_v1",
+        "window": "24_72h"
+      }
+    ]
+  },
+  "learningTasks": [
+    {
+      "taskId": "plan-b-quiz",
+      "versionId": "teaching-b-v1",
+      "kind": "exercise_set",
+      "title": "论点与证据题",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-b-v1-quiz",
+      "assessmentPurpose": "immediate",
+      "contextGroupId": "community-debate",
+      "scenarioKey": "public-argument"
+    },
+    {
+      "taskId": "plan-b-delayed",
+      "versionId": "teaching-b-v1",
+      "kind": "exercise_set",
+      "title": "24–72小时延迟复测",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-b-v1-delayed",
+      "assessmentPurpose": "delayed",
+      "contextGroupId": "community-debate",
+      "scenarioKey": "public-argument"
+    },
+    {
+      "taskId": "plan-b-writing",
+      "versionId": "teaching-b-v1",
+      "kind": "writing",
+      "title": "独立观点与修订",
+      "evidenceRule": "submitted_revision",
+      "prompt": "Explain your view on a shared community space and revise it after feedback.",
+      "sourceSentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    },
+    {
+      "taskId": "plan-b-recording",
+      "versionId": "teaching-b-v1",
+      "kind": "recording_output",
+      "title": "主动复述",
+      "evidenceRule": "recording_playback",
+      "sourceSentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    }
+  ]
+}

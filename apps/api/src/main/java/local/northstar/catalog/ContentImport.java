@@ -28,7 +28,7 @@ public final class ContentImport {
     }
     ContentImport(JdbcTemplate db, TransactionTemplate tx, Path root, java.util.function.Consumer<String> fault) {
         this.db = db; this.tx = tx; this.root = root.toAbsolutePath().normalize(); this.fault = fault;
-        publication = new ContentPublication(db, tx, this.root);
+        publication = new ContentPublication(db, tx, this.root, fault);
     }
     static void check(boolean value, String code) {
         if (!value) throw new IllegalArgumentException(code);
@@ -40,12 +40,14 @@ public final class ContentImport {
     private String schema() {
         check(db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success=0", Integer.class) == 0, "SCHEMA_FAILED");
         String version = db.queryForObject("SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1", String.class);
-        check("013.04".equals(version), "SCHEMA_VERSION");
+        check(Set.of("013.04","015.05","016.02","019.03").contains(version), "SCHEMA_VERSION");
         return version;
     }
     private String contentSnapshot() {
         var state = new TreeMap<String, Object>();
-        for (String table : CONTENT_TABLES) {
+        var contentTables=new ArrayList<String>(CONTENT_TABLES);
+        if(Set.of("015.05","016.02","019.03").contains(schema()))contentTables.addAll(List.of("learning_plan","learning_step","learning_task","step_dependency","step_task"));
+        for (String table : contentTables) {
             var keys = db.queryForList("SELECT column_name FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name=? AND constraint_name='PRIMARY' ORDER BY ordinal_position", String.class, table);
             state.put(table, db.query("SELECT * FROM " + table + " ORDER BY " + String.join(",", keys), (rows, index) -> {
                 var values = new ArrayList<String>();
@@ -168,6 +170,7 @@ public final class ContentImport {
         validated(bundle);
         ObjectNode unhashed = ((ObjectNode) plan).deepCopy();
         unhashed.remove("planHash");
+        check(!approvedHash.equals(plan.path("packageHash").asText()), "PLAN_HASH_REQUIRED_NOT_PACKAGE_HASH");
         check(approvedHash.equals(plan.path("planHash").asText()) && approvedHash.equals(CoreContent.hash(unhashed)), "PLAN_HASH");
         check(bundle.contentHash().equals(plan.path("packageHash").asText())
             && bundle.rawHash().equals(plan.path("rawHash").asText())
@@ -253,12 +256,17 @@ public final class ContentImport {
         var content = bundle.content();
         String version = content.path("version").path("id").asText();
         String sha = db.queryForObject("SELECT content_sha256 FROM lesson_version WHERE id=?", String.class, version);
+        fault.accept("publish_before_transaction");
         var result = publication.execute(new ContentPublication.Request(operationId, "publish",
-            content.path("lesson").path("id").asText(), version, expected, sha, actor));
-        if ("PUBLISHED".equals(result.code())) tx.executeWithoutResult(status -> {
-            db.update("UPDATE import_entry SET state='published' WHERE version_id=?", version);
-            db.update("UPDATE import_batch SET state='published',updated_at=UTC_TIMESTAMP(3) WHERE package_id=?", content.path("packageId").asText());
+            content.path("lesson").path("id").asText(), version, expected, sha, actor), () -> {
+            fault.accept("after_publication_before_import_audit");
+            check(db.update("UPDATE import_entry SET state='published' WHERE version_id=? AND package_id=?", version,
+                content.path("packageId").asText()) == 1, "IMPORT_ENTRY_MISSING");
+            fault.accept("after_import_entry");
+            check(db.update("UPDATE import_batch SET state='published',updated_at=UTC_TIMESTAMP(3) WHERE package_id=?",
+                content.path("packageId").asText()) == 1, "IMPORT_BATCH_MISSING");
         });
+        fault.accept("publish_after_commit");
         return Map.of("code", result.code(), "operationId", operationId);
     }
     public List<Map<String, Object>> status(String packageId) {
@@ -319,6 +327,7 @@ public final class ContentImport {
         projected.set("paragraphs", content.path("paragraphs"));
         projected.set("exercises", content.path("exercises"));
         if (content.has("fullAudioAssetId")) projected.set("fullAudioAssetId", content.path("fullAudioAssetId"));
+        if(content.has("learningPlan")) { projected.set("learningPlan",content.path("learningPlan")); projected.set("learningTasks",content.path("learningTasks")); }
         return projected;
     }
     private Map<String, Object> projectionManifest(JsonNode content) {
@@ -353,9 +362,10 @@ public final class ContentImport {
             lesson, content.path("lesson").path("slug").asText(), content.path("lesson").path("kind").asText(), bookId, content.path("lesson").path("sequence").asInt());
         else check(Objects.equals(bookId, lessons.getFirst().get("book_id")) && lessons.getFirst().get("slug").equals(content.path("lesson").path("slug").asText())
             && lessons.getFirst().get("kind").equals(content.path("lesson").path("kind").asText()), "LESSON_IDENTITY_CONFLICT");
-        db.update("INSERT INTO lesson_version(id,lesson_id,version_no,license_id,content_sha256,manifest_sha256,payload_json,release_ready,publication_state,content_readiness,schema_version) VALUES (?,?,?,?,?,?,?,TRUE,'draft','basic_content','northstar.local.audio.v1')",
+        db.update("INSERT INTO lesson_version(id,lesson_id,version_no,license_id,content_sha256,manifest_sha256,payload_json,release_ready,publication_state,content_readiness,schema_version) VALUES (?,?,?,?,?,?,?,TRUE,'draft',?,?)",
             version, lesson, content.path("version").path("number").asInt(), content.path("version").path("licenseId").asText(),
-            CoreContent.hash(projection(content)), CoreContent.hash(projectionManifest(content)), projection(content).toString());
+            CoreContent.hash(projection(content)), CoreContent.hash(projectionManifest(content)), projection(content).toString(),
+            content.has("learningPlan")?"teaching_complete":"basic_content", content.has("learningPlan")?local.northstar.teaching.TeachingPlan.PROFILE:"northstar.local.audio.v1");
         for (var paragraph : content.path("paragraphs"))
             db.update("INSERT INTO paragraph(id,version_id,stable_key,sequence_no,lesson_id,identity_id) VALUES (?,?,?,?,?,?)",
                 paragraph.path("id").asText(), version, paragraph.path("stableKey").asText(), paragraph.path("sequence").asInt(), lesson,
@@ -378,6 +388,7 @@ public final class ContentImport {
                 sentence.path("paragraphId").asText(), stable("sentence", lesson, sentence.path("stableKey").asText()));
         relations(bundle);
         sets(content);
+        if(content.has("learningPlan")) local.northstar.teaching.TeachingPlan.insert(db,content);
     }
     private void relations(CoreContent.Bundle bundle) {
         var content = bundle.content();
@@ -438,10 +449,10 @@ public final class ContentImport {
     private void sets(JsonNode content) {
         String version = content.path("version").path("id").asText();
         for (var set : content.path("exerciseSets")) {
-            check(set.path("id").asText().length() <= 36 && "practice".equals(set.path("purpose").asText())
+            check(set.path("id").asText().length() <= 36 && Set.of("practice","immediate","delayed","transfer").contains(set.path("purpose").asText())
                 && "quiz_choice_v1".equals(set.path("protocolVersion").asText()), "SET_PROTOCOL_UNSUPPORTED");
             String id = set.path("id").asText(), context = set.path("contextGroupId").asText();
-            db.update("INSERT INTO exercise_set(id,version_id,purpose,protocol_version,context_group_id,snapshot_origin) VALUES (?,?,'practice','quiz_choice_v1',?,'version_content')", id, version, context);
+            db.update("INSERT INTO exercise_set(id,version_id,purpose,protocol_version,context_group_id,snapshot_origin) VALUES (?,?,?,'quiz_choice_v1',?,'version_content')", id, version, set.path("purpose").asText(), context);
             int ordinal = 0;
             for (var exercise : set.path("exerciseIds")) {
                 var row = db.queryForMap("SELECT *,CAST(payload_json AS CHAR CHARACTER SET utf8mb4) AS question_text FROM quiz_question WHERE exercise_id=? AND version_id=?", exercise.asText(), version);

@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.*;
 import local.northstar.NorthstarApplication;
 import local.northstar.exercise.QuizSets;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -23,6 +24,7 @@ class QuizReportR1IntegrationTest {
     final HttpClient http=HttpClient.newHttpClient();
     String base;
     JdbcTemplate db;
+    String cookie;
     record Submitted(String event,String run,String set,String hash,int correct,int total) {}
 
     @Test void boundFiltersHandleQuotedIdentifiersUnicodeAndCombinedUtcBoundaries()throws Exception {
@@ -30,6 +32,7 @@ class QuizReportR1IntegrationTest {
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
             db=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
+            cookie=TestSession.register(http,base);
             String tag=UUID.randomUUID().toString().substring(0,8),lesson="r1'\\lesson-"+tag,version="r1'\\version-"+tag;
             specialFixture(lesson,version,tag);
             var submitted=submit(lesson,version);
@@ -58,6 +61,7 @@ class QuizReportR1IntegrationTest {
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
             base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
             db=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
+            cookie=TestSession.register(http,base);
             var target=submit("demo-01","demo-01-v2");var good=getReport(Map.of("setId",target.set));
             var receipt=db.queryForMap("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=?",target.event);
             assertTrue(target.correct>0);assertGood(target);
@@ -122,7 +126,7 @@ class QuizReportR1IntegrationTest {
         var quiz=body(get("/quiz"+query(Map.of("lessonId",lesson,"versionId",version))));
         String event=UUID.randomUUID().toString();var answers=new LinkedHashMap<String,String>();for(var question:quiz.path("questions"))answers.put(question.path("id").asText(),question.path("id").asText()+"-a");
         var payload=Map.of("protocolVersion","quiz-submit-v2","eventId",event,"lessonId",lesson,"versionId",version,"setId",quiz.path("setId").asText(),"setHash",quiz.path("setHash").asText(),"answers",answers,"clientOccurredAt",Instant.now().toString());
-        var response=http.send(HttpRequest.newBuilder(URI.create(base+"/quiz/sets/"+quiz.path("setId").asText()+"/attempts")).header("Origin","http://127.0.0.1:"+System.getenv("WEB_PORT")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build(),HttpResponse.BodyHandlers.ofString());
+        var response=http.send(HttpRequest.newBuilder(URI.create(base+"/quiz/sets/"+quiz.path("setId").asText()+"/attempts")).header("Origin","http://127.0.0.1:"+System.getenv("WEB_PORT")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build(),HttpResponse.BodyHandlers.ofString());
         assertEquals(200,response.statusCode(),response.body());var result=json.readTree(response.body());return new Submitted(event,result.path("runId").asText(),quiz.path("setId").asText(),quiz.path("setHash").asText(),result.path("correctCount").asInt(),result.path("totalCount").asInt());
     }
     void specialFixture(String lesson,String version,String tag)throws Exception {
@@ -145,6 +149,6 @@ class QuizReportR1IntegrationTest {
     JsonNode getReport(Map<String,String> filter)throws Exception {return body(get("/reports"+query(filter)));}
     JsonNode find(JsonNode rows,String id) {for(var row:rows)if(row.path("id").asText().equals(id))return row;throw new AssertionError("Missing expected run");}
     JsonNode body(HttpResponse<String> response){assertEquals(200,response.statusCode(),response.body());return json.readTree(response.body());}
-    HttpResponse<String> get(String path)throws Exception {return http.send(HttpRequest.newBuilder(URI.create(base+path)).build(),HttpResponse.BodyHandlers.ofString());}
+    HttpResponse<String> get(String path)throws Exception {return http.send(HttpRequest.newBuilder(URI.create(base+path)).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString());}
     String query(Map<String,String> values) {return values.entrySet().stream().map(e->URLEncoder.encode(e.getKey(),StandardCharsets.UTF_8)+"="+URLEncoder.encode(e.getValue(),StandardCharsets.UTF_8)).collect(java.util.stream.Collectors.joining("&","?",""));}
 }

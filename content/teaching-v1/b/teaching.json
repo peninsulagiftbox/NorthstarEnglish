@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "northstar.content.teaching.v1",
+  "reviewStatus": "pending_review",
+  "learningPlan": {
+    "planId": "plan-b",
+    "planVersion": 1,
+    "objectives": [
+      {
+        "objectiveId": "goal-b",
+        "description": "整体理解、观点表达及修订"
+      }
+    ],
+    "omittedPhases": {
+      "diagnostic": "使用即时客观练习作为起点",
+      "comprehension": "理解问题合并在客观练习中",
+      "intensive": "复用六Tab中的本地预置讲解"
+    },
+    "steps": [
+      {
+        "stepId": "practice",
+        "phase": "practice",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-quiz"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "output",
+        "phase": "output",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-writing"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "feedback",
+        "phase": "feedback",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-writing"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "feedbackTaskRefs": [
+          "plan-b-writing"
+        ]
+      },
+      {
+        "stepId": "delayed",
+        "phase": "delayed",
+        "objectiveIds": [
+          "goal-b"
+        ],
+        "taskRefs": [
+          "plan-b-delayed"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "policyVersion": "local_evidence_v1",
+        "window": "24_72h"
+      }
+    ]
+  },
+  "learningTasks": [
+    {
+      "taskId": "plan-b-quiz",
+      "versionId": "teaching-b-v1",
+      "kind": "exercise_set",
+      "title": "论点与证据题",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-b-v1-quiz",
+      "assessmentPurpose": "immediate",
+      "contextGroupId": "community-debate",
+      "scenarioKey": "public-argument"
+    },
+    {
+      "taskId": "plan-b-delayed",
+      "versionId": "teaching-b-v1",
+      "kind": "exercise_set",
+      "title": "24–72小时延迟复测",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-b-v1-delayed",
+      "assessmentPurpose": "delayed",
+      "contextGroupId": "community-debate",
+      "scenarioKey": "public-argument"
+    },
+    {
+      "taskId": "plan-b-writing",
+      "versionId": "teaching-b-v1",
+      "kind": "writing",
+      "title": "独立观点与修订",
+      "evidenceRule": "submitted_revision",
+      "prompt": "Explain your view on a shared community space and revise it after feedback.",
+      "sourceSentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    },
+    {
+      "taskId": "plan-b-recording",
+      "versionId": "teaching-b-v1",
+      "kind": "recording_output",
+      "title": "主动复述",
+      "evidenceRule": "recording_playback",
+      "sourceSentenceIds": [
+        "teaching-b-v1-s1"
+      ]
+    }
+  ]
+}

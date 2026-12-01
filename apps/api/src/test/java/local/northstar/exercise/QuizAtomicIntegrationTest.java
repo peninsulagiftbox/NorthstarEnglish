@@ -6,6 +6,7 @@ import java.net.http.*;
 import java.time.Instant;
 import java.util.*;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -38,12 +39,14 @@ class QuizAtomicIntegrationTest {
     }
     final JsonMapper json=JsonMapper.builder().build();
     final HttpClient client=HttpClient.newHttpClient();
+    String cookie;
     @Test void fourFailurePointsRollbackAllObjectsAndOriginalEventRetriesOnce()throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class,FaultConfig.class).run("--server.port=0")) {
             var db=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
-            var quiz=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/quiz?lessonId=demo-01&versionId=demo-01-v2")).build(),HttpResponse.BodyHandlers.ofString()).body());
+            cookie=TestSession.register(client,base);
+            var quiz=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/quiz?lessonId=demo-01&versionId=demo-01-v2")).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString()).body());
             var fault=app.getBean(InjectedFault.class);
             for(String mode:List.of("first","last","receipt","commit")) {
                 String event=UUID.randomUUID().toString();var body=new LinkedHashMap<String,Object>();
@@ -68,14 +71,17 @@ class QuizAtomicIntegrationTest {
         try(var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
             var db=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
             var set=db.queryForMap("SELECT id,set_hash FROM exercise_set WHERE version_id='demo-01-v2'");String event=UUID.randomUUID().toString();
-            db.update("INSERT INTO command_receipt(event_id,payload_hash) VALUES (?,SHA2(?,256))",event,event);
-            db.update("INSERT INTO quiz_run(id,event_id,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?,'demo-01','demo-01-v2',0,3,3,?,?,'unknown','quiz_choice_v1')",event,event,set.get("id"),set.get("set_hash"));
+            String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            var session=TestSession.registerSession(client,base);
+            cookie=session.cookie();
+            db.update("INSERT INTO command_receipt(event_id,owner_key,payload_hash) VALUES (?,?,SHA2(?,256))",event,session.accountId(),event);
+            db.update("INSERT INTO quiz_run(id,event_id,owner_key,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?,?,'demo-01','demo-01-v2',0,3,3,?,?,'unknown','quiz_choice_v1')",event,event,session.accountId(),set.get("id"),set.get("set_hash"));
             try {
-                String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
-                var history=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/quiz/history?lessonId=demo-01&versionId=demo-01-v2")).build(),HttpResponse.BodyHandlers.ofString()).body());
+                cookie=session.cookie();
+                var history=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/quiz/history?lessonId=demo-01&versionId=demo-01-v2")).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString()).body());
                 JsonNode found=null;for(var run:history)if(run.path("id").asText().equals(event))found=run;
                 assertNotNull(found);assertFalse(found.path("verified").asBoolean(),"Incomplete history must never be presented as verified");
-                var report=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/reports?setId="+set.get("id"))).build(),HttpResponse.BodyHandlers.ofString()).body());
+                var report=json.readTree(client.send(HttpRequest.newBuilder(URI.create(base+"/reports?setId="+set.get("id"))).header("Cookie",cookie).build(),HttpResponse.BodyHandlers.ofString()).body());
                 assertEquals(set.get("id"),report.path("quizScope").path("setId").asText());
             } finally {db.update("DELETE FROM quiz_run WHERE id=?",event);db.update("DELETE FROM command_receipt WHERE event_id=?",event);}
         }
@@ -89,6 +95,6 @@ class QuizAtomicIntegrationTest {
         return all;
     }
     HttpResponse<String> post(String path,Object body)throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create(path)).header("Origin","http://127.0.0.1:"+System.getenv("WEB_PORT")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),HttpResponse.BodyHandlers.ofString());
+        return client.send(HttpRequest.newBuilder(URI.create(path)).header("Origin","http://127.0.0.1:"+System.getenv("WEB_PORT")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),HttpResponse.BodyHandlers.ofString());
     }
 }

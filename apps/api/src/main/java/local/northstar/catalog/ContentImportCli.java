@@ -9,7 +9,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 public final class ContentImportCli {
     public static void main(String[] args) {
         try {
+            if (args.length == 1 && Set.of("--help", "-h", "help").contains(args[0])) {
+                System.out.println("validate PACKAGE_DIR | dry-run PACKAGE_DIR | verify PACKAGE_DIR | status PACKAGE_ID\n"
+                    + "apply|resume PACKAGE_DIR PLAN.json APPROVED_PLAN_HASH\npublish PACKAGE_DIR OPERATION_UUID EXPECTED_CURRENT_ID_OR_null ACTOR");
+                return;
+            }
             ContentImport.check(args.length >= 2, "ARGUMENTS");
+            String command = args[0];
+            ContentImport.check(Set.of("validate", "dry-run", "verify", "status", "apply", "resume", "publish").contains(command), "UNKNOWN_COMMAND");
+            ContentImport.check(args.length == (Set.of("apply", "resume").contains(command) ? 4 : command.equals("publish") ? 5 : 2), "ARGUMENT_COUNT_SEE_HELP");
             String action = args[0];
             if (action.equals("validate")) {
                 var issues = new CoreContent().validate(CoreContent.load(Path.of(args[1])));

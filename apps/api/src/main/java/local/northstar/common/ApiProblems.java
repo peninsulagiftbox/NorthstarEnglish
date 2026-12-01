@@ -6,6 +6,7 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -21,6 +22,11 @@ public class ApiProblems {
         problem.setProperty("retryable", status == HttpStatus.SERVICE_UNAVAILABLE);
         problem.setProperty("fieldErrors", List.of());
         return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail malformedJson(HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "INVALID_JSON", "请求体不是有效的 JSON。", request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)

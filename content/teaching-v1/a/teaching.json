@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "northstar.content.teaching.v1",
+  "reviewStatus": "pending_review",
+  "learningPlan": {
+    "planId": "plan-a",
+    "planVersion": 1,
+    "objectives": [
+      {
+        "objectiveId": "goal-a",
+        "description": "听辨基础句型并复述"
+      }
+    ],
+    "omittedPhases": {
+      "diagnostic": "使用即时客观练习作为起点",
+      "comprehension": "理解问题合并在客观练习中",
+      "intensive": "复用六Tab中的本地预置讲解"
+    },
+    "steps": [
+      {
+        "stepId": "practice",
+        "phase": "practice",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-quiz"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "output",
+        "phase": "output",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-recording"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence"
+      },
+      {
+        "stepId": "feedback",
+        "phase": "feedback",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-recording"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "feedbackTaskRefs": [
+          "plan-a-recording"
+        ]
+      },
+      {
+        "stepId": "delayed",
+        "phase": "delayed",
+        "objectiveIds": [
+          "goal-a"
+        ],
+        "taskRefs": [
+          "plan-a-delayed"
+        ],
+        "required": true,
+        "recommended": true,
+        "prerequisiteStepIds": [],
+        "completionRule": "all_task_evidence",
+        "policyVersion": "local_evidence_v1",
+        "window": "24_72h"
+      }
+    ]
+  },
+  "learningTasks": [
+    {
+      "taskId": "plan-a-quiz",
+      "versionId": "teaching-a-v1",
+      "kind": "exercise_set",
+      "title": "独立基础题",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-a-v1-quiz",
+      "assessmentPurpose": "immediate",
+      "contextGroupId": "repair-room",
+      "scenarioKey": "repair-dialogue"
+    },
+    {
+      "taskId": "plan-a-delayed",
+      "versionId": "teaching-a-v1",
+      "kind": "exercise_set",
+      "title": "24–72小时延迟复测",
+      "evidenceRule": "all_exercises_submitted",
+      "setId": "teaching-a-v1-delayed",
+      "assessmentPurpose": "delayed",
+      "contextGroupId": "repair-room",
+      "scenarioKey": "repair-dialogue"
+    },
+    {
+      "taskId": "plan-a-writing",
+      "versionId": "teaching-a-v1",
+      "kind": "writing",
+      "title": "基础句型应用",
+      "evidenceRule": "submitted_revision",
+      "prompt": "Write three original instructions about a repair.",
+      "sourceSentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    },
+    {
+      "taskId": "plan-a-recording",
+      "versionId": "teaching-a-v1",
+      "kind": "recording_output",
+      "title": "主动复述",
+      "evidenceRule": "recording_playback",
+      "sourceSentenceIds": [
+        "teaching-a-v1-s1"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import local.northstar.NorthstarApplication;
+import local.northstar.support.TestSession;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -19,16 +20,23 @@ import tools.jackson.databind.json.JsonMapper;
 class QuizReviewIntegrationTest {
     private final JsonMapper mapper=JsonMapper.builder().build();
     private final HttpClient client=HttpClient.newHttpClient();
+    private String cookie;
+    private String ownerId;
+    private String item;
     @Test void completeRunsEvidenceKnowledgeCardsCasIdempotencyAndRestart() throws Exception {
         assertEquals("northstar_phase01_test",System.getenv("DB_NAME"));
-        String version="demo-01-v2",point=version+"-kp-beside",item=point+"-quiz";
+        String version="demo-01-v2",point=version+"-kp-beside";
         var parents=new ArrayList<String>();var events=new ArrayList<String>();var children=new ArrayList<String>();
         var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0");
         var admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
-        var original=admin.queryForList("SELECT * FROM review_item WHERE version_id=? AND card_kind='quiz_choice'",version);
-        var progress=admin.queryForList("SELECT * FROM quiz_progress WHERE version_id=?",version);
+        var original=admin.queryForList("SELECT * FROM review_item WHERE version_id=? AND card_kind='quiz_choice' AND owner_key=?",version,TestSession.LEGACY_ID);
+        var progress=admin.queryForList("SELECT * FROM quiz_progress WHERE version_id=? AND owner_key=?",version,TestSession.LEGACY_ID);
         try {
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            var session=TestSession.registerSession(client,base);
+            cookie=session.cookie();
+            ownerId=session.accountId();
+            item=ownerId.equals(TestSession.LEGACY_ID)?point+"-quiz":java.util.UUID.nameUUIDFromBytes((ownerId+":"+point+"-quiz").getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
             JsonNode initial=json(send(base+"/quiz?lessonId=demo-01&versionId="+version,"GET",null));
             int before=initial.path("history").size();assertEquals(3,initial.path("questions").size());assertFalse(initial.path("questions").get(0).has("answerKey"));
             Map<String,String> answers=new LinkedHashMap<>();for(int i=1;i<=3;i++)answers.put(version+"-quiz-0"+i,version+"-quiz-0"+i+"-b");
@@ -46,9 +54,9 @@ class QuizReviewIntegrationTest {
             assertEquals(3,admin.queryForObject("SELECT COUNT(*) FROM quiz_answer WHERE run_id=?",Integer.class,json(a.join()).path("runId").asText()));
             assertEquals(3,admin.queryForObject("SELECT COUNT(*) FROM quiz_run_item WHERE run_id=?",Integer.class,json(a.join()).path("runId").asText()));
             assertEquals(3,admin.queryForObject("SELECT total_count FROM quiz_run WHERE id=?",Integer.class,json(a.join()).path("runId").asText()));
-            assertEquals(2,admin.queryForObject("SELECT COUNT(*) FROM review_item WHERE version_id=? AND sentence_id=? AND card_kind='quiz_choice'",Integer.class,version,version+"-s06"));
-            assertEquals(1,admin.queryForObject("SELECT COUNT(*) FROM review_item WHERE id=?",Integer.class,item));
-            assertTrue(admin.queryForObject("SELECT COUNT(*) FROM review_source WHERE item_id=?",Integer.class,item)>=1);
+            assertEquals(2,admin.queryForObject("SELECT COUNT(*) FROM review_item WHERE version_id=? AND sentence_id=? AND card_kind='quiz_choice' AND owner_key=?",Integer.class,version,version+"-s06",ownerId));
+            assertEquals(1,admin.queryForObject("SELECT COUNT(*) FROM review_item WHERE id=? AND owner_key=?",Integer.class,item,ownerId));
+            assertTrue(admin.queryForObject("SELECT COUNT(*) FROM review_source WHERE item_id=? AND owner_key=?",Integer.class,item,ownerId)>=1);
             answers.replaceAll((k,v)->k+"-a");assertEquals(409,send(base+"/quiz/attempts","POST",body).statusCode());
             String second=UUID.randomUUID().toString();parents.add(second);body.put("eventId",second);
             var good=send(base+"/quiz/attempts","POST",body);assertEquals(200,good.statusCode(),good.body());assertEquals(3,json(good).path("correctCount").asInt());
@@ -70,17 +78,17 @@ class QuizReviewIntegrationTest {
             var ratedJson=json(rated);Instant next=Instant.parse(ratedJson.path("nextDueAt").asText());assertTrue(next.isAfter(start.plusSeconds(59)) && next.isBefore(Instant.now().plusSeconds(61)));
             assertEquals(ratedJson,json(send(ratePath,"POST",rating)));assertEquals("self_rating",ratedJson.path("origin").asText());
             rating.put("eventId",UUID.randomUUID().toString());events.add(rating.get("eventId").toString());assertEquals(409,send(ratePath,"POST",rating).statusCode());
-            assertEquals(1,admin.queryForObject("SELECT COUNT(*) FROM review_result WHERE event_id=?",Integer.class,ratingEvent));
+            assertEquals(1,admin.queryForObject("SELECT COUNT(*) FROM review_result WHERE event_id=? AND owner_key=?",Integer.class,ratingEvent,ownerId));
             // Force only this isolated test card due; verify good starts at one day and updates success streak.
-            admin.update("UPDATE review_item SET due_at=UTC_TIMESTAMP(3) WHERE id=?",item);rating.put("rowVersion",row+1);rating.put("rating","good");
+            admin.update("UPDATE review_item SET due_at=UTC_TIMESTAMP(3) WHERE id=? AND owner_key=?",item,ownerId);rating.put("rowVersion",row+1);rating.put("rating","good");
             var remembered=send(ratePath,"POST",rating);assertEquals(200,remembered.statusCode(),remembered.body());
             assertTrue(Instant.parse(json(remembered).path("nextDueAt").asText()).isAfter(Instant.now().plusSeconds(86398)));
-            var snapshot=admin.queryForMap("SELECT due_at,reps,row_version FROM review_item WHERE id=?",item);
+            var snapshot=admin.queryForMap("SELECT due_at,reps,row_version FROM review_item WHERE id=? AND owner_key=?",item,ownerId);
             assertThrows(org.springframework.dao.DataAccessException.class,()->app.getBean(JdbcTemplate.class).update("UPDATE review_result SET rating='again' WHERE event_id=?",ratingEvent));
             app.close();
             try(var restarted=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0")) {
-                var db=restarted.getBean(JdbcTemplate.class);assertEquals(snapshot,db.queryForMap("SELECT due_at,reps,row_version FROM review_item WHERE id=?",item));
-                assertEquals(before+2,db.queryForObject("SELECT COUNT(*) FROM quiz_run WHERE version_id=?",Integer.class,version));
+                var db=restarted.getBean(JdbcTemplate.class);assertEquals(snapshot,db.queryForMap("SELECT due_at,reps,row_version FROM review_item WHERE id=? AND owner_key=?",item,ownerId));
+                assertEquals(before+2,db.queryForObject("SELECT COUNT(*) FROM quiz_run WHERE version_id=? AND owner_key=?",Integer.class,version,ownerId));
                 assertEquals(0,restarted.getBean(Flyway.class).migrate().migrationsExecuted);
             }
         } finally {
@@ -90,9 +98,9 @@ class QuizReviewIntegrationTest {
             for(String parent:parents)admin.update("DELETE b FROM quiz_answer b JOIN quiz_run r ON r.id=b.run_id WHERE r.event_id=?",parent);
             for(String child:children){admin.update("DELETE s FROM review_source s JOIN exercise_attempt a ON a.id=s.attempt_id WHERE a.event_id=?",child);admin.update("DELETE FROM learning_evidence WHERE event_id=?",child);admin.update("DELETE FROM exercise_attempt WHERE event_id=?",child);admin.update("DELETE FROM command_receipt WHERE event_id=?",child);}
             for(String parent:parents){admin.update("DELETE FROM quiz_run WHERE event_id=?",parent);admin.update("DELETE FROM command_receipt WHERE event_id=?",parent);}
-            for(var r:admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice'",version))if(original.stream().noneMatch(o->o.get("id").equals(r.get("id"))))admin.update("DELETE FROM review_item WHERE id=?",r.get("id"));
+            for(var r:admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice' AND owner_key=?",version,TestSession.LEGACY_ID))if(original.stream().noneMatch(o->o.get("id").equals(r.get("id"))))admin.update("DELETE FROM review_item WHERE id=?",r.get("id"));
             for(var r:original)admin.update("UPDATE review_item SET due_at=?,reps=?,row_version=? WHERE id=?",r.get("due_at"),r.get("reps"),r.get("row_version"),r.get("id"));
-            admin.update("DELETE FROM quiz_progress WHERE version_id=?",version);if(!progress.isEmpty())admin.update("INSERT INTO quiz_progress(version_id,current_state) VALUES (?,?)",version,progress.getFirst().get("current_state"));
+            admin.update("DELETE FROM quiz_progress WHERE version_id=? AND owner_key=?",version,TestSession.LEGACY_ID);if(!progress.isEmpty())admin.update("INSERT INTO quiz_progress(owner_key,version_id,current_state) VALUES (?,?,?)",TestSession.LEGACY_ID,version,progress.getFirst().get("current_state"));
         }
     }
     @Test void dynamicSetsRealDenominatorsRejectionsIdempotencyAndSnapshots() throws Exception {
@@ -100,10 +108,13 @@ class QuizReviewIntegrationTest {
         String version="demo-01-v2";
         var app=new SpringApplicationBuilder(NorthstarApplication.class).run("--server.port=0");
         var admin=new JdbcTemplate(app.getBean(Flyway.class).getConfiguration().getDataSource());
-        var originalItems=admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice'",version);
+        var originalItems=admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice' AND owner_key=?",version,TestSession.LEGACY_ID);
         var parents=new ArrayList<String>();var children=new ArrayList<String>();String extraSet=null;
         try {
             String base="http://127.0.0.1:"+app.getEnvironment().getRequiredProperty("local.server.port")+"/api/v1";
+            var secondSession=TestSession.registerSession(client,base);
+            cookie=secondSession.cookie();
+            ownerId=secondSession.accountId();
             var quiz=json(send(base+"/quiz?lessonId=demo-01&versionId="+version,"GET",null));
             String setId=quiz.path("setId").asText(),setHash=quiz.path("setHash").asText();
             assertEquals("quiz-submit-v2",quiz.path("protocolVersion").asText());assertEquals(3,quiz.path("totalCount").asInt());
@@ -186,7 +197,7 @@ class QuizReviewIntegrationTest {
             // Unverified history must not enter numerator or denominator.
             String orphan=UUID.randomUUID().toString();
             admin.update("INSERT INTO command_receipt(event_id,payload_hash,response_json) VALUES (?,SHA2(?,256),NULL)",orphan,orphan);
-            admin.update("INSERT INTO quiz_run(id,event_id,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?, 'demo-01',?,0,5,5,?,?,'unknown','quiz_choice_v1')",orphan,orphan,version,setId,setHash);
+            admin.update("INSERT INTO quiz_run(id,event_id,owner_key,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?,?,'demo-01',?,0,5,5,?,?,'unknown','quiz_choice_v1')",orphan,orphan,ownerId,version,setId,setHash);
             parents.add(orphan);
             var withOrphan=json(send(base+"/reports","GET",null));
             assertEquals(after.path("metrics").path("quiz").path("correct").asInt(),withOrphan.path("metrics").path("quiz").path("correct").asInt());
@@ -206,7 +217,7 @@ class QuizReviewIntegrationTest {
                 }
                 admin.update("DELETE FROM quiz_run WHERE event_id=?",e);admin.update("DELETE FROM command_receipt WHERE event_id=?",e);
             }
-            for(var item:admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice'",version)) {
+            for(var item:admin.queryForList("SELECT id FROM review_item WHERE version_id=? AND card_kind='quiz_choice' AND owner_key=?",version,ownerId)) {
                 String id=item.get("id").toString();
                 if(originalItems.stream().noneMatch(o->o.get("id").toString().equals(id))) {
                     admin.update("DELETE FROM review_source WHERE item_id=?",id);admin.update("DELETE FROM review_item WHERE id=?",id);
@@ -237,5 +248,5 @@ class QuizReviewIntegrationTest {
     }
     private JsonNode json(HttpResponse<String> r){return mapper.readTree(r.body());}
     private HttpResponse<String> send(String url,String method,Object body)throws Exception{return client.send(request(url,method,body==null?null:mapper.writeValueAsString(body)),HttpResponse.BodyHandlers.ofString());}
-    private HttpRequest request(String url,String method,String json){return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").method(method,json==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(json)).build();}
+    private HttpRequest request(String url,String method,String json){return HttpRequest.newBuilder(URI.create(url)).header("Origin","http://127.0.0.1:"+System.getenv().getOrDefault("WEB_PORT","3100")).header("X-Northstar-Request","local-workspace").header("Content-Type","application/json").header("Cookie",cookie).method(method,json==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(json)).build();}
 }
