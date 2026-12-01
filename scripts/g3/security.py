@@ -36,8 +36,14 @@ def installer_manifest(root):
 def manifest_sha(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
+def route_sources(root, candidate):
+    legacy = candidate/'database/r3-g2/teaching'
+    migrations = legacy if legacy.is_dir() else candidate/'apps/api/src/main/resources/db/migration'
+    return [root/'database/fresh-install/V000__project_identity.sql', *sorted(migrations.glob('V*.sql'))]
+
+
 def route_manifest(root, candidate):
-    sources = [root/'database/fresh-install/V000__project_identity.sql', *sorted((candidate/'database/r3-g2/teaching').glob('V*.sql'))]
+    sources = route_sources(root, candidate)
     require(len(sources) == 71, 'MigrationIntegrityError: expected 71 migrations')
     return {p.name: sha(p) for p in sources}
 
@@ -98,8 +104,8 @@ def runtime_check(java, node):
     require(('os.arch = aarch64' if platform.machine() == 'arm64' else 'os.arch = amd64') in result.stderr, 'RuntimeError: Java architecture mismatch')
     result = subprocess.run([str(node), '--version'], capture_output=True, text=True)
     require(result.returncode == 0 and result.stdout.startswith('v22.'), 'RuntimeError: Node22 required')
-    env = dict(os.environ, PATH=str(Path(node).parent)+':'+os.environ['PATH'])
-    require(subprocess.run([str(Path(node).with_name('npm')), '--version'], env=env, capture_output=True).returncode == 0, 'RuntimeError: npm unavailable')
+    npm = subprocess.run([str(node), str(Path(node).with_name('npm').resolve()), '--version'], capture_output=True, text=True)
+    require(npm.returncode == 0 and npm.stdout.startswith('10.'), 'RuntimeError: npm10 required')
 
 def disk_check(root, candidate):
     size = sum(p.stat().st_size for relative in ('apps/web/.next', 'node_modules', 'apps/web/public') for p in (candidate/relative).rglob('*') if p.is_file() and not p.is_symlink())

@@ -20,6 +20,7 @@ export default function LoginPage() {
       const response = await fetch(`/api/v1/auth/${mode === 'register' ? 'register' : 'login'}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Northstar-Request': 'local-workspace' },
         credentials: 'same-origin',
+        signal: AbortSignal.timeout(6000),
         body: JSON.stringify(mode === 'register' ? { email, password, displayName } : { email, password }),
       });
       if (!response.ok) {

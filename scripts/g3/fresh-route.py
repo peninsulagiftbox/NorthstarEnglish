@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage a fresh-only route: additive V000 + unchanged frozen G2 teaching history."""
 from security import require
-from security import route_manifest
+from security import route_manifest, route_sources
 import hashlib
 import json
 from pathlib import Path
@@ -12,8 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def stage(candidate, destination):
     expected=route_manifest(ROOT,candidate)
     destination.mkdir()
-    sources = [ROOT / 'database/fresh-install/V000__project_identity.sql',
-               *sorted((candidate / 'database/r3-g2/teaching').glob('V*.sql'))]
+    sources = route_sources(ROOT, candidate)
     manifest = {}
     for source in sources:
         require(hashlib.sha256(source.read_bytes()).hexdigest()==expected[source.name], 'MigrationIntegrityError: changed SQL')

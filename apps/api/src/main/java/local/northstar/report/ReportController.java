@@ -51,7 +51,8 @@ public class ReportController {
         for (var lesson : db.queryForList("SELECT v.id AS versionId,l.id AS lessonId,JSON_UNQUOTE(JSON_EXTRACT(v.payload_json,'$.title')) AS title FROM lesson_version v JOIN lesson l ON l.id=v.lesson_id WHERE l.availability='available' ORDER BY v.id")) {
             String version = lesson.get("versionId").toString();
             var paths = new ArrayList<Map<String,Object>>();
-            boolean browsed = count("SELECT COUNT(*) FROM study_resume WHERE owner_key=? AND version_id=?",owner,version)>0;
+            boolean browsed = count("SELECT COUNT(*) FROM lesson_version_resume WHERE owner_key=? AND version_id=?",owner,version)>0
+                    || count("SELECT COUNT(*) FROM study_resume WHERE owner_key=? AND version_id=?",owner,version)>0;
             paths.add(Map.of("tab","text","state",browsed?"browsing":"not_started","evidenceCount",0));
             paths.add(path("dictation", db.queryForList("SELECT current_state FROM study_stage WHERE owner_key=? AND version_id=?",owner,version), count("SELECT COUNT(*) FROM exercise_attempt a JOIN exercise e ON e.id=a.exercise_id WHERE a.owner_key=? AND a.version_id=? AND e.kind='dictation'",owner,version)));
             paths.add(path("vocabulary", db.queryForList("SELECT p.current_state FROM reading_progress p JOIN exercise e ON e.id=p.exercise_id WHERE p.owner_key=? AND e.version_id=?",owner,version), count("SELECT COUNT(*) FROM reading_answer WHERE owner_key=? AND version_id=?",owner,version)));

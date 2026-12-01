@@ -20,26 +20,39 @@ public class ExportController {
     private final JdbcTemplate db;
     private final JsonMapper json=JsonMapper.builder().build();
     private static final Set<String> CONTENT=Set.of("lesson_audio","audio_alignment","sentence_identity","paragraph_identity","version_sentence_map","content_validation","publication_audit","book","lesson","lesson_version","paragraph","sentence","audio_asset","content_license","exercise","knowledge_point","reading_question","reading_option","writing_task","writing_source","quiz_question","knowledge_concept","knowledge_concept_revision","knowledge_occurrence","legacy_knowledge_link","exercise_sentence","exercise_knowledge","knowledge_projection","learning_plan","learning_step","learning_task","step_dependency","step_task");
+    private static final Set<String> SHARED = Set.of("exercise_set", "exercise_set_item", "flyway_schema_history", "project_identity", "import_batch", "import_entry", "import_mutex");
+    private static final Set<String> CREDENTIALS = Set.of("user_account", "auth_session");
+    private static final Set<String> OWNED = Set.of(
+            "command_receipt", "concept_review_card", "concept_review_result", "concept_review_source", "exercise_attempt",
+            "exercise_draft", "learning_evidence", "lesson_version_resume", "personal_recording", "plan_instance",
+            "practice_progress", "quiz_answer", "quiz_progress", "quiz_run", "reading_answer", "reading_progress",
+            "recording_observation", "review_item", "review_result", "review_source", "study_event", "study_resume",
+            "study_stage", "user_setting", "vocabulary_favorite", "writing_draft", "writing_revision");
+    private static final Map<String, String> CHILD_OWNERS = Map.ofEntries(
+            Map.entry("step_progress", "instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)"),
+            Map.entry("task_evidence", "instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)"),
+            Map.entry("plan_progress_event", "instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)"),
+            Map.entry("assessment_session", "instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)"),
+            Map.entry("attempt_context", "attempt_id IN (SELECT id FROM exercise_attempt WHERE owner_key=?)"),
+            Map.entry("attempt_knowledge", "attempt_id IN (SELECT id FROM exercise_attempt WHERE owner_key=?)"),
+            Map.entry("quiz_run_item", "run_id IN (SELECT id FROM quiz_run WHERE owner_key=?)"),
+            Map.entry("output_submission", "evidence_id IN (SELECT e.id FROM task_evidence e JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)"),
+            Map.entry("output_assessment", "submission_id IN (SELECT o.id FROM output_submission o JOIN task_evidence e ON e.id=o.evidence_id JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)"),
+            Map.entry("assessment_submission", "session_id IN (SELECT s.id FROM assessment_session s JOIN plan_instance i ON i.id=s.instance_id WHERE i.owner_key=?)"));
     public ExportController(JdbcTemplate db){this.db=db;}
     private String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
     private ResponseStatusException invalid(){return new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"数据包格式、版本、归属或内容基线不匹配；未导入任何数据。");}
     private Map<String,Object> tables(){
         var result=new TreeMap<String,Object>();
         for(String table:db.queryForList("SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' ORDER BY table_name",String.class)){
-            if(!table.matches("[a-z_]+"))throw new IllegalStateException("Unsupported table");
+            boolean credentialTable = CREDENTIALS.contains(table);
+            String ownerCondition = OWNED.contains(table) ? "owner_key=?" : CHILD_OWNERS.get(table);
+            // Unclassified tables, including ownerless assessment observations, are available only in full backups.
+            if (ownerCondition == null && !credentialTable && !CONTENT.contains(table) && !SHARED.contains(table)) continue;
             var columns=db.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? ORDER BY ordinal_position",String.class,table);
             var keys=db.queryForList("SELECT column_name FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name=? AND constraint_name='PRIMARY' ORDER BY ordinal_position",String.class,table);
             if(keys.isEmpty())throw new IllegalStateException("Snapshot requires primary keys");
-            String ownerFilter=columns.contains("owner_key")?" WHERE owner_key=?":switch(table) {
-                case "step_progress", "task_evidence", "plan_progress_event", "assessment_session" -> " WHERE instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)";
-                case "attempt_context", "attempt_knowledge" -> " WHERE attempt_id IN (SELECT id FROM exercise_attempt WHERE owner_key=?)";
-                case "quiz_run_item" -> " WHERE run_id IN (SELECT id FROM quiz_run WHERE owner_key=?)";
-                case "output_submission" -> " WHERE evidence_id IN (SELECT e.id FROM task_evidence e JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)";
-                case "output_assessment" -> " WHERE submission_id IN (SELECT o.id FROM output_submission o JOIN task_evidence e ON e.id=o.evidence_id JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)";
-                case "assessment_submission" -> " WHERE session_id IN (SELECT s.id FROM assessment_session s JOIN plan_instance i ON i.id=s.instance_id WHERE i.owner_key=?)";
-                default -> "";
-            };
-            boolean credentialTable=Set.of("user_account","auth_session").contains(table);
+            String ownerFilter = ownerCondition == null ? "" : " WHERE " + ownerCondition;
             var rows=credentialTable?List.<List<String>>of():db.query("SELECT * FROM `"+table+"`"+ownerFilter+" ORDER BY "+String.join(",",keys.stream().map(k->"`"+k+"`").toList()),(rs,n)->{
                 var row=new ArrayList<String>();for(int i=1;i<=columns.size();i++)row.add(rs.getString(i));return row;
             },!ownerFilter.isEmpty()?new Object[]{AccountContext.requireId()}:new Object[]{});
@@ -99,6 +112,6 @@ public class ExportController {
             }
             counts.put(table,data.path("rows").size());
         }
-        return Map.of("valid",true,"sha256",envelope.path("sha256").asText(),"tableCounts",counts,"mode","new_isolated_database_only","mediaIncluded",false,"warning","仅预检通过；外键与业务约束在新隔离库恢复时验证。现库不会被覆盖。浏览器未同步草稿与录音二进制不在 JSON 内。");
+        return Map.of("valid",true,"sha256",envelope.path("sha256").asText(),"tableCounts",counts,"mode","validation_only","mediaIncluded",false,"warning","学习 JSON 仅供查阅与格式预检。完整恢复请使用个人 Beta 整库备份。");
     }
 }

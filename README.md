@@ -1,5 +1,7 @@
 # Northstar English
 
+个人 Beta 的构建、空库验收、备份和恢复入口见 [个人 Beta 指南](docs/user/PERSONAL_BETA.md)。
+
 一个面向个人自学、在本地运行的英语学习工作台。目标是把逐句听读、听写、精读、录音回放、写作和复习串成一条可追溯的学习路径，让进度来自真实练习记录。
 
 **当前状态：Phase 09-R 固定候选的本地核心工程复验 PASS；公开素材授权门禁 FAIL，实体设备及另机验收 NOT VERIFIED。** 本地提供原创 10 句实播、听写、5 个源句词条、阅读提交与可追溯错误来源，以及私人录音、自动回放计次、不可变写作版本、三题测验历史与到期翻卡自评。当前默认配音为英式 Edge（Mia/Sonia、Leo/Ryan）v2，v1与历史记录保留；[评测与更换报告](docs/TTS_EDGE_EVALUATION.md)。素材来源审查为 `pending_review`，正式发布受阻。第九阶段结果与未完成验收见[阶段报告](docs/progress/PHASE_09.md)。

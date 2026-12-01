@@ -1,5 +1,4 @@
 'use client';
-import { legacyDraft } from '@/lib/persistence/account';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLesson } from '@/lib/state/LessonProvider';
@@ -69,8 +68,7 @@ function SentenceDictationEditor({ exposureUncertain, refreshCounts }: { exposur
       try {
         const [local, server, command] = await Promise.all([read<Draft>('drafts', cacheKey).then(own => own ?? read<Draft>('drafts', key)), request<Draft>(`${path}?lessonId=${lesson.id}&versionId=${lesson.versionId}`), pendingCommand(key)]);
         if (!active.current) return;
-        const legacy = legacyDraft(key);
-        const chosen = local?.dirty ? local.text : (server.rowVersion ? server.text : local?.text ?? legacy);
+        const chosen = local?.dirty ? local.text : (server.rowVersion ? server.text : local?.text ?? '');
         latest.current = chosen; setText(chosen); revision.current = server.rowVersion;
         dirty.current = chosen !== server.text;
         if (local?.dirty && local.rowVersion !== server.rowVersion && local.text !== server.text) {
@@ -80,7 +78,7 @@ function SentenceDictationEditor({ exposureUncertain, refreshCounts }: { exposur
         await write('drafts', cacheKey, { text: chosen, rowVersion: server.rowVersion, dirty: dirty.current });
         if (dirty.current && !blocked.current) flush();
       } catch {
-        try { const local = await read<Draft>('drafts', cacheKey).then(own => own ?? read<Draft>('drafts', key)); if (active.current) { latest.current = local?.text ?? legacyDraft(key); setText(latest.current); setReady(true); setPending(await pendingCommand(key) ?? null); } } catch { /* visible failure below */ }
+        try { const local = await read<Draft>('drafts', cacheKey).then(own => own ?? read<Draft>('drafts', key)); if (active.current) { latest.current = local?.text ?? ''; setText(latest.current); setReady(true); setPending(await pendingCommand(key) ?? null); } } catch { /* visible failure below */ }
         if (active.current) { setReady(true); setError('草稿同步初始化失败。可编辑并复制文本；重新载入后再同步服务端。'); }
       }
     };

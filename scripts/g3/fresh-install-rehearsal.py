@@ -171,6 +171,9 @@ class FreshRun(g3.db.Run):
                      '--log-bin-trust-function-creators=1', '--binlog-expire-logs-seconds=604800'],
             logging=dict(driver='json-file', options={'max-size':'10m','max-file':'3'}))),
             volumes=dict(data=dict(name=name + '-data', labels={'local.northstar.campaign':self.label})))
+        test_subnets = getattr(self, 'test_subnets', [])
+        if test_subnets:
+            config['networks'] = {'default': {'ipam': {'config': [{'subnet': test_subnets[0 if role == 'source' else 1]}]}}}
         (directory / 'compose.json').write_text(json.dumps(config, indent=2))
         self.compose(role, 'config', '--quiet')
         self.compose(role, 'up', '-d', '--pull', 'never')

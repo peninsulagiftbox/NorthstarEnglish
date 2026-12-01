@@ -22,9 +22,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/r3-db-g2'))
 import verify as db
 from permissions import grant
+from candidate import SEAL, verify as verify_candidate
 
 
 def candidate_identity(source):
+    if (source / SEAL).is_file():
+        return verify_candidate(source)
     manifest = source / 'docs/qa/phase10f/R3_REL_G2_FROZEN_CANDIDATE_MANIFEST.json'
     require((db.sha(manifest) == 'ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9'), 'SecurityGuardError: rehearse.py:27')
     identity = json.loads(manifest.read_text())

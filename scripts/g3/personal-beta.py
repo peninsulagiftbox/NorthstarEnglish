@@ -26,7 +26,8 @@ fresh=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fresh)
 ROOT=g3.ROOT
 DEFAULT_ROOT=Path.home()/'Library/Application Support/NorthstarEnglish/personal-beta'
-NODE='/opt/homebrew/opt/node@22/bin/node'
+DEFAULT_NODE=shutil.which('node') or '/opt/homebrew/opt/node@22/bin/node'
+LEGACY_NODE='/opt/homebrew/opt/node@22/bin/node'
 
 
 def save(path,value):
@@ -48,6 +49,7 @@ def open_run(config):
     run.out=Path(config.get('controlRoot',config['state']))/'logs'/'operations'/run.id
     run.out.mkdir(parents=True,mode=0o700)
     run.candidate=Path(config['candidate'])
+    run.test_subnets=config.get('testSubnets', [])
     run.java=Path(config['java'])
     run.env=dict(os.environ,JAVA_HOME=str(run.java.parent.parent),
         PATH=str(run.java.parent)+':/opt/homebrew/opt/node@22/bin:'+os.environ['PATH'])
@@ -96,6 +98,8 @@ def launch(config):
     identity=config['candidateIdentity']
     require((g3.db.sha(run.candidate/'apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar')==identity['jarSha256']), 'SecurityGuardError: personal-beta.py:95')
     require(((run.candidate/'apps/web/.next/BUILD_ID').read_text().strip()==identity['webBuildId']), 'SecurityGuardError: personal-beta.py:96')
+    if 'webRoutesManifestSha256' in identity:
+        require(g3.db.sha(run.candidate/'apps/web/.next/routes-manifest.json')==identity['webRoutesManifestSha256'], 'Web proxy build changed')
     manifest=json.loads((run.state/'fresh-route-manifest.json').read_text())
     require((all(g3.db.sha(safe_file(run.state/'fresh-route',name))==digest for name,digest in manifest.items())), 'SecurityGuardError: personal-beta.py:98')
     records_path=state/'processes.json'
@@ -115,7 +119,7 @@ def launch(config):
     runner=str(Path(__file__).with_name('service-runner.py'))
     commands={
         'api':[str(run.java),'-jar',str(Path(config['candidate'])/'apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar')],
-        'web':[NODE,str(Path(config['candidate'])/'node_modules/next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',str(config['webPort'])]}
+        'web':[config.get('node', LEGACY_NODE),str(Path(config['candidate'])/'node_modules/next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',str(config['webPort'])]}
     try:
         for name,cmd in commands.items():
             logfile=logs/(name+'.log')
@@ -243,6 +247,16 @@ def restore(config,folder):
         run.compose(role,'stop','mysql')
 
 
+def installation_identity(identity, candidate, target, label, mysql_port):
+    return dict(candidate_manifest_sha=identity['manifestSha256'], jar_sha=identity['jarSha256'],
+        web_build_id=identity['webBuildId'], fresh_migration_manifest_sha=manifest_sha(route_manifest(ROOT,candidate)),
+        installer_script_manifest_sha=manifest_sha(installer_manifest(ROOT)), docker_project=label+'-source',
+        container=label+'-source', volume=label+'-source-data', database='northstar_english',
+        ports={'web':3100,'api':51782,'mysql':mysql_port}, target_directory=str(target),
+        media_directory=str(target/'source/media'), recording_directory=str(target/'source/recordings'),
+        approval_scope='fresh_install_with_reviewed_demo')
+
+
 def install(args):
     target=args.root.resolve()
     if args.rehearsal:
@@ -257,18 +271,13 @@ def install(args):
     if args.rehearsal and getattr(args, 'test_campaign', None):
         label=args.test_campaign
         require(label.startswith('northstar-g3-install-s1-') and label.replace('-','').isalnum(), 'ResourceIdentityError: invalid test campaign')
-    expected=dict(candidate_manifest_sha=identity['manifestSha256'], jar_sha=identity['jarSha256'],
-        web_build_id=identity['webBuildId'], fresh_migration_manifest_sha=manifest_sha(route_manifest(ROOT,args.candidate)),
-        installer_script_manifest_sha=manifest_sha(installer_manifest(ROOT)), docker_project=label+'-source',
-        container=label+'-source', volume=label+'-source-data', database='northstar_english',
-        ports={'web':3100,'api':51782,'mysql':mysql_port}, target_directory=str(target),
-        media_directory=str(target/'source/media'), recording_directory=str(target/'source/recordings'),
-        approval_scope='fresh_install_with_reviewed_demo')
+    expected = installation_identity(identity, args.candidate, target, label, mysql_port)
     approval(args.approval_record,expected,args.rehearsal)
     content_signoff(args.content_signoff,args.candidate,args.rehearsal)
     java=args.java.resolve() if args.java else next((ROOT/'.local/jdk21').glob('*/Contents/Home/bin/java'),None)
     require(java is not None, 'RuntimeError: missing Java21')
-    runtime_check(java,Path(NODE))
+    node = args.node.absolute()
+    runtime_check(java, node)
     for port in (3100,51782,mysql_port): available(port)
     budget=disk_check(ROOT,args.candidate)
     resource_names_free(label+'-source',label+'-source-data')
@@ -312,10 +321,11 @@ def install(args):
         SPRING_FLYWAY_LOCATIONS='filesystem:'+str(target/'fresh-route'))
     run.schema='northstar_english'
     run.mysql_port=mysql_port
+    run.test_subnets=getattr(args, 'test_subnets', []) if args.rehearsal else []
     role=run.prepare('source')
-    config=dict(candidateIdentity=identity,schema=run.schema,java=str(run.java),runtime=str(target/'runtime'),state=str(target),candidate=str(candidate),campaign=run.label,role=role,
+    config=dict(candidateIdentity=identity,node=str(node),schema=run.schema,java=str(run.java),runtime=str(target/'runtime'),state=str(target),candidate=str(candidate),campaign=run.label,role=role,
                 identities={k:{a:b for a,b in v.items() if a!='password'} for k,v in run.identities.items()},
-                apiPort=51782,webPort=3100,backupRoot=str(target.parent/'personal-beta-backups'))
+                testSubnets=run.test_subnets, apiPort=51782,webPort=3100,backupRoot=str(target.parent/'personal-beta-backups'))
     save(target/'operations.json',config)
     try:
         empty_tables=int(run.sql(role, 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()').strip())
@@ -342,7 +352,7 @@ def preflight(args):
         'swap':['sysctl','vm.swapusage'],
         'hostMemory':['memory_pressure'],
         'disk':['df','-k',str(ROOT)],
-        'node':[NODE,'--version']}
+        'node':[str(args.node),'--version']}
     checks={}
     for name,command in commands.items():
         result=subprocess.run(command,capture_output=True,text=True)
@@ -358,7 +368,8 @@ def preflight(args):
     checks['formalRootExists']=DEFAULT_ROOT.exists()
     java=args.java.resolve() if args.java else next((ROOT/'.local/jdk21').glob('*/Contents/Home/bin/java'),None)
     require(java is not None, 'RuntimeError: missing Java21')
-    runtime_check(java,Path(NODE))
+    node = args.node.absolute()
+    runtime_check(java, node)
     require(args.candidate is not None, 'PreflightError: --candidate is required for peak-space budget')
     g3.candidate_identity(args.candidate)
     checks['peakBudget']=disk_check(ROOT,args.candidate)
@@ -383,6 +394,7 @@ def main():
     parser.add_argument('--approval-record',type=Path)
     parser.add_argument('--content-signoff',type=Path)
     parser.add_argument('--java',type=Path)
+    parser.add_argument('--node',type=Path, default=Path(DEFAULT_NODE))
     parser.add_argument('--test-campaign')
     args=parser.parse_args()
     if args.action=='preflight':
