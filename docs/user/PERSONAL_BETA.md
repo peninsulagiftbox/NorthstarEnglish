@@ -14,6 +14,8 @@ python3 scripts/g3/candidate.py --java /path/to/jdk21/bin/java --node /path/to/n
 
 ## 验收与正式安装
 
+首次安装还需要本机的 Demo 01 音频。两版音频随本机课程包保存，Git 提供对应的内容清单。将课程包中的 `demo-01/v1/audio/` 和 `demo-01/v2/audio/` 分别放入检出的 `content/demo-01/` 对应版本目录，运行 `python3 scripts/validate-content.py content/demo-01/v1` 和 `python3 scripts/validate-content.py content/demo-01/v2`，确认两版音频完整且哈希相符。
+
 在 macOS 上可用刚构建的候选创建独立合成实例，验证两账号导出、启停、备份和恢复。测试卷及证据保留在本机。
 
 ```sh
