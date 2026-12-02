@@ -1,0 +1,49 @@
+name: northstar-english-cloud
+services:
+  mysql:
+    image: docker.m.daocloud.io/library/mysql:8.4.9
+    restart: unless-stopped
+    mem_limit: 384m
+    ports: ["127.0.0.1:3309:3306"]
+    env_file: /opt/northstar-english/.env
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00", "--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30", "--log-bin-trust-function-creators=1"]
+    volumes:
+      - database:/var/lib/mysql
+      - ./cloud-init.sh:/docker-entrypoint-initdb.d/01-northstar.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql -uroot -Nse 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/cloud/api.Dockerfile
+    restart: unless-stopped
+    mem_limit: 512m
+    network_mode: host
+    env_file: /opt/northstar-english/.env
+    environment:
+      API_PORT: "8092"
+      WEB_PORT: "3102"
+      MYSQL_PORT: "3309"
+      DB_NAME: northstar_english
+      NORTHSTAR_CONTENT_ROOT: /app/content
+      NORTHSTAR_RECORDING_ROOT: /app/recordings
+    volumes:
+      - /opt/northstar-english/content:/app/content:ro
+      - /opt/northstar-english/recordings:/app/recordings
+    depends_on:
+      mysql:
+        condition: service_healthy
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/cloud/web.Dockerfile
+    restart: unless-stopped
+    mem_limit: 256m
+    network_mode: host
+    depends_on: [api]
+volumes:
+  database:
+    name: northstar_english_cloud_data

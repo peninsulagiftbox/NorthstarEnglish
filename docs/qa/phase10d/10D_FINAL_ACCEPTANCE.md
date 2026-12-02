@@ -9,3 +9,5 @@
 证据与剩余观察见 [R7 最终封版验收](10D_R7_FINAL_ACCEPTANCE.md)。本轮未部署、未提交/合并/推送；个人 3308/3100/8085 未操作，所有隔离容器与故障现场保留。仍 NOT VERIFIED 的仅剩实体麦克风/设备验收（历史口径，随 10E 处理）；另记录两个 P2 观察（恢复副本知识注册授权矩阵缺口、MultiCourse/KnowledgeSources 共享容器夹具冲突）。
 
 **PHASE 10D READY — GO TO 10E**
+
+历史 R5 独立复测见 [R5 复测](10D_D02_QA_R5_RETEST.md)，后续验收以本页 R7 结论为准。

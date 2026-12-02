@@ -199,7 +199,7 @@ class FreshRun(g3.db.Run):
     def wait_mysql(self, role):
         for _ in range(180):
             r = subprocess.run(['docker','exec',self.identities[role]['name'],'sh','-c',
-                                'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -N -e "SELECT 1"'], capture_output=True)
+                                'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -h127.0.0.1 -uroot -N -e "SELECT 1"'], capture_output=True)
             if r.returncode == 0:
                 return
             time.sleep(.4)

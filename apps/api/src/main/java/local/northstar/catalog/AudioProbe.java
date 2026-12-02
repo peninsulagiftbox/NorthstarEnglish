@@ -6,7 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-/** Local macOS decoder. Missing decoder fails closed; metadata/hash alone never prove decoding. */
+/** Decode actual samples; missing platform decoder fails closed. */
 final class AudioProbe {
     private static final Map<String, Long> CACHE = new LinkedHashMap<>();
     static synchronized long duration(Path path, String hash) throws IOException {
@@ -18,11 +18,13 @@ final class AudioProbe {
             if (header.length < 3 || !((header[0]=='I' && header[1]=='D' && header[2]=='3')
                     || ((header[0]&255)==255 && (header[1]&224)==224))) throw new IOException("Not MPEG audio");
         }
-        if (!Files.isExecutable(Path.of("/usr/bin/afconvert"))) throw new IOException("Local audio decoder unavailable");
+        boolean macDecoder = Files.isExecutable(Path.of("/usr/bin/afconvert"));
+        if (!macDecoder && !Files.isExecutable(Path.of("/usr/bin/ffmpeg"))) throw new IOException("Local audio decoder unavailable");
         Path pcm = Files.createTempFile("northstar-audio-", ".wav");
         Process process = null;
         try {
-            process = new ProcessBuilder("/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", path.toString(), pcm.toString())
+            process = (macDecoder ? new ProcessBuilder("/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", path.toString(), pcm.toString())
+                    : new ProcessBuilder("/usr/bin/ffmpeg", "-nostdin", "-v", "error", "-y", "-i", path.toString(), "-ac", "1", "-ar", "22050", "-c:a", "pcm_s16le", "-f", "wav", pcm.toString()))
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
             if (!process.waitFor(60, TimeUnit.SECONDS) || process.exitValue()!=0) throw new IOException("Audio decode failed");
             long duration = waveDuration(pcm);

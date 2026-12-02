@@ -1,0 +1,31 @@
+{
+  "candidate_manifest_sha": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+  "jar_sha": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+  "web_build_id": "aBTmXloOWxhDVxC7oGAjD",
+  "fresh_migration_manifest_sha": "fa389376c8a854a85d59708872e994a6dbcfd9395d6c9db656e8e474ce92a011",
+  "installer_script_manifest_sha": "d9918827d7d9691ff59f423eb347d83962331a3329b75a393a4b873eab3a4702",
+  "docker_project": "northstar-personal-beta-v1-source",
+  "container": "northstar-personal-beta-v1-source",
+  "volume": "northstar-personal-beta-v1-source-data",
+  "database": "northstar_english",
+  "ports": {
+    "web": 3100,
+    "api": 51782,
+    "mysql": 3308
+  },
+  "target_directory": "/Users/wangshiqi/Library/Application Support/NorthstarEnglish/personal-beta",
+  "media_directory": "/Users/wangshiqi/Library/Application Support/NorthstarEnglish/personal-beta/source/media",
+  "recording_directory": "/Users/wangshiqi/Library/Application Support/NorthstarEnglish/personal-beta/source/recordings",
+  "approval_scope": "fresh_install_with_reviewed_demo",
+  "approval_id": "UNSIGNED-G3-S1",
+  "approved_by": "",
+  "approval_time": "",
+  "expires_at": "",
+  "status": "NOT_GRANTED",
+  "human_confirmation": "",
+  "synthetic_fixture": false,
+  "allowed_actions": [
+    "install",
+    "initialize_content"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "plan": "qa-d02-review-events",
+  "note": "QA 原创合成事件计划。全部 attempt 必须经真实 API 提交流程产生，禁止 INSERT 冒充；eventId 为预分配 UUID，执行时如冲突则顺延生成并记录",
+  "events": [
+    {
+      "id": "EV-A1", "eventId": "d02a0001-0000-4000-8000-000000000001",
+      "path": "dictation", "lessonId": "qa-lesson-a", "versionId": "qa-ver-a1",
+      "exerciseId": "qa-ex-dict-1", "sentenceId": "qa-sa-003",
+      "submitText": "QA 原创：故意与标准文本不一致的听写输入（合成测试）",
+      "expect": "真实错误 attempt；为 qa-con-bank-fin 建卡或追加来源（来源 1）；due=服务端 now、reps=0、row_version 递增恰一次"
+    },
+    {
+      "id": "EV-A2", "eventId": "d02a0001-0000-4000-8000-000000000002",
+      "path": "reading", "lessonId": "qa-lesson-a", "versionId": "qa-ver-a1",
+      "exerciseId": "qa-ex-read-multi", "wrongOptionId": "qa-opt-a-multi-wrong",
+      "expect": "真实错误 attempt；bank-fin 卡追加来源 2；attempt 冻结含 support（passive）但不得为 qa-con-pres-passive 建卡（F-04）"
+    },
+    {
+      "id": "EV-B1", "eventId": "d02a0001-0000-4000-8000-000000000003",
+      "path": "quiz", "lessonId": "qa-lesson-b", "versionId": "qa-ver-b1",
+      "exerciseId": "qa-ex-quiz-multi", "wrongAnswers": {"qa-sb-004": "qa-opt-b-quiz-wrong"},
+      "expect": "真实错误 attempt；跨课共享概念 look after 追加来源 3（同一张卡第三条独立来源）"
+    },
+    {
+      "id": "EV-B2", "eventId": "d02a0001-0000-4000-8000-000000000004",
+      "path": "reading", "lessonId": "qa-lesson-b", "versionId": "qa-ver-b1",
+      "exerciseId": "qa-ex-read-b-bank", "wrongOptionId": "qa-opt-b-bank-wrong",
+      "expect": "真实错误 attempt；为 qa-con-bank-riv 建独立卡，不并入 bank-fin 卡（同形异义分离，F-03）"
+    },
+    {
+      "id": "EV-C1", "eventId": "d02a0001-0000-4000-8000-000000000005",
+      "path": "reading", "lessonId": "qa-lesson-c", "versionId": "qa-ver-c1",
+      "exerciseId": "qa-ex-read-c1", "wrongOptionId": "qa-opt-c1-wrong",
+      "expect": "真实错误 attempt；so-that 卡追加撤回前来源（D 组受限占位场景）"
+    }
+  ],
+  "postActions": [
+    {
+      "action": "withdraw_version", "versionId": "qa-ver-c1",
+      "after": ["EV-C1"],
+      "expect": "EV-C1 来源变为受限占位（P03/P08）；EV-A1/A2/B1 来源不受影响；so-that 卡历史 result 保留"
+    }
+  ]
+}

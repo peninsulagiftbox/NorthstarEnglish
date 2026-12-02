@@ -1,0 +1,14 @@
+{
+  "reviewer": "qa-fixture-reviewer",
+  "versionId": "qa-ver-b1",
+  "note": "QA 原创合成：为 D02 F-03 增补河岸义项的 target 练习；所有文本为合成测试内容",
+  "concepts": [],
+  "occurrences": [],
+  "legacyLinks": [],
+  "exerciseSentences": [
+    {"exerciseId": "qa-ex-read-b-bank", "sentenceId": "qa-sb-011", "role": "primary"}
+  ],
+  "exerciseKnowledge": [
+    {"exerciseId": "qa-ex-read-b-bank", "occurrenceId": "qa-occ-b-bank", "role": "target"}
+  ]
+}

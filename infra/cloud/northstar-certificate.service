@@ -1,0 +1,5 @@
+[Unit]
+Description=Renew Northstar English IP certificate
+[Service]
+Type=oneshot
+ExecStart=/opt/northstar-english/renew-certificate.sh

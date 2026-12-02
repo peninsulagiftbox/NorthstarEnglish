@@ -1,0 +1,18 @@
+{
+  "reviewer": "qa-fixture-reviewer",
+  "versionId": "qa-ver-c1",
+  "note": "QA 原创合成：D02 F-05 撤回场景课 C。复用 qa-con-sothat/qa-rev-sothat-1，验证同一张卡混合可见来源。前置：课程内容（lessonId=qa-lesson-c，1 段 3 句 qa-sc-001..003）与阅读题 qa-ex-read-c1 须经正式内容管线导入，句子/练习正文均为合成测试文本",
+  "concepts": [],
+  "occurrences": [
+    {"id": "qa-occ-c-sothat", "revisionId": "qa-rev-sothat-1", "scope": "sentence",
+     "paragraphId": "qa-para-c1", "sentenceId": "qa-sc-002",
+     "usage": {"note": "QA 原创：so that 引导目的从句（合成测试）"}}
+  ],
+  "legacyLinks": [],
+  "exerciseSentences": [
+    {"exerciseId": "qa-ex-read-c1", "sentenceId": "qa-sc-002", "role": "primary"}
+  ],
+  "exerciseKnowledge": [
+    {"exerciseId": "qa-ex-read-c1", "occurrenceId": "qa-occ-c-sothat", "role": "target"}
+  ]
+}
