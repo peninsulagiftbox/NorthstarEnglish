@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.*;
 import java.util.function.Supplier;
+import local.northstar.config.AccountContext;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcOperations;
@@ -27,10 +28,11 @@ public class PracticeCommands {
         if(jdbc.queryForObject("SELECT COUNT(*) FROM sentence s JOIN lesson l ON l.id=s.lesson_id WHERE s.lesson_id=? AND s.lesson_version_id=? AND s.id=? AND l.availability='available'",Integer.class,lesson,version,sentence)!=1) throw fail(422,"课次、版本和目标句不匹配。");
     }
     public void progress(String target,String kind,String state) {
-        jdbc.update("INSERT INTO practice_progress(target_key,kind,current_state) VALUES (?,?,?) ON DUPLICATE KEY UPDATE current_state=?",target,kind,state,state);
+        String owner=AccountContext.requireId();
+        jdbc.update("INSERT INTO practice_progress(owner_key,target_key,kind,current_state) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE current_state=?",owner,target,kind,state,state);
     }
     public String state(String target,String kind) {
-        var rows=jdbc.queryForList("SELECT current_state FROM practice_progress WHERE target_key=? AND kind=?",target,kind);
+        var rows=jdbc.queryForList("SELECT current_state FROM practice_progress WHERE owner_key=? AND target_key=? AND kind=?",AccountContext.requireId(),target,kind);
         return rows.isEmpty()?"not_started":rows.getFirst().get("current_state").toString();
     }
     public JsonNode command(String event,String operation,Object body,Supplier<Object> work) {
@@ -38,14 +40,14 @@ public class PracticeCommands {
         String hash=hash((operation+":"+mapper.writeValueAsString(body)).getBytes(StandardCharsets.UTF_8));
         JsonNode old=replay(event,hash); if(old!=null) return old;
         try {return tx.execute(status -> {
-            jdbc.update("INSERT INTO command_receipt(event_id,payload_hash) VALUES (?,?)",event,hash);
+            jdbc.update("INSERT INTO command_receipt(event_id,owner_key,payload_hash) VALUES (?,?,?)",event,AccountContext.requireId(),hash);
             JsonNode result=mapper.valueToTree(work.get());
-            jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=?",mapper.writeValueAsString(result),event);
+            jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=? AND owner_key=?",mapper.writeValueAsString(result),event,AccountContext.requireId());
             return result;
         });} catch(DuplicateKeyException e) {old=replay(event,hash);if(old!=null)return old;throw e;}
     }
     private JsonNode replay(String event,String hash) {
-        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=?",event);
+        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=? AND owner_key=?",event,AccountContext.requireId());
         if(rows.isEmpty())return null;
         if(!hash.equals(rows.getFirst().get("payload_hash")))throw fail(409,"相同事件不能提交不同内容。");
         return mapper.readTree(rows.getFirst().get("response_json").toString());

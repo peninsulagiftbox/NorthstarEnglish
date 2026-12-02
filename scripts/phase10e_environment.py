@@ -116,11 +116,13 @@ def grant(role, schemas=None):
     for schema in schemas or ["northstar_english", "northstar_phase01_test"]:
         present = set(sql(role, f"SELECT table_name FROM information_schema.tables WHERE table_schema='{schema}'").decode().splitlines())
         sql(role, f"GRANT SELECT ON {schema}.* TO 'northstar_app'@'%'; REVOKE ALL PRIVILEGES ON {schema}.* FROM 'northstar_app'@'%'; GRANT SELECT ON {schema}.* TO 'northstar_app'@'%';")
-        for table in ("study_resume", "user_setting", "command_receipt", "study_stage", "exercise_draft",
+        for table in ("study_resume", "user_setting", "user_account", "command_receipt", "study_stage", "exercise_draft",
                       "review_item", "vocabulary_favorite", "reading_progress", "writing_draft", "personal_recording",
                       "practice_progress", "quiz_progress", "concept_review_card"):
             if table in present:
                 sql(role, f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
+        if "auth_session" in present:
+            sql(role, f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
         for table in ("exercise_attempt", "learning_evidence", "study_event", "review_source", "reading_answer",
                       "writing_revision", "recording_observation", "quiz_run", "quiz_answer", "quiz_run_item",
                       "review_result", "attempt_knowledge", "concept_review_source", "concept_review_result",

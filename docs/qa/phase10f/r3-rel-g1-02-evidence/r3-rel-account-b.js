@@ -1,0 +1,30 @@
+async page => {
+ const origin=new URL(page.url()).origin;
+ await page.getByRole('button',{name:'注册新账户',exact:true}).click();
+ await page.getByLabel('怎么称呼你').fill('Receiver G1 Account B');
+ await page.getByLabel('邮箱',{exact:true}).fill('receiver-g1-02-b@example.invalid');
+ await page.getByLabel(/^密码/).fill('synthetic-receiver-g1-only');
+ await page.getByRole('button',{name:'创建账户',exact:true}).click();
+ await page.waitForURL('**/dashboard');
+ await page.getByRole('button',{name:'退出登录',exact:true}).waitFor();
+ const current=await (await page.request.get(origin+'/api/v1/auth/session')).json();
+ const old='b82dcb1b-f14b-4af7-8350-0e219b6d8edb';
+ if(!current.id||current.id===old)throw Error('Account was not switched');
+ const stale=await page.request.get(origin+'/api/v1/reports',{headers:{'X-Northstar-Account':old}});
+ if(stale.status()!==409)throw Error('Stale account request was accepted');
+ const report=await page.request.get(origin+'/api/v1/reports',{headers:{'X-Northstar-Account':current.id}});
+ if(report.status()!==200)throw Error('New account report inaccessible');
+ await page.screenshot({path:'output/playwright/receiver-g1-02-account-b.png'});
+ await page.getByRole('button',{name:'退出登录',exact:true}).click();
+ await page.waitForURL('**/login');
+ await page.getByLabel('邮箱',{exact:true}).fill('receiver-g1-02-a@example.invalid');
+ await page.getByLabel(/^密码/).fill('synthetic-receiver-g1-only');
+ await page.getByRole('button',{name:'登录学习空间',exact:true}).click();
+ await page.waitForURL('**/dashboard');
+ await page.getByRole('button',{name:'退出登录',exact:true}).waitFor();
+ const restored=await (await page.request.get(origin+'/api/v1/auth/session')).json();
+ if(restored.id!==old)throw Error('Account A login did not restore identity');
+ await page.getByRole('button',{name:'退出登录',exact:true}).click();
+ await page.waitForURL('**/login');
+ return {passed:true,accountB:current.id,staleAccountStatus:stale.status(),currentReportStatus:report.status(),accountARelogin:true};
+}

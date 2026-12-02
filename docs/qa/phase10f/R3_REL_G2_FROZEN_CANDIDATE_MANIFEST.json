@@ -1,0 +1,29 @@
+{
+  "revision": 1,
+  "status": "FROZEN",
+  "worktree": "/Users/wangshiqi/.codex/worktrees/northstar-r3-rel-g2/NorthstarEnglish",
+  "head": "97e49775feba88eaba8d9bd40dd1a000ef8d92f4",
+  "gitHeadIsNotCompleteIdentity": true,
+  "coreManifestSha256": "43eecc8ff0e5b0dbe92abfb39fc65fe6be0a7be611b6827a1e285cce4e9c6ea6",
+  "completeSourceManifestSha256": "1cb09b370f7322de0b3f2dc4921b62264ee9ad1f963c0d0c589e4c4f2d2cb3a4",
+  "completeSourceManifest": "r3-rel-g2-evidence/complete-source-manifest.json",
+  "sourceFiles": 667,
+  "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+  "webBuildId": "aBTmXloOWxhDVxC7oGAjD",
+  "webRoutesManifestSha256": "6c21d5fd6632171b15e924a686af7780efc20f3cc5a92b4d326a83f1ef20b9fc",
+  "lockfileSha256": "4dfa10dba9a8e7c505c33d3b9126d7cf7fa57208cb5e266721220df5d4de235a",
+  "javaBuildConfigSha256": "8120e2d0cb16a9a3da03174c08eacdde61c32be92aa9bae2e5f364601f8b7d81",
+  "migrationSignaturesSha256": "a812616f56795dcd28cbc525c5c61dd9cbc39bb85a0100451e1b43fb70c0d529",
+  "mysqlVersion": "8.4.9",
+  "capacityRun": "r3-capacity-87594000",
+  "capacityDatabase": {
+    "container": "bf013bf88ccb53d9c16927c25084395709c2d5f48101022a4853cfc8e126f4c3",
+    "name": "northstar-r3-rel-g2-20261116-r3-capacity-87594000",
+    "port": 59637,
+    "uuid": "5c07a805-e172-11f1-984d-5e4de9df30b2"
+  },
+  "activeLocation": "classpath:db/migration (teaching, exact bytes from database/r3-g2/teaching)",
+  "alternativeLocation": "filesystem:database/r3-g2/account; exclusive, qualified C only",
+  "personalTarget": "PERSONAL_TARGET_HISTORY_NOT_VERIFIED",
+  "evidenceBinding": "QA journal coreManifestSha256 + checked complete manifest extension + actual JAR SHA + Web BUILD_ID; no build-input drift"
+}
