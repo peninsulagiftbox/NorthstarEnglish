@@ -23,7 +23,11 @@ python3 scripts/g3/operations-rehearsal.py --install \
   --root .local/g3-s1/my-new-rehearsal --java /path/to/jdk21/bin/java --node /path/to/node22/bin/node
 ```
 
-合成审校和审批记录仅用于演练。正式安装需要真人审核 Demo 01 文本、题目、十段音频和使用权，并独立确认绑定候选和目标资源的审批记录。先用 `personal-beta.py preflight --candidate . --java ... --node ...` 检查本机资源，再按确认范围运行 `scripts/g3/Install.command --java ... --node ...`。已有目录和卷会被拒绝。首次个人使用的 Safari 播放与实体麦克风需要实际验收。
+合成审校和审批记录仅用于演练。正式安装需要真人审核 Demo 01 文本、题目、十段音频和使用权，并独立确认绑定候选和目标资源的审批记录。先用 `personal-beta.py preflight --candidate . --java ... --node ...` 检查本机资源，再按确认范围运行 `scripts/g3/Install.command --java ... --node ...`。常规安装要求目标目录和卷均为空缺。首次个人使用的 Safari 播放与实体麦克风需要实际验收。
+
+### 默认网络地址池耗尽后的续装
+
+若首次安装在创建 Docker 网络时报告 `all predefined address pools have been fully subnetted`，用同一候选执行 `personal-beta.py preflight --resume-interrupted --candidate ... --java ... --node ...`。预检核对中断日志、候选构建、容器状态和卷标签，并以只读方式检查卷内没有文件。获得绑定当前安装器哈希的批准后，在安装命令中加入 `--resume-interrupted`。安装器将原目录完整保存在同级带 `-interrupted-` 时间后缀的目录中，从已核验候选重新复制发布文件，并复用已核验的空卷。归档包含本机凭据，应保留其私有权限。
 
 ## 学习 JSON 与备份恢复
 

@@ -49,6 +49,7 @@ def open_run(config):
     run.out=Path(config.get('controlRoot',config['state']))/'logs'/'operations'/run.id
     run.out.mkdir(parents=True,mode=0o700)
     run.candidate=Path(config['candidate'])
+    run.dedicated_network=config.get('dedicatedNetwork', False)
     run.test_subnets=config.get('testSubnets', [])
     run.java=Path(config['java'])
     run.env=dict(os.environ,JAVA_HOME=str(run.java.parent.parent),
@@ -257,13 +258,40 @@ def installation_identity(identity, candidate, target, label, mysql_port):
         approval_scope='fresh_install_with_reviewed_demo')
 
 
+def check_interrupted(target, label, identity):
+    project = label + '-source'
+    volume = project + '-data'
+    log = target/'logs/operations/install/0002-compose-up.log'
+    require(log.is_file() and 'all predefined address pools have been fully subnetted' in log.read_text(),
+            'ResumeError: expected network-allocation failure')
+    require(not (target/'operations.json').exists() and not (target/'install-acceptance.json').exists(),
+            'ResumeError: installation already advanced')
+    jar = target/'release/apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar'
+    require(g3.db.sha(jar) == identity['jarSha256'] and
+            (target/'release/apps/web/.next/BUILD_ID').read_text().strip() == identity['webBuildId'],
+            'ResumeError: interrupted release does not match candidate')
+    config = json.loads((target/'source/compose.json').read_text())
+    require(config['services']['mysql']['container_name'] == project and config['volumes']['data']['name'] == volume,
+            'ResumeError: interrupted resource names differ')
+    resource_names_free(project, volume, resume_empty=True)
+    info = json.loads(subprocess.check_output(['docker','volume','inspect',volume]))[0]
+    labels = info.get('Labels') or {}
+    require(labels.get('local.northstar.campaign') == label and labels.get('com.docker.compose.project') == project
+            and labels.get('com.docker.compose.volume') == 'data', 'ResumeError: volume ownership mismatch')
+    subprocess.run(['docker','run','--rm','--network','none','--pull','never','--read-only',
+                    '--mount',f'type=volume,src={volume},dst=/var/lib/mysql,readonly,volume-nocopy',
+                    '--entrypoint','sh',fresh.IMAGE,'-ec',
+                    'entries=$(ls -A /var/lib/mysql); test -z "$entries"'], check=True)
+
+
 def install(args):
     target=args.root.resolve()
     if args.rehearsal:
         require(target.is_relative_to(ROOT/'.local/g3-s1') and target != ROOT/'.local/g3-s1', 'PathIdentityError: rehearsal must stay in G3-S1 sandbox')
     else:
         require(target==DEFAULT_ROOT.resolve(), 'PathIdentityError: unexpected formal target')
-    require(not target.exists(), 'TargetExistsError: fresh install refuses an existing directory')
+    resume = getattr(args, 'resume_interrupted', False)
+    require(resume or not target.exists(), 'TargetExistsError: fresh install refuses an existing directory')
     require(args.candidate is not None and args.candidate.is_dir(), 'CandidatePathError: candidate required')
     identity=g3.candidate_identity(args.candidate)
     mysql_port=53308 if args.rehearsal else 3308
@@ -280,9 +308,14 @@ def install(args):
     runtime_check(java, node)
     for port in (3100,51782,mysql_port): available(port)
     budget=disk_check(ROOT,args.candidate)
-    resource_names_free(label+'-source',label+'-source-data')
+    if resume:
+        check_interrupted(target, label, identity)
+    else:
+        resource_names_free(label+'-source',label+'-source-data')
     subprocess.run(['docker','image','inspect',fresh.IMAGE],check=True,stdout=subprocess.DEVNULL)
     # Freeze runtime artifacts in the installation; do not depend on a mutable worktree.
+    if resume:
+        target.rename(target.with_name(target.name + '-interrupted-' + str(time.time_ns())))
     target.mkdir(parents=True,mode=0o700)
     candidate=target/'release';candidate.mkdir()
     for relative in ('apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar','apps/web/.next','apps/web/package.json',
@@ -312,9 +345,6 @@ def install(args):
     run.cp=os.pathsep.join(str(p) for p in (run.runtime/'BOOT-INF/lib').glob('*.jar'))
     run.empty=target/'empty';run.empty.mkdir()
     run.identities={}
-    for key in (run.label,):
-        existing=subprocess.run(['docker','volume','inspect',key+'-source-data'],capture_output=True)
-        require((existing.returncode!=0), 'Existing volume; refusing reuse')
     fresh.route.stage(args.candidate,target/'fresh-route')
     original=run.env_for
     run.env_for=lambda role,route='teaching':dict(original(role,route),R3_MIGRATIONS=str(target/'fresh-route'),
@@ -322,10 +352,11 @@ def install(args):
     run.schema='northstar_english'
     run.mysql_port=mysql_port
     run.test_subnets=getattr(args, 'test_subnets', []) if args.rehearsal else []
-    role=run.prepare('source')
+    run.dedicated_network = not args.rehearsal or resume
+    role=run.prepare('source', resume_empty=resume)
     config=dict(candidateIdentity=identity,node=str(node),schema=run.schema,java=str(run.java),runtime=str(target/'runtime'),state=str(target),candidate=str(candidate),campaign=run.label,role=role,
                 identities={k:{a:b for a,b in v.items() if a!='password'} for k,v in run.identities.items()},
-                testSubnets=run.test_subnets, apiPort=51782,webPort=3100,backupRoot=str(target.parent/'personal-beta-backups'))
+                testSubnets=run.test_subnets, dedicatedNetwork=run.dedicated_network, apiPort=51782,webPort=3100,backupRoot=str(target.parent/'personal-beta-backups'))
     save(target/'operations.json',config)
     try:
         empty_tables=int(run.sql(role, 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()').strip())
@@ -371,13 +402,19 @@ def preflight(args):
     node = args.node.absolute()
     runtime_check(java, node)
     require(args.candidate is not None, 'PreflightError: --candidate is required for peak-space budget')
-    g3.candidate_identity(args.candidate)
+    identity=g3.candidate_identity(args.candidate)
     checks['peakBudget']=disk_check(ROOT,args.candidate)
     subprocess.run(['docker','image','inspect',fresh.IMAGE],check=True,stdout=subprocess.DEVNULL)
     require(all(v['exitCode']==0 for v in checks.values() if isinstance(v,dict) and 'exitCode' in v), 'PreflightError: required probe failed')
     require(all(v=='FREE' for v in checks['ports'].values()), 'PreflightError: port conflict')
-    resource_names_free('northstar-personal-beta-v1-source','northstar-personal-beta-v1-source-data')
-    require(not DEFAULT_ROOT.exists(), 'TargetExistsError: formal root exists')
+    from security import available_subnet
+    checks['availableSubnet'] = available_subnet()
+    if args.resume_interrupted:
+        check_interrupted(DEFAULT_ROOT, 'northstar-personal-beta-v1', identity)
+        checks['interruptedVolumeEmpty'] = True
+    else:
+        resource_names_free('northstar-personal-beta-v1-source','northstar-personal-beta-v1-source-data')
+        require(not DEFAULT_ROOT.exists(), 'TargetExistsError: formal root exists')
     return checks
 
 
@@ -387,6 +424,7 @@ def main():
     parser.add_argument('action',choices=['preflight','install','start','stop','status','logs','backup','restore'])
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--candidate',type=Path)
+    parser.add_argument('--resume-interrupted', action='store_true')
     parser.add_argument('--rehearsal',action='store_true')
     parser.add_argument('--execute-approved-install',action='store_true')
     parser.add_argument('--initialize-reviewed-demo',action='store_true')

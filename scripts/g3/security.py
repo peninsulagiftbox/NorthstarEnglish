@@ -1,5 +1,6 @@
 """G3-S1 explicit fail-closed guards; no human signatures are generated here."""
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -74,10 +75,37 @@ def content_signoff(path, candidate, rehearsal=False):
     require(bool(record.get('text_rights_proof')) and bool(record.get('audio_rights_proof')) and bool(record.get('rights_scope')), 'ContentSignoffError: usage rights evidence required')
     return record
 
-def resource_names_free(project, volume):
+def available_subnet():
+    ids = subprocess.check_output(['docker', 'network', 'ls', '-q'], text=True).split()
+    networks = json.loads(subprocess.check_output(['docker', 'network', 'inspect', *ids]))
+    occupied = [ipaddress.ip_network(config['Subnet'], strict=False)
+                for network in networks for config in network['IPAM'].get('Config') or []
+                if config.get('Subnet')]
+    # The personal installer runs on macOS. netstat abbreviates e.g. 10.20/16.
+    routes = subprocess.check_output(['netstat', '-rn', '-f', 'inet'], text=True)
+    for line in routes.splitlines():
+        fields = line.split()
+        if not fields or not fields[0][0].isdigit():
+            continue
+        address, _, prefix = fields[0].partition('/')
+        parts = address.split('.')
+        full = '.'.join(parts + ['0'] * (4 - len(parts)))
+        route = ipaddress.ip_network(full + '/' + (prefix or str(8 * len(parts))), strict=False)
+        # Broad VPN default routes also cover public space and do not identify a private LAN.
+        if route.subnet_of(ipaddress.ip_network('10.0.0.0/8')):
+            occupied.append(route)
+    for subnet in ipaddress.ip_network('10.231.0.0/16').subnets(new_prefix=28):
+        if all(not subnet.overlaps(other) for other in occupied if other.version == 4):
+            return str(subnet)
+    raise SecurityGuardError('NetworkConflictError: no available project subnet')
+
+
+def resource_names_free(project, volume, resume_empty=False):
     checks = [(['docker','ps','-aq','--filter','label=com.docker.compose.project='+project], 'Compose project'),
               (['docker','ps','-aq','--filter','name=^/'+project+'$'], 'container'),
               (['docker','volume','ls','-q','--filter','name=^'+volume+'$'], 'volume')]
+    if resume_empty:
+        checks[-1] = (['docker','ps','-aq','--filter','volume='+volume], 'volume attachment')
     for command, label in checks:
         result = subprocess.run(command, capture_output=True, text=True)
         require(result.returncode == 0, 'DockerError: cannot inspect '+label)

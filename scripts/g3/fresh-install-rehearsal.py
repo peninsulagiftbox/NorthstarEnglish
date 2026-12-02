@@ -149,10 +149,10 @@ class FreshRun(g3.db.Run):
         return self.cmd('compose-' + args[0], ['docker', 'compose', '-p', ident['name'], '-f',
                         str(self.state / role / 'compose.json'), *args]).stdout
 
-    def prepare(self, role):
+    def prepare(self, role, resume_empty=False):
         name = self.label + '-' + role
         directory = self.state / role
-        resource_names_free(name, name+'-data')
+        resource_names_free(name, name+'-data', resume_empty)
         directory.mkdir(mode=0o700)
         if not hasattr(self, 'credentials'): self.credentials = {}
         self.credentials[role] = {key:secrets.token_hex(32) for key in ('root','app','migrator','importer')}
@@ -172,7 +172,10 @@ class FreshRun(g3.db.Run):
             logging=dict(driver='json-file', options={'max-size':'10m','max-file':'3'}))),
             volumes=dict(data=dict(name=name + '-data', labels={'local.northstar.campaign':self.label})))
         test_subnets = getattr(self, 'test_subnets', [])
-        if test_subnets:
+        if getattr(self, 'dedicated_network', False):
+            from security import available_subnet
+            config['networks'] = {'default': {'ipam': {'config': [{'subnet': available_subnet()}]}}}
+        elif test_subnets:
             config['networks'] = {'default': {'ipam': {'config': [{'subnet': test_subnets[0 if role == 'source' else 1]}]}}}
         (directory / 'compose.json').write_text(json.dumps(config, indent=2))
         self.compose(role, 'config', '--quiet')
