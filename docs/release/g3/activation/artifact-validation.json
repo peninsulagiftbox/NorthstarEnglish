@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-16T11:54:02.498548+00:00",
+  "requiredDocuments": 12,
+  "audioElements": 10,
+  "existingLocalReferences": 41,
+  "missingReferences": [],
+  "jsonParse": "PASS",
+  "unsignedTemplates": "PASS",
+  "gitDiffCheck": "PASS",
+  "secretPatternScan": "PASS",
+  "archiveSelection": "Explicit document/template allowlist; no DB, recordings, credentials, sessions, backups or environment inventory",
+  "browserPlayback": "NOT_EXECUTED; decoder validation only",
+  "productionOrPersonalDataActions": "NOT_EXECUTED",
+  "archiveCRC": "PASS",
+  "archiveFileHashes": "PASS",
+  "archiveEntries": 28
+}

@@ -1,0 +1,17 @@
+{
+  "installerFileMismatches": [],
+  "installerCanonicalSha256": "d9918827d7d9691ff59f423eb347d83962331a3329b75a393a4b873eab3a4702",
+  "candidateManifestSha256": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+  "sourceManifestMatches": true,
+  "sourceFiles": 667,
+  "sourceMismatches": [],
+  "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+  "webBuildId": "aBTmXloOWxhDVxC7oGAjD",
+  "webRoutesMatches": true,
+  "migrationCount": 71,
+  "migrationCanonicalSha256": "fa389376c8a854a85d59708872e994a6dbcfd9395d6c9db656e8e474ce92a011",
+  "migrationFileManifestMatches": true,
+  "installerManifestMatches": true,
+  "frozenCandidateMatches": true,
+  "contentTemplateMatches": true
+}

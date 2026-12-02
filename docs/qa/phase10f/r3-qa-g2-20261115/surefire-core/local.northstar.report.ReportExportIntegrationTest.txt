@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: local.northstar.report.ReportExportIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.063 s -- in local.northstar.report.ReportExportIntegrationTest

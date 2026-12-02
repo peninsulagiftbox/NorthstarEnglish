@@ -1,0 +1,14 @@
+{
+  "ports": {
+    "3100": "FREE",
+    "51782": "FREE",
+    "3308": "FREE"
+  },
+  "peakBudget": {
+    "artifactBytes": 527447197,
+    "requiredFreeBytes": 11792312634,
+    "actualFreeBytes": 18179956736,
+    "dockerMemoryBytes": 8319705088
+  },
+  "formalRootExists": false
+}

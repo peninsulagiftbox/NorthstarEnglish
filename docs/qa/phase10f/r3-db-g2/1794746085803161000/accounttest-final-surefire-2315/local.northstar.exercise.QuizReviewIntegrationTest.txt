@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: local.northstar.exercise.QuizReviewIntegrationTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.089 s -- in local.northstar.exercise.QuizReviewIntegrationTest

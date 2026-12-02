@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: local.northstar.catalog.ContentImportBaselineWindowTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in local.northstar.catalog.ContentImportBaselineWindowTest
