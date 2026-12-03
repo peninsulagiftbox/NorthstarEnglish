@@ -1,0 +1,1 @@
+INSERT INTO assessment_observation(id,owner_key,version_id,exercise_id,kind) SELECT '584cc512-164d-4cd3-bec7-c04052875ef9','00000000-0000-4000-8000-000000000001','teaching-a-v2',exercise_id,'hint' FROM exercise_set_item WHERE set_id='teaching-a-v2-quiz' ORDER BY ordinal LIMIT 1

@@ -1,0 +1,91 @@
+[
+  {
+    "name": "versions",
+    "command": [
+      "sh",
+      "-c",
+      "java -version && node -v && npm -v"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+    "exit_code": 0,
+    "seconds": 0.28,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-versions.log"
+  },
+  {
+    "name": "ci",
+    "command": [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--offline"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+    "exit_code": 0,
+    "seconds": 3.06,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-ci.log"
+  },
+  {
+    "name": "typecheck",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+    "exit_code": 0,
+    "seconds": 1.95,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-typecheck.log"
+  },
+  {
+    "name": "node-test",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+    "exit_code": 0,
+    "seconds": 0.53,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-node-test.log"
+  },
+  {
+    "name": "web-build",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+    "exit_code": 0,
+    "seconds": 10.43,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-web-build.log"
+  },
+  {
+    "name": "maven-package",
+    "command": [
+      "./mvnw",
+      "-B",
+      "-o",
+      "-DskipTests",
+      "package"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115/apps/api",
+    "exit_code": 0,
+    "seconds": 3.54,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-maven-package.log"
+  },
+  {
+    "name": "java-test",
+    "command": [
+      "./mvnw",
+      "-B",
+      "-o",
+      "-Dtest=!**/*IntegrationTest",
+      "-DargLine=-javaagent:/Users/wangshiqi/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar",
+      "test"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115/apps/api",
+    "exit_code": 0,
+    "seconds": 2.36,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/integrated-java-test.log"
+  }
+]

@@ -1,0 +1,2 @@
+374817376211ab04ed7d811f05d1f08c5b01af7acba5af910d5b8c9a14db9e19  output/handoff/r3-perf-to-r3-rel/northstar-r3-perf-to-rel-handoff-20261115-g1-02.zip
+8b739c1cb4f8507beaae8a7a5ebbfea8be68b9e3a61c119686badcce83f8f6ed  output/handoff/r3-perf-to-r3-rel/20261115-g1-02/R3_PERF_CHANGE_MANIFEST.json

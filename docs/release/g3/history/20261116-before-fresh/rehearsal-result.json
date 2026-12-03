@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "candidate": {
+    "manifestSha256": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+    "sourceFiles": 667,
+    "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+    "webBuildId": "aBTmXloOWxhDVxC7oGAjD"
+  },
+  "personalTarget": "NOT_VERIFIED",
+  "deployment": "NOT_EXECUTED",
+  "campaign": "northstar-g3-1794808797539877000",
+  "syntheticHttp": {
+    "idempotency": true,
+    "writingRevision": true,
+    "recording": true
+  },
+  "backupRestore": "PASS_SYNTHETIC_ONLY",
+  "mediaFiles": {
+    "media": 25,
+    "recordings": 1
+  },
+  "comparison": {
+    "status": "PASS",
+    "tables": 79,
+    "cells": 1171,
+    "ownerMapping": null
+  },
+  "foreignKeys": {
+    "status": "PASS",
+    "foreignKeys": 147
+  },
+  "restart": "PASS_SYNTHETIC_ONLY",
+  "actualIdentities": {
+    "source": {
+      "container": "8b2aca41d1a84bac1c9d7f9d6b0f42021aa31749b313ca55b9aa573567c6adab",
+      "name": "northstar-g3-1794808797539877000-source",
+      "port": 54990,
+      "volume": "northstar-g3-1794808797539877000-source-data",
+      "uuid": "f4106bbd-e182-11f1-aedc-2add15dfdea4",
+      "version": "8.4.9"
+    },
+    "restored": {
+      "container": "2907d27e981f6a9e30636364414927a2358685912b66ac424d085fdc8a6953f2",
+      "name": "northstar-g3-1794808797539877000-restored",
+      "port": 55065,
+      "volume": "northstar-g3-1794808797539877000-restored-data",
+      "uuid": "02b6a840-e183-11f1-8cbe-7e12a7838dda",
+      "version": "8.4.9"
+    }
+  },
+  "backupSha256": {
+    "synthetic-backup-media.zip": "09701af433fb7c6fbd14c25d6f107b0a551b2772612e6563494b35eae27983f0",
+    "synthetic-backup-triggers.sql": "c5fd2a555547e804fd805d2b6c5b30aaec05045f4d7dca87235a87a683228499",
+    "synthetic-backup.sql": "8ef44dc7a9286e3aea61386e751629ac4f49e74655ec87e7460162573923c623",
+    "synthetic-backup-recordings.zip": "9e50940cec9d491fb96b6db0498d099ab8409ffb9d2be1327a73193220f33a00"
+  },
+  "privateEvidence": ".local/g3/1794808797539877000/evidence"
+}

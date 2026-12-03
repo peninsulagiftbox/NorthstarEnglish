@@ -1,0 +1,207 @@
+[
+  {
+    "path": "apps/api/src/main/java/local/northstar/auth/AuthController.java",
+    "sha256": "2bdbe75d6f098db7ce62917358193385572f031fff556b1b637c0a2b106b1b36",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/auth/PasswordHasher.java",
+    "sha256": "59b4a17351f7b13d00c9b6ebfa441c4f5cf9f1935653b8484d995a3502ca1ab0",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/config/AccountContext.java",
+    "sha256": "0669f22d75ddfc1f1818ce101733cd3feb76aa81b74209b713ce7cfdb1f7f9fb",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/resources/db/migration/V014_01__accounts_and_auth_sessions.sql",
+    "sha256": "c7895f88b9dc4120dd9a1d56e48c06610eccb972af97cd7f7773fc68eb3d267b",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/auth/PasswordHasherTest.java",
+    "sha256": "82d1b7ae450c72531578f6bcf6a250eba5639fc1819c935e1214fba00cc7ed54",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/progress/PHASE_10F.md",
+    "sha256": "31edec02732aa3c3397a11680bf6fffe327783b9c99e0208f798613350adea96",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/progress/PHASE_10F_R3_PERF_G1.md",
+    "sha256": "b71a4d2abc69b2eb6ab0cb614e9aa4bd27158bd98e8f36cdb881bf3eeb8bb9bd",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/progress/PHASE_10F_R3_REL.md",
+    "sha256": "8f08263cd9dcb10f18dc89826f2861badab62046eb330355a94c9cdf4cb9a357",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_BACKUP_RESTORE.md",
+    "sha256": "f36aedcf8b9d5005d88b4da4d9434b8dbcf0a8dba50ccdb27617ca39b018ed0e",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_CAPACITY_ACCEPTANCE.md",
+    "sha256": "effee3ec84bd192a137b10323f0ac4fc9a209973b43cc569aa6f3165b891fc41",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_DB_INTEGRATION.md",
+    "sha256": "8f5a63639524c500db3c65df1efa19e9866ccd529152d0743cad8c0e89580772",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_FINAL_JAR_VERIFICATION.md",
+    "sha256": "be7d0a61ceea840559a0090caaa6ac193f2911d16f5e5ab75f0db61154b668e8",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_FINAL_RELEASE_GATE.md",
+    "sha256": "e3dd6da8f15fd46ff46a2f6993c5d3aa75e62edbd3efd453d925b2b3e0878cc2",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_FROZEN_CANDIDATE.md",
+    "sha256": "366f8c805343ac3f0e3be9368071bbc90c4f99b7c12179a09f20a468c4e8d608",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_FULL_REGRESSION.md",
+    "sha256": "b1f2153a5403b1a123774a988a8e1a4ec1e891fd408b7aa431c30a66765c179a",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/R3_REL_PERF_INTAKE_REPORT.md",
+    "sha256": "e01f0ad1cab6e1be2742760d019f268f865cbc223074e37697c4293db759b52c",
+    "mode": "0o644"
+  },
+  {
+    "path": "docs/qa/phase10f/r3-rel-evidence/intake-verification.json",
+    "sha256": "4cef5d2dbcbc5ede0054628331939198915668f2ab73530a44559bc2ef70fa6e",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/package-r3-perf-g1.py",
+    "sha256": "7b38138cbbe78c587ae86acff2c161782b942eda27e37f032ae03e328dd77c02",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/verify-r3-perf-g1.py",
+    "sha256": "9d17576b0fc0257d332a9210ad52ce8b7d54c4fb419d7b417d2663a08e2e76cb",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/verify-r3-rel-intake.py",
+    "sha256": "27295aac844bdb1655b810d58c1dc206469a18086cd17155be604cc55659e508",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/CatalogReader.java",
+    "sha256": "cda665a858e573870dee58b80d5142a82152c7d3154cb4c784aa573f22a8e40b",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java",
+    "sha256": "c3bcbe52aacd8d656e21491e0fd8e118fa1f7bcd9b8e1fc980708243d8fcf01c",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java",
+    "sha256": "28160792bfccae77ea074431591130197cf7f2e525db2dd7eddcf652b77f904f",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java",
+    "sha256": "129b318c9fcc418785dfe6099ef6a9a2d59a1b9851c92ea7865f5c420a391ba1",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/exercise/ExerciseController.java",
+    "sha256": "df3b0f318fe3fc20de3b0bdf218f76be225b897b53a46ee9d67571c3614063bd",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java",
+    "sha256": "b962f4f44b3a1f5d05d6c016e020094d4d68c9510e44dd9b2f70616d75739a08",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/exportimport/ExportController.java",
+    "sha256": "f675e8886334ed8683d982fd492a978e5e1bb771983cc91e5cbfb74132cceeb0",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/health/HealthController.java",
+    "sha256": "4bb78d87bb82b400eec04ec6ab354e24766468ddbd69b8c4673ec6f3712543bc",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java",
+    "sha256": "b4f62cc6b9f2f01e86ac12eb4242f3db27d28aca1f06d210ea4b56cc71234b47",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java",
+    "sha256": "9dcfa86862d7453ee2b5be25980c034d787615c6d2747014d9d69df5f37ba7db",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/practice/PracticeCommands.java",
+    "sha256": "1b124880cfb111a1041c63b7c2801f75935ef6ea66eaa4f7e1f53d8c07c09f0e",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/practice/RecordingController.java",
+    "sha256": "791743287a31891dc17d021c9fa60f274d15a0503bf28ee147d3230336638b7e",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/practice/WritingController.java",
+    "sha256": "39bc26268745d38c17e74ada7c40f0aa8f16f11a5a8691cd3b4ad000e953e060",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/report/ReportController.java",
+    "sha256": "27f9aa9108e3fbf85c540b15d382ecfd497ad4bdec22b3d6a467070a0a00d377",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/study/StudyController.java",
+    "sha256": "ccaac7b35b89abe6f691d9a0a239b170b590abaf52b5243586c0a6af9d046a1e",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/web/src/app/globals.css",
+    "sha256": "6b43d10ffa7e32ed84cb88fd8f80c9b2b69c0d7e66365a77173e4746db053e5f",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/web/src/app/login/page.tsx",
+    "sha256": "662eabb07d2411b965d79d3b05e146eb18e1f15d22b5c784dc113081e1a0ee9c",
+    "mode": "0o644"
+  },
+  {
+    "path": "apps/web/src/components/shell/AppShell.tsx",
+    "sha256": "19389138a7812ab7a731eebad9716364df5026d01cb76cae8ed493306ca14bab",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/data-transfer.py",
+    "sha256": "9279fbad5c65c6ba81a8d5ddaa6895a8822b86d88197b6ab5c42623562375218",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/grant-study.py",
+    "sha256": "dab5737c43b4e051ffbc17848f9e5a84e972df01efb63124714ea3ed9c6a4371",
+    "mode": "0o644"
+  },
+  {
+    "path": "scripts/phase10e_environment.py",
+    "sha256": "48852631d242a68003093351e2fa41fdb760169310fd2dba8c95e42a470e637f",
+    "mode": "0o644"
+  }
+]

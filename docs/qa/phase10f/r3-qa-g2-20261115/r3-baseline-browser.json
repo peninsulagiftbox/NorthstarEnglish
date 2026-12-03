@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "stage": "baseline",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "instance": {
+    "id": "77f5e987-4ee5-41cf-b13e-e7cfbe02b220",
+    "planId": "plan-a",
+    "versionId": "teaching-a-v1",
+    "selectionSnapshot": "{\"tasks\": {\"plan-a-quiz\": true, \"plan-a-delayed\": true, \"plan-a-recording\": true}, \"planId\": \"plan-a\", \"versionId\": \"teaching-a-v1\"}",
+    "selectionHash": "35ca8ddcf1989095981413cdb89ad4ab1508fbf9dcdbe723ec48bceb4c86c345",
+    "createdAt": "2026-11-15T12:49:07.858",
+    "tasks": [
+      {
+        "taskId": "plan-a-delayed",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v1-delayed\", \"title\": \"24–72小时延迟复测\", \"taskId\": \"plan-a-delayed\", \"versionId\": \"teaching-a-v1\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"delayed\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-a-quiz",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v1-quiz\", \"title\": \"独立基础题\", \"taskId\": \"plan-a-quiz\", \"versionId\": \"teaching-a-v1\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"immediate\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-a-recording",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "recording_output",
+        "config": "{\"kind\": \"recording_output\", \"title\": \"主动复述\", \"taskId\": \"plan-a-recording\", \"versionId\": \"teaching-a-v1\", \"evidenceRule\": \"recording_playback\", \"sourceSentenceIds\": [\"teaching-a-v1-s1\"]}",
+        "evidenceCount": 0
+      }
+    ],
+    "numerator": 0,
+    "denominator": 3,
+    "completionLabel": "0 / 3"
+  },
+  "report": {
+    "policyVersion": "local_evidence_v1",
+    "asOf": "2026-11-13T00:00:00Z",
+    "practice": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-13T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "numerator": 5,
+      "denominator": null,
+      "sampleSize": 5,
+      "objectiveAttempts": 5,
+      "writingRevisions": 0,
+      "recordingObservations": 0
+    },
+    "transfer": {
+      "numerator": 0,
+      "denominator": 0,
+      "sampleSize": 0,
+      "evidenceIds": [],
+      "evidenceCount": 0,
+      "exclusions": [],
+      "exclusionCount": 0,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-13T00:00:00Z",
+      "status": "未验证"
+    },
+    "manualAssessments": [],
+    "retention": {
+      "day7": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-13T00:00:00Z",
+        "status": "未验证",
+        "notDue": 5,
+        "missing": 0
+      },
+      "24_72h": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-13T00:00:00Z",
+        "status": "未验证",
+        "notDue": 5,
+        "missing": 0
+      }
+    },
+    "contact": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-13T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "versions": 1,
+      "lessons": 1,
+      "firstAt": "2026-11-13T00:00:00",
+      "latestAt": "2026-11-13T00:00:00",
+      "numerator": 1,
+      "denominator": null,
+      "sampleSize": 1,
+      "sourceTypes": [
+        "text_response",
+        "server_observation"
+      ]
+    },
+    "immediate": {
+      "numerator": 5,
+      "denominator": 5,
+      "sampleSize": 5,
+      "evidenceIds": [
+        "1a71a3e1-309e-4461-9128-8bbf9f1bec32",
+        "2b9e3180-519f-4f09-8bbb-a2764dcc8a73",
+        "4c029184-026f-49d6-8431-2759ff876f57",
+        "6284a2a9-4049-4f1c-97ea-6da26a718a87",
+        "846ecc81-45a4-41d8-844c-971e6d7278fd"
+      ],
+      "evidenceCount": 5,
+      "exclusions": [],
+      "exclusionCount": 0,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-13T00:00:00Z",
+      "status": "有合格样本"
+    }
+  }
+}

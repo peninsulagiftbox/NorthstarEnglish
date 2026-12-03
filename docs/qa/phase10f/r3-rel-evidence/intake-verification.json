@@ -1,0 +1,33 @@
+{
+  "archive": "/Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish/output/review/northstar-r3-perf-sanitized-evidence.zip",
+  "source": "/Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish",
+  "archiveSha256": "dfef40933276a728c85a2265c77088b818db362c702ed2d38abb7c98c5205e24",
+  "sidecarMatches": true,
+  "verifiedEntries": 2780,
+  "invalidEntries": [],
+  "duplicateEntries": false,
+  "unlistedEntries": [],
+  "sourceFiles": 425,
+  "sourceDifferences": [],
+  "identity": {
+    "head": "97e49775feba88eaba8d9bd40dd1a000ef8d92f4",
+    "jarSha256": "6be8cf847ee5436f2d77defa731eb3f060f8e0b0a0b4ecd93e81ae44f8b0d261",
+    "redactedCopies": [],
+    "originalLogsPreserved": true,
+    "deploymentApproved": false
+  },
+  "missingContracts": [
+    "R3_PERF_TO_R3_REL_HANDOFF_CONTRACT.md",
+    "R3_PERF_CHANGE_MANIFEST.json",
+    "R3_PERF_INTEGRATION_DEPENDENCIES.md",
+    "R3_PERF_TEST_BASELINE.md",
+    "R3_PERF_HANDOFF_STATUS.md"
+  ],
+  "packagedJars": [],
+  "rootLockfilePackaged": false,
+  "rootLockfileSha256": "4dfa10dba9a8e7c505c33d3b9126d7cf7fa57208cb5e266721220df5d4de235a",
+  "existingJarSha256": "6be8cf847ee5436f2d77defa731eb3f060f8e0b0a0b4ecd93e81ae44f8b0d261",
+  "existingJarMatches": true,
+  "hashVerificationPassed": true,
+  "intakeStatus": "R3_PERF_INTAKE_REJECTED"
+}

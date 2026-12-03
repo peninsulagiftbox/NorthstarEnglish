@@ -1,0 +1,14 @@
+{
+  "source": {
+    "path": "/private/tmp/northstar-r3-rel-g1-check-20261115/apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar",
+    "sha256": "ae64860d4199f39d42623fcfbace0b00b5010984c90f7f8b1edf075d2373ee22",
+    "web_build_id": "L0hFJ82VJVk3qY-aK-Y--"
+  },
+  "integrated": {
+    "path": "/private/tmp/northstar-r3-rel-g1-integration-20261115/apps/api/target/northstar-api-0.1.0-SNAPSHOT.jar",
+    "sha256": "84e9398310ea0038fc9bab0641e8866e5fedac865a2855bfc11855dbeab06c32",
+    "web_build_id": "7zpLRbuowOgL8HbzYGaUg"
+  },
+  "integrated_source_manifest_sha256": "42b767a4c16fdb2797ebd47fbef1e9fd1677b3974b328c11565df17c6a0ff533",
+  "at": "2026-11-15T19:57:39.622425+08:00"
+}

@@ -1,0 +1,52 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - region [ref=e3]:
+      - link "Northstar English 首页" [ref=e4] [cursor=pointer]:
+        - /url: /login
+        - generic [ref=e5]: "N"
+        - generic [ref=e6]:
+          - text: Northstar
+          - generic [ref=e7]: ENGLISH LAB
+      - generic [ref=e8]:
+        - paragraph [ref=e9]: A LITTLE, EVERY DAY
+        - heading "让每一次练习， 都成为进步的证据。" [level=1] [ref=e10]: 让每一次练习，都成为进步的证据。
+        - paragraph [ref=e11]: 从一句真实的表达开始。听、读、写、复习，慢慢把英语变成自己的语言。
+      - generic "原创课程示例" [ref=e12]:
+        - generic [ref=e13]:
+          - text: ORIGINAL LESSON
+          - generic [ref=e15]: 01 / 10
+        - paragraph [ref=e16]: TODAY'S FIRST SENTENCE
+        - blockquote [ref=e17]: “Good morning.Is this the community garden?”
+        - generic [ref=e18]:
+          - generic [aria-hidden] [ref=e19]: ▶
+          - generic [ref=e20]: 听一句，再试着说出来
+      - paragraph [ref=e31]: 原创课程 · 本地预置讲解 · 不虚构能力评分
+    - region [ref=e32]:
+      - generic [ref=e33]:
+        - generic [aria-hidden] [ref=e34]: ✳
+        - paragraph [ref=e35]: YOUR PERSONAL LEARNING SPACE
+        - heading "欢迎回来" [level=2] [ref=e36]
+        - paragraph [ref=e37]: 登录后继续今天的学习。
+        - generic [ref=e38]:
+          - generic [ref=e39]:
+            - text: 邮箱
+            - textbox "邮箱" [ref=e40]
+          - generic [ref=e41]:
+            - text: 密码
+            - textbox "密码" [ref=e42]
+          - button "登录学习空间" [ref=e43] [cursor=pointer]:
+            - text: 登录学习空间
+            - generic [aria-hidden] [ref=e44]: →
+        - generic [ref=e45]: 还没有账户？
+        - button "注册新账户" [ref=e47] [cursor=pointer]
+        - generic [ref=e48]:
+          - generic [aria-hidden] [ref=e49]: ⌂
+          - paragraph [ref=e50]:
+            - strong [ref=e51]: 账户与学习数据保存在本机服务
+            - text: 当前为本地部署，不提供跨设备云同步。
+        - paragraph [ref=e52]:
+          - text: 内容与练习记录由你掌控。
+          - link "了解本地数据设置" [ref=e53] [cursor=pointer]:
+            - /url: /settings
+      - generic [ref=e54]: NORTHSTAR ENGLISH · LEARN AT YOUR OWN PACE
+  - alert [ref=e55]

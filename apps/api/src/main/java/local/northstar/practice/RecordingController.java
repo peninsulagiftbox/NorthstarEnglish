@@ -1,5 +1,6 @@
 package local.northstar.practice;
 
+import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
@@ -26,6 +27,17 @@ public class RecordingController {
         for(var row:c.jdbc.queryForList("SELECT id,owner_key,sha256,byte_size,status FROM personal_recording WHERE status<>'deleted'")) {
             String status=validFile(row)?"ready":"missing";
             if(!status.equals(row.get("status")))c.jdbc.update("UPDATE personal_recording SET status=? WHERE id=? AND owner_key=?",status,row.get("id"),row.get("owner_key"));
+        }
+        for(var row:c.jdbc.queryForList("SELECT id,owner_key FROM personal_recording WHERE status='deleted'")) {
+            String id=row.get("id").toString();
+            try {
+                Path file=path(id,row.get("owner_key").toString());
+                if(Files.isSymbolicLink(file.getParent()))throw new IOException("Recording directory is a symbolic link");
+                Files.deleteIfExists(file);
+            }catch(Exception e){
+                System.getLogger(RecordingController.class.getName()).log(System.Logger.Level.WARNING,
+                    "Recording reconciliation: failed to remove deleted recording "+id,e);
+            }
         }
         var known=new HashSet<String>(c.jdbc.queryForList("SELECT CONCAT(owner_key,'/',id) FROM personal_recording",String.class));
         long orphanCount;

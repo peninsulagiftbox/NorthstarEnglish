@@ -1,0 +1,25 @@
+{
+  "sampledAt": "2026-11-16T14:00:27.666029+08:00",
+  "cpu": "Apple M3",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "memoryBytes": 17179869184,
+  "docker": {
+    "ServerVersion": "29.9.3",
+    "Architecture": "aarch64",
+    "NCPU": 8,
+    "MemTotal": 8319705088
+  },
+  "existingRunningContainers": 8,
+  "existingVolumeCount": 78,
+  "freeDiskGiBApprox": 34,
+  "personalDatabaseAccessed": false,
+  "runtimeResources": {
+    "mysqlMiB": 530.4,
+    "javaRssKiB": 209744,
+    "webRssKiB": 95696,
+    "innodbBufferPoolBytes": 536870912,
+    "hikariMaximumPoolSize": 4
+  },
+  "sampleLimit": "short synthetic smoke only"
+}

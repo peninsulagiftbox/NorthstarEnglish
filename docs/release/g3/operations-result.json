@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "formalInstallation": "NOT_EXECUTED",
+  "configRoot": ".local/g3/operations-rehearsal-20261116-v3",
+  "start": {
+    "status": "RUNNING",
+    "url": "http://127.0.0.1:3100"
+  },
+  "stop": {
+    "status": "STOPPED",
+    "volumePreserved": true
+  },
+  "stoppedStatus": {
+    "services": {},
+    "database": "exited"
+  },
+  "restart": {
+    "status": "RUNNING",
+    "url": "http://127.0.0.1:3100"
+  },
+  "dataAfterStartStop": "PASS",
+  "logs": {
+    "files": [
+      "api.log",
+      "web.log"
+    ],
+    "rotation": "10MiB x 4 per service"
+  },
+  "backup": {
+    "status": "BACKED_UP",
+    "folder": "/Users/wangshiqi/Project/NorthstarEnglish/.local/g3/personal-beta-backups/backup-1794819110408144000",
+    "services": "STOPPED"
+  },
+  "restore": {
+    "status": "RESTORED_ISOLATED",
+    "campaign": "northstar-g3-install-1794818902919144000",
+    "identities": {
+      "source": {
+        "name": "northstar-g3-install-1794818902919144000-source",
+        "port": 3308,
+        "volume": "northstar-g3-install-1794818902919144000-source-data",
+        "container": "72da373afa91702f5f9a8e76db43b056efa72a874cfb7271a8cc09ab9790bafc",
+        "uuid": "7b84314e-e19a-11f1-904a-36b6a26e4128",
+        "version": "8.4.9"
+      },
+      "restore-1794819116592304000": {
+        "name": "northstar-g3-install-1794818902919144000-restore-1794819116592304000",
+        "port": 60940,
+        "volume": "northstar-g3-install-1794818902919144000-restore-1794819116592304000-data",
+        "container": "15be26370891c992df85ae1cb2c76772dc22fbedffb67dc8d67c164581ae19fd",
+        "uuid": "faa214bc-e19a-11f1-bbfc-0208021fa9c6",
+        "version": "8.4.9"
+      }
+    },
+    "role": "restore-1794819116592304000",
+    "operationsRoot": "/Users/wangshiqi/Project/NorthstarEnglish/.local/g3/operations-rehearsal-20261116-v3/restore-1794819116592304000",
+    "dataAndMediaDigests": "PASS"
+  },
+  "restoreExact": "PASS",
+  "restoredOperationsHttp": "PASS",
+  "privateEvidence": ".local/g3/operations-rehearsal-20261116-v3/logs/operations/1794819083873972000"
+}

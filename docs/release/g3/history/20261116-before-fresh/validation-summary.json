@@ -1,0 +1,13 @@
+{
+  "candidateIdentityRecomputed": true,
+  "sourceFiles": 667,
+  "pythonSyntax": "PASS",
+  "gitDiffCheck": "PASS",
+  "contentTechnicalValidation": "PASS",
+  "offlineSyntheticHistory": "teaching signature match only",
+  "rehearsalExitCode": 0,
+  "browserFinalExitCode": 0,
+  "productRebuildThisRound": false,
+  "personalTargetReadAuthorized": false,
+  "personalDeploymentAuthorized": false
+}

@@ -1,0 +1,10 @@
+{
+  "status": "CONFIRMED",
+  "reviewed_by": "USER",
+  "review_time": "2026-11-28T20:45:00+08:00",
+  "scope": "personal_beta_aliyun",
+  "declaration": "用户已正式确认并批准 Demo 01 原创 10 句文本与合成音频用于个人学习与阿里云个人 Beta 运行，解除 pending_review 阻塞。",
+  "text_rights_confirmed": true,
+  "audio_rights_confirmed": true,
+  "personal_beta_allowed": true
+}

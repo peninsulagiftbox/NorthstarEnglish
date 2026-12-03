@@ -1,0 +1,57 @@
+{
+  "build": {
+    "sessionId": 86957,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "teaching": {
+    "sessionId": 8653,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "core": {
+    "sessionId": 3446,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "concept": {
+    "sessionId": 36457,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "browser-retry": {
+    "sessionId": 37299,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "queue-retry3": {
+    "sessionId": 37697,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "policy": {
+    "sessionId": 6843,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "extended-retry4": {
+    "sessionId": 98493,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "audio-only-retry2": {
+    "sessionId": 2394,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "hint": {
+    "sessionId": 56630,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  },
+  "runtime-closeout": {
+    "sessionId": 30387,
+    "exitCode": 0,
+    "sourceManifestSha256": "358db7f764b738f38c83a1c036bc7259866f7040501a73e2679678cfa5927ca0"
+  }
+}

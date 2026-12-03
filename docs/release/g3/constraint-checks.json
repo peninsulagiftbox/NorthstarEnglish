@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "counts": [
+    "CHECK\t103",
+    "FOREIGN KEY\t147",
+    "PRIMARY KEY\t80",
+    "UNIQUE\t93",
+    "TRIGGERS\t65"
+  ],
+  "negativeChecks": [
+    "duplicate-email",
+    "foreign-key",
+    "immutable-quiz"
+  ],
+  "exactDiagnosticsChecked": true,
+  "dataUnchanged": true,
+  "privateEvidence": ".local/g3/operations-rehearsal-20261116-v2/logs/operations/1794818859039050000"
+}

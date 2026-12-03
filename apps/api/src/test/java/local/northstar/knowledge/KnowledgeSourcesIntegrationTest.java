@@ -27,7 +27,8 @@ class KnowledgeSourcesIntegrationTest {
         "exercise_knowledge_no_insert","exercise_knowledge_no_update","exercise_knowledge_no_delete",
         "knowledge_revision_no_update","knowledge_revision_no_delete",
         "attempt_knowledge_no_update","attempt_knowledge_no_delete",
-        "quiz_set_no_delete","quiz_item_no_delete"};
+        "quiz_set_no_delete","quiz_item_no_delete",
+        "assessment_observation_no_update","assessment_observation_no_delete"};
     private final JsonMapper mapper=JsonMapper.builder().build();
     private final HttpClient http=HttpClient.newHttpClient();
     private JdbcTemplate admin;private String base;private String cookie;
@@ -403,14 +404,21 @@ class KnowledgeSourcesIntegrationTest {
         admin.update("DELETE r FROM knowledge_concept_revision r JOIN knowledge_concept c ON c.id=r.concept_id WHERE c.id IN ('kn-bank-fin','kn-bank-riv','kn-beside','kn-inspite-c','kn-inspite-p','kn-look-after','kn-there-is','kn-fk')");
         admin.update("DELETE FROM knowledge_concept WHERE id IN ('kn-bank-fin','kn-bank-riv','kn-beside','kn-inspite-c','kn-inspite-p','kn-look-after','kn-there-is','kn-fk')");
         for(String id:List.of(A,B,C)) {
-            String version=id+"-v1";
             admin.update("UPDATE lesson SET current_version_id=NULL WHERE id=?",id);
-            admin.update("DELETE FROM sentence WHERE lesson_version_id=?",version);
+            admin.update("DELETE FROM sentence WHERE lesson_id=?",id);
+            assertEquals(0,admin.queryForObject("""
+                SELECT COUNT(*) FROM sentence s JOIN sentence_identity i ON i.id=s.identity_id
+                WHERE i.lesson_id=?
+                """,Integer.class,id),"fixture sentence identities must be unreferenced before deletion");
             admin.update("DELETE FROM sentence_identity WHERE lesson_id=?",id);
-            admin.update("DELETE FROM audio_asset WHERE lesson_version_id=?",version);
-            admin.update("DELETE FROM paragraph WHERE version_id=?",version);
+            admin.update("DELETE FROM paragraph WHERE lesson_id=?",id);
+            assertEquals(0,admin.queryForObject(
+                "SELECT COUNT(*) FROM paragraph p JOIN paragraph_identity i ON i.id=p.identity_id WHERE i.lesson_id=?",
+                Integer.class,id),"Paragraph identities still referenced for "+id);
             admin.update("DELETE FROM paragraph_identity WHERE lesson_id=?",id);
-            admin.update("DELETE FROM lesson_version WHERE id=?",version);
+            admin.update("DELETE a FROM audio_asset a JOIN lesson_version v ON v.id=a.lesson_version_id WHERE v.lesson_id=?",id);
+            admin.update("DELETE FROM assessment_observation WHERE version_id IN (SELECT id FROM lesson_version WHERE lesson_id=?)",id);
+            admin.update("DELETE FROM lesson_version WHERE lesson_id=?",id);
             admin.update("DELETE FROM lesson WHERE id=?",id);
             admin.update("DELETE FROM content_license WHERE id=?",id+"-license");
         }
@@ -430,6 +438,8 @@ class KnowledgeSourcesIntegrationTest {
         admin.execute("CREATE TRIGGER knowledge_revision_no_delete BEFORE DELETE ON knowledge_concept_revision FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Knowledge concept revisions are append-only'; END");
         admin.execute("CREATE TRIGGER attempt_knowledge_no_update BEFORE UPDATE ON attempt_knowledge FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Attempt knowledge snapshots are immutable'; END");
         admin.execute("CREATE TRIGGER attempt_knowledge_no_delete BEFORE DELETE ON attempt_knowledge FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Attempt knowledge snapshots are immutable'; END");
+        admin.execute("CREATE TRIGGER assessment_observation_no_update BEFORE UPDATE ON assessment_observation FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='IMMUTABLE_ASSESSMENT_OBSERVATION'; END");
+        admin.execute("CREATE TRIGGER assessment_observation_no_delete BEFORE DELETE ON assessment_observation FOR EACH ROW BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='IMMUTABLE_ASSESSMENT_OBSERVATION'; END");
         admin.execute("CREATE TRIGGER quiz_set_no_delete BEFORE DELETE ON exercise_set FOR EACH ROW BEGIN IF OLD.frozen THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Frozen quiz set is immutable'; END IF; END");
         admin.execute("CREATE TRIGGER quiz_item_no_delete BEFORE DELETE ON exercise_set_item FOR EACH ROW BEGIN IF (SELECT frozen FROM exercise_set WHERE id=OLD.set_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Frozen quiz items are immutable'; END IF; END");
         admin.execute("""

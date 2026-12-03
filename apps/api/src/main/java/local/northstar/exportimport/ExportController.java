@@ -17,6 +17,13 @@ import tools.jackson.databind.json.JsonMapper;
 /** Logical snapshot. Binary recordings and unsynced browser buffers are explicitly separate. */
 @RestController
 public class ExportController {
+    private static final int MAX_PAYLOAD_CHARS = 32 * 1024 * 1024;
+    private static final int MAX_TABLE_ROWS = 100_000;
+    private static final int MAX_DOWNLOAD_BYTES = 32 * 1024 * 1024;
+    private static final String FORMAT = "northstar.snapshot.v1";
+    private static final int DOWNLOAD_OVERHEAD_BYTES =
+            ("{\n  \"format\": \"" + FORMAT + "\",\n  \"sha256\": \"\",\n  \"payloadJson\": \"\"\n}").length() + 64;
+
     private final JdbcTemplate db;
     private final JsonMapper json=JsonMapper.builder().build();
     private static final Set<String> CONTENT=Set.of("lesson_audio","audio_alignment","sentence_identity","paragraph_identity","version_sentence_map","content_validation","publication_audit","book","lesson","lesson_version","paragraph","sentence","audio_asset","content_license","exercise","knowledge_point","reading_question","reading_option","writing_task","writing_source","quiz_question","knowledge_concept","knowledge_concept_revision","knowledge_occurrence","legacy_knowledge_link","exercise_sentence","exercise_knowledge","knowledge_projection","learning_plan","learning_step","learning_task","step_dependency","step_task");
@@ -42,7 +49,7 @@ public class ExportController {
     public ExportController(JdbcTemplate db){this.db=db;}
     private String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
     private ResponseStatusException invalid(){return new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"数据包格式、版本、归属或内容基线不匹配；未导入任何数据。");}
-    private Map<String,Object> tables(){
+    private Map<String,Object> tables(boolean forExport){
         var result=new TreeMap<String,Object>();
         for(String table:db.queryForList("SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE' ORDER BY table_name",String.class)){
             boolean credentialTable = CREDENTIALS.contains(table);
@@ -56,10 +63,47 @@ public class ExportController {
             var rows=credentialTable?List.<List<String>>of():db.query("SELECT * FROM `"+table+"`"+ownerFilter+" ORDER BY "+String.join(",",keys.stream().map(k->"`"+k+"`").toList()),(rs,n)->{
                 var row=new ArrayList<String>();for(int i=1;i<=columns.size();i++)row.add(rs.getString(i));return row;
             },!ownerFilter.isEmpty()?new Object[]{AccountContext.requireId()}:new Object[]{});
+            if (forExport) checkExportLimit(table + " 行数", rows.size(), MAX_TABLE_ROWS);
             result.put(table,Map.of("columns",columns,"rows",rows));
         }
         return result;
     }
+
+    static void checkPayloadLength(int length) {
+        checkExportLimit("payloadJson 字符数", length, MAX_PAYLOAD_CHARS);
+    }
+
+    static void checkDownloadSize(String payload) {
+        // The three ASCII field names, format, and 64 hex hash digits have fixed size
+        // regardless of property order. Count the quoted payload as JSON.stringify does.
+        long bytes = DOWNLOAD_OVERHEAD_BYTES;
+        for (int i = 0; i < payload.length(); i++) {
+            char ch = payload.charAt(i);
+            bytes += switch (ch) {
+                case '"', '\\', '\b', '\t', '\n', '\f', '\r' -> 2;
+                default -> {
+                    if (ch < 0x20) yield 6;
+                    if (ch < 0x80) yield 1;
+                    if (ch < 0x800) yield 2;
+                    if (Character.isHighSurrogate(ch) && i + 1 < payload.length()
+                            && Character.isLowSurrogate(payload.charAt(i + 1))) {
+                        i++;
+                        yield 4;
+                    }
+                    yield Character.isSurrogate(ch) ? 6 : 3;
+                }
+            };
+        }
+        checkExportLimit("下载信封 UTF-8 字节数", bytes, MAX_DOWNLOAD_BYTES);
+    }
+
+    private static void checkExportLimit(String item, long actual, int limit) {
+        if (actual > limit) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    item + "超过上限，实际 " + actual + "，上限 " + limit + "。");
+        }
+    }
+
     private List<String> migrationSignature(JsonNode table) {
         var columns=new ArrayList<String>();for(var c:table.path("columns"))columns.add(c.asText());
         var result=new ArrayList<String>();
@@ -76,24 +120,27 @@ public class ExportController {
         String schema=db.queryForObject("SELECT version FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank DESC LIMIT 1",String.class);
         var payload=new LinkedHashMap<String,Object>();
         payload.put("project",DatabaseGuard.PROJECT);payload.put("owner",AccountContext.requireId());payload.put("schemaVersion",schema);payload.put("exportedAt",java.time.Instant.now().toString());
-        payload.put("mediaIncluded",false);payload.put("browserBuffersIncluded",false);payload.put("tables",tables());
-        String raw=json.writeValueAsString(payload);return Map.of("format","northstar.snapshot.v1","sha256",hash(raw),"payloadJson",raw);
+        payload.put("mediaIncluded",false);payload.put("browserBuffersIncluded",false);payload.put("tables",tables(true));
+        String raw=json.writeValueAsString(payload);
+        checkPayloadLength(raw.length());
+        checkDownloadSize(raw);
+        return Map.of("format",FORMAT,"sha256",hash(raw),"payloadJson",raw);
     }
     @PostMapping("/api/v1/data/import-preview")
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Map<String,Object> preview(@RequestBody JsonNode envelope){
-        if(envelope.size()!=3 || !envelope.path("format").asText().equals("northstar.snapshot.v1") || !envelope.path("payloadJson").isString() || envelope.path("payloadJson").asText().length()>32*1024*1024)throw invalid();
+        if(envelope.size()!=3 || !envelope.path("format").asText().equals(FORMAT) || !envelope.path("payloadJson").isString() || envelope.path("payloadJson").asText().length()>MAX_PAYLOAD_CHARS)throw invalid();
         String raw=envelope.path("payloadJson").asText();if(!hash(raw).equals(envelope.path("sha256").asText()))throw invalid();
         JsonNode payload;try{payload=json.readTree(raw);}catch(Exception e){throw invalid();}
         if(payload.size()!=7 || !payload.path("project").asText().equals(DatabaseGuard.PROJECT) || !payload.path("owner").asText().equals(AccountContext.requireId()) || !payload.path("mediaIncluded").isBoolean() || payload.path("mediaIncluded").asBoolean() || payload.path("browserBuffersIncluded").asBoolean() || !payload.path("browserBuffersIncluded").isBoolean())throw invalid();
         try{java.time.Instant.parse(payload.path("exportedAt").asText());}catch(Exception e){throw invalid();}
         String schema=db.queryForObject("SELECT version FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank DESC LIMIT 1",String.class);
         if(!schema.equals(payload.path("schemaVersion").asText()))throw invalid();
-        JsonNode baseline=json.valueToTree(tables()),incoming=payload.path("tables");
+        JsonNode baseline=json.valueToTree(tables(false)),incoming=payload.path("tables");
         if(!incoming.isObject() || !incoming.propertyNames().equals(baseline.propertyNames()))throw invalid();
         var counts=new TreeMap<String,Integer>();
         for(String table:baseline.propertyNames()){
-            JsonNode data=incoming.path(table);if(data.size()!=2 || !data.path("columns").equals(baseline.path(table).path("columns")) || !data.path("rows").isArray() || data.path("rows").size()>100000)throw invalid();
+            JsonNode data=incoming.path(table);if(data.size()!=2 || !data.path("columns").equals(baseline.path(table).path("columns")) || !data.path("rows").isArray() || data.path("rows").size()>MAX_TABLE_ROWS)throw invalid();
             int width=data.path("columns").size();for(var row:data.path("rows")){if(!row.isArray() || row.size()!=width)throw invalid();for(var cell:row)if(!cell.isNull() && !cell.isString())throw invalid();}
             if((CONTENT.contains(table) || Set.of("import_batch","import_entry","import_mutex","user_account","auth_session").contains(table)) && !data.equals(baseline.path(table)))throw invalid();
             if(table.equals("flyway_schema_history") && !migrationSignature(data).equals(migrationSignature(baseline.path(table))))throw invalid();

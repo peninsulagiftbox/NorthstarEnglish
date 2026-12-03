@@ -1,0 +1,1 @@
+{"base": "http://127.0.0.1:53000", "apiPort": "52999", "webPort": "53000", "cli": ["node", "/Users/wangshiqi/.npm/_npx/ef40dfadc1438043/node_modules/@playwright/cli/playwright-cli.js", "--session=r3-rel-g1-02"], "cwd": "/private/tmp/northstar-r3-rel-g1-integration-20261115"}

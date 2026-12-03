@@ -1,0 +1,239 @@
+ M apps/api/src/main/java/local/northstar/catalog/CatalogController.java
+ M apps/api/src/main/java/local/northstar/catalog/CatalogReader.java
+ M apps/api/src/main/java/local/northstar/catalog/ContentImport.java
+ M apps/api/src/main/java/local/northstar/catalog/ContentImportCli.java
+ M apps/api/src/main/java/local/northstar/catalog/ContentPublication.java
+ M apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java
+ M apps/api/src/main/java/local/northstar/catalog/CoreContent.java
+ M apps/api/src/main/java/local/northstar/common/ApiProblems.java
+ M apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java
+ M apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java
+ M apps/api/src/main/java/local/northstar/exercise/ExerciseController.java
+ M apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java
+ M apps/api/src/main/java/local/northstar/exportimport/ExportController.java
+ M apps/api/src/main/java/local/northstar/health/HealthController.java
+ M apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java
+ M apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java
+ M apps/api/src/main/java/local/northstar/practice/PracticeCommands.java
+ M apps/api/src/main/java/local/northstar/practice/RecordingController.java
+ M apps/api/src/main/java/local/northstar/practice/WritingController.java
+ M apps/api/src/main/java/local/northstar/report/ReportController.java
+ M apps/api/src/main/java/local/northstar/study/StudyController.java
+ M apps/api/src/test/java/local/northstar/DatabaseIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/AudioIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/CatalogIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/ContentImportIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/ContentImportRecoveryIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/ContentPublicationIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/catalog/MultiCourseIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/exercise/ExerciseIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/exercise/QuizAtomicIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/exercise/QuizReviewIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/exercise/QuizScaleIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/exercise/ReadingIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/knowledge/ConceptReviewIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/knowledge/KnowledgeSourcesIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/practice/PracticeIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/report/QuizReportR1IntegrationTest.java
+ M apps/api/src/test/java/local/northstar/report/ReportExportIntegrationTest.java
+ M apps/api/src/test/java/local/northstar/study/StudyIntegrationTest.java
+ M apps/web/src/app/globals.css
+ M apps/web/src/app/login/page.tsx
+ M apps/web/src/components/CatalogPages.tsx
+ M apps/web/src/components/LearningReport.tsx
+ M apps/web/src/components/exercises/DictationEditor.tsx
+ M apps/web/src/components/lesson/LessonWorkspace.tsx
+ M apps/web/src/components/shell/AppShell.tsx
+ M apps/web/src/lib/api/catalog.ts
+ M apps/web/src/lib/persistence/db.ts
+ M apps/web/src/lib/state/LessonProvider.tsx
+ M scripts/data-transfer.py
+ M scripts/grant-study.py
+ M scripts/northstar-content.py
+ M scripts/phase10e_environment.py
+?? apps/api/src/main/java/local/northstar/auth/AuthController.java
+?? apps/api/src/main/java/local/northstar/auth/PasswordHasher.java
+?? apps/api/src/main/java/local/northstar/config/AccountContext.java
+?? apps/api/src/main/java/local/northstar/study/VersionResumeController.java
+?? apps/api/src/main/java/local/northstar/teaching/AssessmentController.java
+?? apps/api/src/main/java/local/northstar/teaching/EvidencePolicy.java
+?? apps/api/src/main/java/local/northstar/teaching/EvidenceReportController.java
+?? apps/api/src/main/java/local/northstar/teaching/IndependentEvidence.java
+?? apps/api/src/main/java/local/northstar/teaching/TeachingController.java
+?? apps/api/src/main/java/local/northstar/teaching/TeachingPlan.java
+?? apps/api/src/main/resources/catalog/teaching-v1.schema.json
+?? apps/api/src/main/resources/db/migration/V014_01__teaching_plans_and_evidence.sql
+?? apps/api/src/main/resources/db/migration/V014_02__attempt_context.sql
+?? apps/api/src/main/resources/db/migration/V014_03__teaching_evidence_guards.sql
+?? apps/api/src/main/resources/db/migration/V014_04__assessment_sessions_and_observations.sql
+?? apps/api/src/main/resources/db/migration/V014_05__assessment_set_purposes.sql
+?? apps/api/src/main/resources/db/migration/V015_01__lesson_version_resume.sql
+?? apps/api/src/main/resources/db/migration/V015_02__teaching_assessment_completion_guards.sql
+?? apps/api/src/main/resources/db/migration/V015_03__teaching_content_insert_guards.sql
+?? apps/api/src/main/resources/db/migration/V015_04__exercise_scoped_exposure.sql
+?? apps/api/src/main/resources/db/migration/V015_05__declared_delayed_window_guard.sql
+?? apps/api/src/main/resources/db/migration/V016_00__preserve_revision_task_index.sql
+?? apps/api/src/main/resources/db/migration/V016_01__reconcile_accounts_after_teaching.sql
+?? apps/api/src/main/resources/db/migration/V016_02__restore_plan_immutability.sql
+?? apps/api/src/test/java/local/northstar/auth/PasswordHasherTest.java
+?? apps/api/src/test/java/local/northstar/catalog/ContentImportBaselineWindowTest.java
+?? apps/api/src/test/java/local/northstar/catalog/ContentImportR1IntegrationTest.java
+?? apps/api/src/test/java/local/northstar/catalog/ContentImportR1Process.java
+?? apps/api/src/test/java/local/northstar/catalog/TeachingContractTest.java
+?? apps/api/src/test/java/local/northstar/catalog/TeachingIntegrationTest.java
+?? apps/api/src/test/java/local/northstar/config/LocalAccessFilterTest.java
+?? apps/api/src/test/java/local/northstar/config/TestAccount.java
+?? apps/api/src/test/java/local/northstar/practice/RecordingLegacyPathTest.java
+?? apps/api/src/test/java/local/northstar/support/TestSession.java
+?? apps/api/src/test/java/local/northstar/teaching/EvidencePolicyTest.java
+?? apps/api/src/test/java/local/northstar/teaching/IsolatedTeachingServer.java
+?? apps/web/src/app/learning-plan/page.tsx
+?? apps/web/src/components/teaching/AssessmentTask.tsx
+?? apps/web/src/components/teaching/EvidenceReport.tsx
+?? apps/web/src/components/teaching/PlanEntry.tsx
+?? apps/web/src/components/teaching/TeachingPanel.tsx
+?? apps/web/src/lib/api/versionResume.ts
+?? apps/web/src/lib/persistence/account.ts
+?? content/teaching-v1/a/teaching.json
+?? content/teaching-v1/b/teaching.json
+?? content/teaching-v1/fixtures/book-1.json
+?? content/teaching-v1/fixtures/book-2.json
+?? content/teaching-v1/fixtures/book-3.json
+?? content/teaching-v1/fixtures/book-4.json
+?? docs/qa/phase10f/r3-evidence/candidate-bindings.jsonl
+?? docs/qa/phase10f/r3-evidence/candidates/08d0702f0d1a42e332e9f87ea4e319e05e03d49be23f8504286139e018b73554.json
+?? docs/qa/phase10f/r3-evidence/candidates/162867967c36f77fa85a34fbe0ccd2a684df67dcf8f945d7ea1d11df3812c7ae.json
+?? docs/qa/phase10f/r3-evidence/candidates/dace1e495d422c009aa4dbe46b2bc96cce3e361a18a842678a2f2d9aa00d9328.json
+?? docs/qa/phase10f/r3-evidence/execution-commands.jsonl
+?? docs/qa/phase10f/r3-evidence/owned-processes.jsonl
+?? docs/qa/phase10f/r3-evidence/r3-capacity-55991000-controller.java.txt
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-0-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-0-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-1-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-1-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-10-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-10-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-11-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-11-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-12-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-12-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-13-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-13-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-14-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-14-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-15-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-15-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-16-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-16-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-17-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-17-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-18-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-18-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-19-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-19-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-2-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-2-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-20-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-20-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-21-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-21-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-22-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-22-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-23-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-23-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-24-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-24-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-25-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-25-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-26-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-26-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-27-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-27-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-28-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-28-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-29-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-29-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-3-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-3-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-4-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-4-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-5-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-5-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-6-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-6-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-7-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-7-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-8-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-8-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-9-after.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-9-before.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-cases.json
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000-reference.java.txt
+?? docs/qa/phase10f/r3-evidence/r3-perf-equivalence-receiver-teaching-1794743415213853000.json
+?? docs/qa/phase10f/r3-evidence/receiver-targeted-final-columns.tsv
+?? docs/qa/phase10f/r3-evidence/receiver-targeted-final-foreign-keys.tsv
+?? docs/qa/phase10f/r3-evidence/receiver-targeted-final-history.tsv
+?? docs/qa/phase10f/r3-evidence/receiver-targeted-final-indexes.tsv
+?? docs/qa/phase10f/r3-evidence/receiver-targeted-identity.json
+?? docs/qa/phase10f/r3-evidence/receiver-teaching-identity.json
+?? scripts/generate-teaching-schema.py
+?? scripts/package-phase10f-evidence.py
+?? scripts/package-phase10f-r2-evidence.py
+?? scripts/package-phase10f-r3-perf-evidence.py
+?? scripts/phase10e_r1.py
+?? scripts/phase10e_r1_browser.py
+?? scripts/phase10e_r1_package.py
+?? scripts/phase10e_r1_reconcile.py
+?? scripts/phase10e_r1_regression.py
+?? scripts/phase10e_r1_review.py
+?? scripts/phase10e_r1_transfer.py
+?? scripts/phase10f-browser.js
+?? scripts/phase10f-fixtures.py
+?? scripts/phase10f-microphone-browser.js
+?? scripts/phase10f-performance-browser.js
+?? scripts/phase10f-r1-browser-compat.mjs
+?? scripts/phase10f-r1-browser.js
+?? scripts/phase10f-r1-capacity.py
+?? scripts/phase10f-r1-device.js
+?? scripts/phase10f-r1-e2e.py
+?? scripts/phase10f-r1-fixtures.py
+?? scripts/phase10f-r1-negative.py
+?? scripts/phase10f-r2-capacity.py
+?? scripts/phase10f-r2-content-review.py
+?? scripts/phase10f-r2-contexts.py
+?? scripts/phase10f-r2-migrations.py
+?? scripts/phase10f-r2-windows.py
+?? scripts/phase10f-r3-capacity.py
+?? scripts/phase10f-r3-capture-sql.java
+?? scripts/phase10f-r3-e2e.py
+?? scripts/phase10f-r3-history-matrix.py
+?? scripts/phase10f-r3-index-cost.py
+?? scripts/phase10f-r3-jdbc-profile.java
+?? scripts/phase10f-r3-jdbc-profile.py
+?? scripts/phase10f-r3-migrations.py
+?? scripts/phase10f-r3-mixed-browser.js
+?? scripts/phase10f-r3-perf-equivalence.py
+?? scripts/phase10f-r3-perf-fixtures.py
+?? scripts/phase10f-r3-perf-report.py
+?? scripts/phase10f-r3-perf-sqlbench.py
+?? scripts/phase10f-r3-r2-plans.py
+?? scripts/phase10f-r3-regression.py
+?? scripts/phase10f-r3-report-compare.java
+?? scripts/phase10f-r3-report-compare.py
+?? scripts/phase10f-r3-report-queries.java
+?? scripts/phase10f-r3-sql-checks.py
+?? scripts/phase10f-r3/Migrate.java
+?? scripts/phase10f-r3/immutable-account-history/V014_01__accounts_and_auth_sessions.sql
+?? scripts/phase10f-transfer.py
+?? scripts/phase10f.py
+?? scripts/phase10f_acceptance_probe.py
+?? scripts/phase10f_legacy_restore_test.py
+?? scripts/phase10f_migration_fault_test.py
+?? scripts/phase10f_regression.py
+?? scripts/phase10f_restore_test.py
+?? scripts/phase10f_runtime.py
+?? scripts/phase10f_upgrade_test.py
+?? scripts/tests/test_content_cli_contract.py
+?? scripts/verify-phase10f-r1-evidence.py
+?? scripts/verify-phase10f-r2-evidence.py
+?? scripts/verify_phase10e_r1_evidence.py

@@ -1,0 +1,122 @@
+[
+  {
+    "role": "qa-concept",
+    "container": "c8bf4ba84b2d6bd032c922d43f13b957634753b51738fc895c65a445ad8e117e",
+    "name": "northstar-r3-qa-g2-20261115-qa-concept",
+    "port": 57771,
+    "uuid": "20ba4709-e0f1-11f1-bbde-72ab83bfa70e",
+    "image": "mysql:8.4.9",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 96153,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-15T12:36:06.180561422Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "volumes": [
+      "northstar-r3-qa-g2-20261115-qa-concept-data"
+    ]
+  },
+  {
+    "role": "qa-core",
+    "container": "a178f6ca1ef0147f6ecba3d66e5b6269c5f89354e280ecff83f13527f90c277d",
+    "name": "northstar-r3-qa-g2-20261115-qa-core",
+    "port": 57825,
+    "uuid": "236b059f-e0f1-11f1-854c-5624a551e11e",
+    "image": "mysql:8.4.9",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 97549,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-15T12:36:10.615496466Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "volumes": [
+      "northstar-r3-qa-g2-20261115-qa-core-data"
+    ]
+  },
+  {
+    "role": "qa-teaching",
+    "container": "359f2ef6fd54c8d93cf56a2b4db5f33cc8c2dd35be118bf9918003f25475489a",
+    "name": "northstar-r3-qa-g2-20261115-qa-teaching",
+    "port": 57698,
+    "uuid": "11c70a40-e0f1-11f1-8e33-c20ec80bd2b0",
+    "image": "mysql:8.4.9",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 47676,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-15T12:50:15.222551718Z",
+      "FinishedAt": "2026-11-15T12:40:24.043112708Z"
+    },
+    "volumes": [
+      "northstar-r3-qa-g2-20261115-qa-teaching-data"
+    ]
+  },
+  {
+    "role": "r3-browser-21838000",
+    "container": "8758a61c00dbeaeeabb6e76c7daa79655c5fac4b8003639b537187abc99f7eea",
+    "name": "northstar-r3-qa-g2-20261115-r3-browser-21838000",
+    "port": 60563,
+    "uuid": "d55765de-e0f2-11f1-ae04-ca5bd6e86220",
+    "image": "mysql:8.4.9",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 41752,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-15T12:48:18.646115053Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "volumes": [
+      "northstar-r3-qa-g2-20261115-r3-browser-21838000-data"
+    ]
+  },
+  {
+    "role": "r3-browser-40652000",
+    "container": "7c0f1615c36adb341f0c9ecf83bc0621b51f9f640a9b9b33a57e9464f767afc2",
+    "name": "northstar-r3-qa-g2-20261115-r3-browser-40652000",
+    "port": 58109,
+    "uuid": "370e8f09-e0f1-11f1-84c2-a2619e2ab7f3",
+    "image": "mysql:8.4.9",
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 10654,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-15T12:36:43.1617033Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "volumes": [
+      "northstar-r3-qa-g2-20261115-r3-browser-40652000-data"
+    ]
+  }
+]

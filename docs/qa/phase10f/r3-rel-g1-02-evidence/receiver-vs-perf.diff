@@ -1,0 +1,295 @@
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java	2026-11-11 20:57:09
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java	2026-11-15 19:17:45
+@@ -2,6 +2,8 @@
+ 
+ import java.io.IOException;
+ import java.util.Set;
++import java.util.List;
++import java.util.Map;
+ import local.northstar.auth.AuthController;
+ import org.springframework.jdbc.core.JdbcOperations;
+ import jakarta.servlet.FilterChain;
+@@ -58,7 +60,16 @@
+             response.getWriter().write("{\"type\":\"urn:northstar:problem:authentication_required\",\"title\":\"Unauthorized\",\"status\":401,\"code\":\"AUTHENTICATION_REQUIRED\",\"detail\":\"请先登录。\"}");
+             return;
+         }
+-        var sessions = db.queryForList("SELECT account_id FROM auth_session WHERE token_hash=? AND expires_at>UTC_TIMESTAMP(3)", AuthController.sha256(token));
++        List<Map<String,Object>> sessions;
++        try {
++            sessions = db.queryForList("SELECT account_id FROM auth_session WHERE token_hash=? AND expires_at>UTC_TIMESTAMP(3)", AuthController.sha256(token));
++        } catch (org.springframework.dao.TransientDataAccessException | org.springframework.dao.DataAccessResourceFailureException unavailable) {
++            response.setStatus(503);
++            response.setContentType("application/problem+json");
++            response.setCharacterEncoding("UTF-8");
++            response.getWriter().write("{\"type\":\"urn:northstar:problem:database_unavailable\",\"title\":\"Service Unavailable\",\"status\":503,\"code\":\"DATABASE_UNAVAILABLE\",\"detail\":\"数据库连接暂不可用，请检查本地服务。\",\"retryable\":true,\"fieldErrors\":[],\"traceId\":\"" + java.util.UUID.randomUUID() + "\"}");
++            return;
++        }
+         if (sessions.isEmpty()) {
+             response.setStatus(401);
+             response.setContentType("application/problem+json");
+@@ -66,7 +77,16 @@
+             response.getWriter().write("{\"type\":\"urn:northstar:problem:authentication_required\",\"title\":\"Unauthorized\",\"status\":401,\"code\":\"AUTHENTICATION_REQUIRED\",\"detail\":\"登录已过期，请重新登录。\"}");
+             return;
+         }
+-        AccountContext.set(sessions.getFirst().get("account_id").toString());
++        String account=sessions.getFirst().get("account_id").toString();
++        String expectedAccount=request.getHeader("X-Northstar-Account");
++        if (expectedAccount != null && !account.equals(expectedAccount)) {
++            response.setStatus(409);
++            response.setContentType("application/problem+json");
++            response.setCharacterEncoding("UTF-8");
++            response.getWriter().write("{\"status\":409,\"code\":\"ACCOUNT_CHANGED\",\"detail\":\"账户已在另一页面切换，请重新载入；原账户待同步记录已保留。\"}");
++            return;
++        }
++        AccountContext.set(account);
+         try { chain.doFilter(request, response); }
+         finally { AccountContext.clear(); }
+     }
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/api/src/main/java/local/northstar/exportimport/ExportController.java	2026-11-11 21:03:59
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/api/src/main/java/local/northstar/exportimport/ExportController.java	2026-11-15 19:17:45
+@@ -19,7 +19,7 @@
+ public class ExportController {
+     private final JdbcTemplate db;
+     private final JsonMapper json=JsonMapper.builder().build();
+-    private static final Set<String> CONTENT=Set.of("lesson_audio","audio_alignment","sentence_identity","paragraph_identity","version_sentence_map","content_validation","publication_audit","book","lesson","lesson_version","paragraph","sentence","audio_asset","content_license","exercise","knowledge_point","reading_question","reading_option","writing_task","writing_source","quiz_question","knowledge_concept","knowledge_concept_revision","knowledge_occurrence","legacy_knowledge_link","exercise_sentence","exercise_knowledge","knowledge_projection");
++    private static final Set<String> CONTENT=Set.of("lesson_audio","audio_alignment","sentence_identity","paragraph_identity","version_sentence_map","content_validation","publication_audit","book","lesson","lesson_version","paragraph","sentence","audio_asset","content_license","exercise","knowledge_point","reading_question","reading_option","writing_task","writing_source","quiz_question","knowledge_concept","knowledge_concept_revision","knowledge_occurrence","legacy_knowledge_link","exercise_sentence","exercise_knowledge","knowledge_projection","learning_plan","learning_step","learning_task","step_dependency","step_task");
+     public ExportController(JdbcTemplate db){this.db=db;}
+     private String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+     private ResponseStatusException invalid(){return new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"数据包格式、版本、归属或内容基线不匹配；未导入任何数据。");}
+@@ -30,11 +30,19 @@
+             var columns=db.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? ORDER BY ordinal_position",String.class,table);
+             var keys=db.queryForList("SELECT column_name FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name=? AND constraint_name='PRIMARY' ORDER BY ordinal_position",String.class,table);
+             if(keys.isEmpty())throw new IllegalStateException("Snapshot requires primary keys");
+-            String ownerFilter=columns.contains("owner_key")?" WHERE owner_key=?":"";
++            String ownerFilter=columns.contains("owner_key")?" WHERE owner_key=?":switch(table) {
++                case "step_progress", "task_evidence", "plan_progress_event", "assessment_session" -> " WHERE instance_id IN (SELECT id FROM plan_instance WHERE owner_key=?)";
++                case "attempt_context", "attempt_knowledge" -> " WHERE attempt_id IN (SELECT id FROM exercise_attempt WHERE owner_key=?)";
++                case "quiz_run_item" -> " WHERE run_id IN (SELECT id FROM quiz_run WHERE owner_key=?)";
++                case "output_submission" -> " WHERE evidence_id IN (SELECT e.id FROM task_evidence e JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)";
++                case "output_assessment" -> " WHERE submission_id IN (SELECT o.id FROM output_submission o JOIN task_evidence e ON e.id=o.evidence_id JOIN plan_instance i ON i.id=e.instance_id WHERE i.owner_key=?)";
++                case "assessment_submission" -> " WHERE session_id IN (SELECT s.id FROM assessment_session s JOIN plan_instance i ON i.id=s.instance_id WHERE i.owner_key=?)";
++                default -> "";
++            };
+             boolean credentialTable=Set.of("user_account","auth_session").contains(table);
+             var rows=credentialTable?List.<List<String>>of():db.query("SELECT * FROM `"+table+"`"+ownerFilter+" ORDER BY "+String.join(",",keys.stream().map(k->"`"+k+"`").toList()),(rs,n)->{
+                 var row=new ArrayList<String>();for(int i=1;i<=columns.size();i++)row.add(rs.getString(i));return row;
+-            },columns.contains("owner_key")?new Object[]{AccountContext.requireId()}:new Object[]{});
++            },!ownerFilter.isEmpty()?new Object[]{AccountContext.requireId()}:new Object[]{});
+             result.put(table,Map.of("columns",columns,"rows",rows));
+         }
+         return result;
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/api/src/main/java/local/northstar/practice/RecordingController.java	2026-11-11 21:01:23
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/api/src/main/java/local/northstar/practice/RecordingController.java	2026-11-15 19:17:45
+@@ -34,7 +34,10 @@
+         // Orphans are retained for manual review; never delete unknown files at startup.
+     }
+     private Path path(String id) {return path(id,AccountContext.requireId());}
+-    private Path path(String id,String owner) {try{if(!UUID.fromString(id).toString().equals(id) || !UUID.fromString(owner).toString().equals(owner))throw new Exception();}catch(Exception e){throw fail(400,"无效录音标识。");}return root.resolve(owner).resolve(id+".audio");}
++    private Path path(String id,String owner) {try{if(!UUID.fromString(id).toString().equals(id) || !UUID.fromString(owner).toString().equals(owner))throw new Exception();}catch(Exception e){throw fail(400,"无效录音标识。");}Path scoped=root.resolve(owner).resolve(id+".audio");
++        // Pre-account recordings retain their original path and belong only to the legacy account.
++        Path legacy=root.resolve(id+".audio");
++        return owner.equals("00000000-0000-4000-8000-000000000001") && !Files.exists(scoped) && Files.exists(legacy) ? legacy : scoped;}
+     private boolean validFile(Map<String,Object> row) {
+         try{Path file=path(row.get("id").toString(),row.get("owner_key").toString());return !Files.isSymbolicLink(file) && Files.isRegularFile(file) && Files.size(file)==((Number)row.get("byte_size")).longValue() && PracticeCommands.hash(Files.readAllBytes(file)).equals(row.get("sha256"));}catch(Exception e){return false;}
+     }
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/api/src/main/java/local/northstar/report/ReportController.java	2026-11-11 21:02:44
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/api/src/main/java/local/northstar/report/ReportController.java	2026-11-15 19:17:46
+@@ -108,7 +108,7 @@
+     @PutMapping("/api/v1/settings")
+     public Map<String,Object> save(@Valid @RequestBody Preferences value) {
+         if(!Set.of(0.75,1.0,1.25,1.5).contains(value.defaultSpeed))throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"不支持的播放倍速。");
+-        int changed=db.update("UPDATE user_setting SET default_speed=?,show_translation=?,show_hints=?,shortcut_enabled=?,recording_enabled=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND row_version=?",value.defaultSpeed,value.showTranslation,value.showHints,value.shortcutEnabled,value.recordingEnabled,value.rowVersion,AccountContext.requireId());
++        int changed=db.update("UPDATE user_setting SET default_speed=?,show_translation=?,show_hints=?,shortcut_enabled=?,recording_enabled=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND row_version=?",value.defaultSpeed,value.showTranslation,value.showHints,value.shortcutEnabled,value.recordingEnabled,AccountContext.requireId(),value.rowVersion);
+         if(changed!=1)throw new ResponseStatusException(HttpStatus.CONFLICT,"偏好已由另一页面更新，请重新读取后修改。");
+         return Map.of("rowVersion",value.rowVersion+1);
+     }
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/api/src/main/java/local/northstar/study/StudyController.java	2026-11-11 20:59:01
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/api/src/main/java/local/northstar/study/StudyController.java	2026-11-15 19:17:46
+@@ -63,7 +63,7 @@
+         return save(checkpoint, match);
+     }
+ 
+-    private void validate(Checkpoint value) {
++    void validate(Checkpoint value) {
+         local.northstar.catalog.VersionAccess.require(jdbc,value.lessonId,value.versionId);
+         if (value.positionMs != null && value.positionMs < 0) throw new Failure(HttpStatus.BAD_REQUEST, "INVALID_POSITION", "播放位置超出范围。");
+         if (value.playingSentenceId != null) {
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/web/src/app/login/page.tsx	2026-11-11 20:57:48
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/web/src/app/login/page.tsx	2026-11-15 19:17:48
+@@ -2,12 +2,10 @@
+ 
+ import Link from 'next/link';
+ import { FormEvent, useState } from 'react';
+-import { useRouter } from 'next/navigation';
+ 
+ type Mode = 'login' | 'register';
+ 
+ export default function LoginPage() {
+-  const router = useRouter();
+   const [mode, setMode] = useState<Mode>('login');
+   const [email, setEmail] = useState('');
+   const [password, setPassword] = useState('');
+@@ -28,7 +26,7 @@
+         const problem = await response.json().catch(() => null);
+         throw new Error(problem?.detail || (response.status === 409 ? '该邮箱已注册。' : '邮箱或密码不正确。'));
+       }
+-      router.replace('/dashboard');
++      window.location.replace('/dashboard');
+     } catch (reason) {
+       setError(reason instanceof Error ? reason.message : '暂时无法完成操作，请稍后重试。');
+     } finally { setBusy(false); }
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/apps/web/src/components/shell/AppShell.tsx	2026-11-11 21:08:15
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/apps/web/src/components/shell/AppShell.tsx	2026-11-15 19:17:48
+@@ -1,5 +1,6 @@
+ 'use client';
+ import Link from 'next/link';
++import { currentAccount, setAccount } from '@/lib/persistence/account';
+ import { usePathname } from 'next/navigation';
+ import { useEffect, useRef, useState } from 'react';
+ import { useRouter } from 'next/navigation';
+@@ -16,9 +17,13 @@
+   const [authenticated, setAuthenticated] = useState(path === '/login');
+   useEffect(() => {
+     let active = true;
+-    fetch('/api/v1/auth/session', { cache: 'no-store' }).then(response => {
++    fetch('/api/v1/auth/session', { cache: 'no-store' }).then(async response => {
+       if (!active) return;
+       if (response.ok) {
++        const account = await response.json();
++        if (!active) return;
++        if (currentAccount() && currentAccount() !== account.id) { window.location.reload(); return; }
++        setAccount(account.id);
+         setAuthenticated(true);
+         if (path === '/login') router.replace('/dashboard');
+         getResume().then(r => { if (active) setCurrent(r ? lessonHref(r) : '/courses'); }).catch(() => {});
+@@ -29,7 +34,7 @@
+   }, [path, router]);
+   async function logout() {
+     try { await fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Northstar-Request': 'local-workspace' } }); }
+-    finally { router.replace('/login'); }
++    finally { window.location.replace('/login'); }
+   }
+   if (path === '/login') return <>{children}</>;
+   if (!authenticated) return <div className="app-loading" role="status">正在验证账户…</div>;
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/scripts/data-transfer.py	2026-11-11 21:06:19
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/scripts/data-transfer.py	2026-11-15 19:17:49
+@@ -26,7 +26,7 @@
+     if digest(envelope['payloadJson'].encode()) != envelope['sha256']:
+         raise ValueError('校验和不匹配')
+     payload = json.loads(envelope['payloadJson'])
+-    if payload['project'] != local.IDENTITY or payload['owner'] != 'local' or payload['schemaVersion'] not in {'008', '009.04', '009.05', '009.14', '009.15', '010.06', '011.09', '012.01', '012.02', '012.03', '012.04', '012.05', '012.06', '012.07', '012.08', '012.09', '012.10', '012.11', '012.12', '013.02', '013.04'}:
++    if payload['project'] != local.IDENTITY or payload['owner'] != 'local' or payload['schemaVersion'] not in {'008', '009.04', '009.05', '009.14', '009.15', '010.06', '011.09', '012.01', '012.02', '012.03', '012.04', '012.05', '012.06', '012.07', '012.08', '012.09', '012.10', '012.11', '012.12', '013.02', '013.04', '015.05'}:
+         raise ValueError('版本或归属不匹配')
+     return envelope, payload
+ 
+@@ -321,6 +321,17 @@
+         rows = data['rows']
+         if table == 'writing_revision':
+             rows = sorted(rows, key=lambda r: (r[data['columns'].index('task_id')], int(r[data['columns'].index('version_no')])))
++        if table == 'output_submission':
++            # UUID order does not preserve the immutable parent submission chain.
++            by_id = {row[data['columns'].index('id')]: row for row in rows}
++            rows = []
++            while by_id:
++                ready = [key for key, row in by_id.items() if row[data['columns'].index('parent_submission_id')] not in by_id]
++                if not ready:
++                    raise ValueError('输出提交父链存在循环；保留未完成恢复目标')
++                for key in sorted(ready):
++                    rows.append(by_id.pop(key))
++
+         for original in rows:
+             values = list(original)
+             if table == 'lesson':
+@@ -352,13 +363,12 @@
+             write(target_file, source_file.read_bytes())
+     grants = [f"GRANT SELECT ON `{target}`.* TO 'northstar_app'@'%'; GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON `{target}`.* TO 'northstar_migrator'@'%';"]
+     # Keep immutable history read-only. Runtime writes use the same table policy as the main instance.
+-    for table in ('study_resume','user_setting','user_account','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card'):
+-        grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+-    grants.append(f"GRANT SELECT,INSERT,UPDATE,DELETE ON `{target}`.`auth_session` TO 'northstar_app'@'%';")
+-    for table in ('exercise_attempt','learning_evidence','study_event','review_source','reading_answer','writing_revision','recording_observation','quiz_run','quiz_answer','quiz_run_item','review_result','attempt_knowledge','concept_review_source','concept_review_result'):
+-        grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
++    for table in ('study_resume','user_setting','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card','step_progress','lesson_version_resume'):
++        if table in payload['tables']: grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`{table}` TO 'northstar_app'@'%';")
++    for table in ('exercise_attempt','learning_evidence','study_event','review_source','reading_answer','writing_revision','recording_observation','quiz_run','quiz_answer','quiz_run_item','review_result','attempt_knowledge','concept_review_source','concept_review_result','plan_instance','task_evidence','plan_progress_event','output_submission','output_assessment','attempt_context','assessment_session','assessment_observation','assessment_submission'):
++        if table in payload['tables']: grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+     for table in ('knowledge_concept','knowledge_concept_revision','knowledge_occurrence','exercise_sentence','exercise_knowledge','legacy_knowledge_link'):
+-        grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
++        if table in payload['tables']: grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+     grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`knowledge_projection` TO 'northstar_app'@'%';")
+     target_sql('\n'.join(grants))
+     print('PASS: 逐表行数与媒体哈希通过，恢复到全新隔离库 ' + target + '；没有修改当前库。')
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/scripts/grant-study.py	2026-11-11 21:06:34
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/scripts/grant-study.py	2026-11-15 19:17:49
+@@ -54,6 +54,12 @@
+             sql(f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
+             sql(f"GRANT INSERT ON {schema}.user_setting TO 'northstar_app'@'%';")
+ 
++        if sql(f"SELECT COUNT(*) FROM {schema}.flyway_schema_history WHERE version='015.05' AND success=1;") == '1':
++            for table in ('step_progress','lesson_version_resume'):
++                sql(f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
++            for table in ('plan_instance','task_evidence','plan_progress_event','output_submission','output_assessment','attempt_context','assessment_session','assessment_submission','assessment_observation'):
++                sql(f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
+ 
++
+ if __name__ == '__main__':
+     grant(local.environment())
+
+--- /Users/wangshiqi/Project/NorthstarEnglish/scripts/phase10e_environment.py	2026-11-11 21:06:19
++++ /Users/wangshiqi/Project/NorthstarEnglish/output/handoff/r3-perf-to-r3-rel/20261115-g1-02/source/scripts/phase10e_environment.py	2026-11-15 19:17:51
+@@ -20,7 +20,7 @@
+     return subprocess.run(["docker", *args], input=input, capture_output=True, check=True).stdout
+ 
+ 
+-def prepare(role):
++def prepare(role, project_identity=True):
+     directory = STATE / role
+     directory.mkdir(parents=True, exist_ok=True)
+     state = directory / "state.json"
+@@ -49,9 +49,10 @@
+         except subprocess.CalledProcessError:
+             time.sleep(.5)
+     for schema in ["northstar_english", "northstar_phase01_test"]:
+-        sql(role, f"CREATE DATABASE {schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+-            f"CREATE TABLE {schema}.project_identity(project_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,created_at DATETIME(3) NOT NULL DEFAULT (UTC_TIMESTAMP(3)));"
+-            f"INSERT INTO {schema}.project_identity(project_key) VALUES ('northstar-english-local-v1');", bootstrap=True)
++        sql(role, f"CREATE DATABASE {schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;", bootstrap=True)
++        if project_identity:
++            sql(role, f"CREATE TABLE {schema}.project_identity(project_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,created_at DATETIME(3) NOT NULL DEFAULT (UTC_TIMESTAMP(3)));"
++                f"INSERT INTO {schema}.project_identity(project_key) VALUES ('northstar-english-local-v1');", bootstrap=True)
+     for account in ["app", "migrator", "importer"]:
+         sql(role, f"CREATE USER 'northstar_{account}'@'%' IDENTIFIED BY '{passwords[account]}';", bootstrap=True)
+     sql(role, "SET GLOBAL log_bin_trust_function_creators=1;"
+@@ -112,13 +113,13 @@
+               "knowledge_point", "exercise", "reading_question", "reading_option", "quiz_question",
+               "knowledge_concept", "knowledge_concept_revision", "knowledge_occurrence", "legacy_knowledge_link",
+               "exercise_sentence", "exercise_knowledge", "knowledge_projection", "exercise_set", "exercise_set_item",
+-              "content_validation", "publication_audit", "import_batch", "import_entry"]
++              "content_validation", "publication_audit", "import_batch", "import_entry", "writing_task", "writing_source", "learning_plan", "learning_step", "learning_task", "step_dependency", "step_task"]
+     for schema in schemas or ["northstar_english", "northstar_phase01_test"]:
+         present = set(sql(role, f"SELECT table_name FROM information_schema.tables WHERE table_schema='{schema}'").decode().splitlines())
+         sql(role, f"GRANT SELECT ON {schema}.* TO 'northstar_app'@'%'; REVOKE ALL PRIVILEGES ON {schema}.* FROM 'northstar_app'@'%'; GRANT SELECT ON {schema}.* TO 'northstar_app'@'%';")
+         for table in ("study_resume", "user_setting", "user_account", "command_receipt", "study_stage", "exercise_draft",
+                       "review_item", "vocabulary_favorite", "reading_progress", "writing_draft", "personal_recording",
+-                      "practice_progress", "quiz_progress", "concept_review_card"):
++                      "practice_progress", "quiz_progress", "concept_review_card", "step_progress", "lesson_version_resume"):
+             if table in present:
+                 sql(role, f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
+         if "auth_session" in present:
+@@ -127,7 +128,7 @@
+                       "writing_revision", "recording_observation", "quiz_run", "quiz_answer", "quiz_run_item",
+                       "review_result", "attempt_knowledge", "concept_review_source", "concept_review_result",
+                       "knowledge_concept", "knowledge_concept_revision", "knowledge_occurrence",
+-                      "exercise_sentence", "exercise_knowledge", "legacy_knowledge_link"):
++                      "exercise_sentence", "exercise_knowledge", "legacy_knowledge_link", "plan_instance", "task_evidence", "plan_progress_event", "output_submission", "output_assessment", "attempt_context", "assessment_session", "assessment_observation", "assessment_submission"):
+             if table in present:
+                 sql(role, f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
+         if "knowledge_projection" in present:

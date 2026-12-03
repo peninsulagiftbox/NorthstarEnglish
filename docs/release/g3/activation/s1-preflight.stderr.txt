@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/Users/wangshiqi/.codex/worktrees/g3-s1-security/NorthstarEnglish/scripts/g3/personal-beta.py", line 404, in <module>
+    main()
+    ~~~~^^
+  File "/Users/wangshiqi/.codex/worktrees/g3-s1-security/NorthstarEnglish/scripts/g3/personal-beta.py", line 389, in main
+    print(json.dumps(preflight(args),indent=2));return
+                     ~~~~~~~~~^^^^^^
+  File "/Users/wangshiqi/.codex/worktrees/g3-s1-security/NorthstarEnglish/scripts/g3/personal-beta.py", line 360, in preflight
+    require(java is not None, 'RuntimeError: missing Java21')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangshiqi/.codex/worktrees/g3-s1-security/NorthstarEnglish/scripts/g3/security.py", line 17, in require
+    raise SecurityGuardError(message)
+security.SecurityGuardError: RuntimeError: missing Java21

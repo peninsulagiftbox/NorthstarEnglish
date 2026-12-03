@@ -1,0 +1,31 @@
+{
+  "status": "PASS_SHORT_REHEARSAL",
+  "scope": "Mac M3 16GiB; existing projects remained running",
+  "dockerQuotaBytes": 8319705088,
+  "dockerAllContainersMemoryBytes": 2526281728,
+  "mysqlCgroupBytes": 520458240,
+  "apiRssKiB": 258432,
+  "nextRssKiB": 85264,
+  "javaXmxMiB": 512,
+  "javaHeapUsedKiB": 81805,
+  "javaHeapCommittedKiB": 131072,
+  "metaspaceUsedKiB": 52493,
+  "heapSample": "prior v2 rehearsal with identical JVM budget; .local/g3/fresh-jvm-heap.log",
+  "swap": "vm.swapusage: total = 6144.00M  used = 5601.19M  free = 542.81M  (encrypted)",
+  "hostMemoryPressureFreePercent": 38,
+  "volumeBytes": 232595456,
+  "mediaBytes": 664241,
+  "backupBytes": 618603,
+  "runtimeAllocatedKiB": 630600,
+  "freeDiskKiB": 30243044,
+  "serviceLogBytes": 19814,
+  "installMinimumFreeGiB": 15,
+  "backupRequiredBytes": 1773533203,
+  "privateEvidence": ".local/g3/operations-rehearsal-20261116-v3/logs/operations/1794819083873972000",
+  "limits": [
+    "short duration",
+    "no battery/thermal/sleep endurance result",
+    "high existing system swap",
+    "retained test volumes consume disk"
+  ]
+}

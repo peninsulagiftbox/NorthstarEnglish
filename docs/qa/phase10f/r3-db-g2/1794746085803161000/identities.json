@@ -1,0 +1,90 @@
+{
+  "a-unexecuted": {
+    "container": "716ec4df8a7547b8ddf6cc86fb3731ff843b65aff84d5b87e0a7abc7f340882e",
+    "name": "northstar-r3-db-g2-1794746085803161000-a-unexecuted",
+    "port": 57534,
+    "volume": "northstar-r3-db-g2-1794746085803161000-a-unexecuted-data",
+    "uuid": "f34ce99e-e0f0-11f1-8f17-4ea33ff2c95f",
+    "version": "8.4.9"
+  },
+  "d-restored": {
+    "container": "98fbbec739100d1423e2e354288bf66b835a2525aa08930f4488c513768a9380",
+    "name": "northstar-r3-db-g2-1794746085803161000-d-restored",
+    "port": 57657,
+    "volume": "northstar-r3-db-g2-1794746085803161000-d-restored-data",
+    "uuid": "0809ce46-e0f1-11f1-9138-b64ba51aaf8c",
+    "version": "8.4.9"
+  },
+  "a-supported": {
+    "container": "06dfd52033f47a999fc89eb8685c8bf60d16a9d99a437a1f3a862e0affefc5fc",
+    "name": "northstar-r3-db-g2-1794746085803161000-a-supported",
+    "port": 57736,
+    "volume": "northstar-r3-db-g2-1794746085803161000-a-supported-data",
+    "uuid": "19e92a67-e0f1-11f1-ab1c-a2341b465547",
+    "version": "8.4.9"
+  },
+  "b-teaching": {
+    "container": "6f0bf300ef391dfeda2b5b1054b4b92d3982c372c7bae46652e85753af74079b",
+    "name": "northstar-r3-db-g2-1794746085803161000-b-teaching",
+    "port": 58055,
+    "volume": "northstar-r3-db-g2-1794746085803161000-b-teaching-data",
+    "uuid": "2c4a0f00-e0f1-11f1-a6db-4e1d56e12c2b",
+    "version": "8.4.9"
+  },
+  "c-account": {
+    "container": "461dc793035950e6e2cb95fb99b261a1f52243eebb8f02cceb9f47d68e324a5c",
+    "name": "northstar-r3-db-g2-1794746085803161000-c-account",
+    "port": 59246,
+    "volume": "northstar-r3-db-g2-1794746085803161000-c-account-data",
+    "uuid": "51f99ccd-e0f1-11f1-9205-beed68e815fa",
+    "version": "8.4.9"
+  },
+  "restore-final": {
+    "container": "f0b7d067236eb9f786c2460a5e33bdd334028d35fb1aeb33703a65b22dcdf309",
+    "name": "northstar-r3-db-g2-1794746085803161000-restore-final",
+    "port": 59559,
+    "volume": "northstar-r3-db-g2-1794746085803161000-restore-final-data",
+    "uuid": "9e353a8e-e0f1-11f1-8b1d-0e680c54ada8",
+    "version": "8.4.9"
+  },
+  "businesstest": {
+    "container": "a60d6f85790dbbe942ef7c4bda875ff0930ef291b137b0d740965cc218abe74f",
+    "name": "northstar-r3-db-g2-1794746085803161000-businesstest",
+    "port": 59662,
+    "volume": "northstar-r3-db-g2-1794746085803161000-businesstest-data",
+    "uuid": "b8b0edd0-e0f1-11f1-a3a4-22feedfad929",
+    "version": "8.4.9"
+  },
+  "businesstest-final": {
+    "container": "78f11cf8c2d8feee62aaecbf08465604c71bdb077d863a7445c53db5b895572f",
+    "name": "northstar-r3-db-g2-1794746085803161000-businesstest-final",
+    "port": 61960,
+    "volume": "northstar-r3-db-g2-1794746085803161000-businesstest-final-data",
+    "uuid": "4e952ccb-e0f3-11f1-9217-aedf819f46c2",
+    "version": "8.4.9"
+  },
+  "teachingtest-final": {
+    "container": "f433d5cbef3f26b872665032a502650fe39c37f45910fd768d5972c2c5d07b16",
+    "name": "northstar-r3-db-g2-1794746085803161000-teachingtest-final",
+    "port": 62410,
+    "volume": "northstar-r3-db-g2-1794746085803161000-teachingtest-final-data",
+    "uuid": "5ee1bec5-e0f3-11f1-bd4d-66443f9d64ee",
+    "version": "8.4.9"
+  },
+  "accounttest-final": {
+    "container": "ffcf1c42e7debf74a8e8f0a24fcb8334844a88dcefce22af7705f154792d62fb",
+    "name": "northstar-r3-db-g2-1794746085803161000-accounttest-final",
+    "port": 63116,
+    "volume": "northstar-r3-db-g2-1794746085803161000-accounttest-final-data",
+    "uuid": "affb67da-e0f3-11f1-92c1-96749eb49f3c",
+    "version": "8.4.9"
+  },
+  "equivalent-indexes": {
+    "container": "229b3c0ff95396f5eca0948431b4b7b72cfef3cc027f6c43379b582672e6bd50",
+    "name": "northstar-r3-db-g2-1794746085803161000-equivalent-indexes",
+    "port": 63705,
+    "volume": "northstar-r3-db-g2-1794746085803161000-equivalent-indexes-data",
+    "uuid": "e902bc5f-e0f3-11f1-8ad4-ea4e76cf1c15",
+    "version": "8.4.9"
+  }
+}

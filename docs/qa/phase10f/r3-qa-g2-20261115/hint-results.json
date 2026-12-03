@@ -1,0 +1,413 @@
+{
+  "passed": true,
+  "checks": [
+    "trusted-hint-assessment-propagation"
+  ],
+  "identity": {
+    "container": "8758a61c00dbeaeeabb6e76c7daa79655c5fac4b8003639b537187abc99f7eea",
+    "name": "northstar-r3-qa-g2-20261115-r3-browser-21838000",
+    "port": 60563,
+    "uuid": "d55765de-e0f2-11f1-ae04-ca5bd6e86220"
+  },
+  "http": [
+    {
+      "path": "/auth/login",
+      "status": 200,
+      "result": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "displayName": "R3 Synthetic Learner",
+        "email": "r3-qa@example.invalid"
+      }
+    },
+    {
+      "path": "/teaching/instances",
+      "status": 200,
+      "result": {
+        "id": "00a85a47-78a2-49e5-b194-682d763b2b77",
+        "planId": "plan-a-v2",
+        "versionId": "teaching-a-v2",
+        "selectionSnapshot": "{\"tasks\": {\"plan-a-v2-quiz\": true, \"plan-a-v2-delayed\": true, \"plan-a-v2-recording\": true}, \"planId\": \"plan-a-v2\", \"versionId\": \"teaching-a-v2\"}",
+        "selectionHash": "db6ec0323d0417bd856bdd8ebd276008ad4f8b64f2d9b1f7b1bf0ac514fcdf3f",
+        "createdAt": "2026-11-15T13:00:10.323",
+        "tasks": [
+          {
+            "taskId": "plan-a-v2-delayed",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "exercise_set",
+            "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v2-delayed\", \"title\": \"24\u201372\u5c0f\u65f6\u5ef6\u8fdf\u590d\u6d4b\", \"taskId\": \"plan-a-v2-delayed\", \"versionId\": \"teaching-a-v2\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"delayed\"}",
+            "evidenceCount": 0
+          },
+          {
+            "taskId": "plan-a-v2-quiz",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "exercise_set",
+            "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v2-quiz\", \"title\": \"\u72ec\u7acb\u57fa\u7840\u9898\", \"taskId\": \"plan-a-v2-quiz\", \"versionId\": \"teaching-a-v2\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"transfer\"}",
+            "evidenceCount": 0
+          },
+          {
+            "taskId": "plan-a-v2-recording",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "recording_output",
+            "config": "{\"kind\": \"recording_output\", \"title\": \"\u4e3b\u52a8\u590d\u8ff0\", \"taskId\": \"plan-a-v2-recording\", \"versionId\": \"teaching-a-v2\", \"evidenceRule\": \"recording_playback\", \"sourceSentenceIds\": [\"teaching-a-v2-s1\"]}",
+            "evidenceCount": 0
+          }
+        ],
+        "numerator": 0,
+        "denominator": 3,
+        "completionLabel": "0 / 3"
+      }
+    },
+    {
+      "path": "/teaching/assessments",
+      "status": 200,
+      "result": {
+        "questions": [
+          {
+            "id": "teaching-a-v2-q2",
+            "kind": "quiz_choice",
+            "prompt": "Where is the lamp?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q2-a",
+                "text": "Next to the window"
+              },
+              {
+                "id": "teaching-a-v2-q2-b",
+                "text": "Far from the window"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q3",
+            "kind": "quiz_choice",
+            "prompt": "Where should the clock be put?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q3-a",
+                "text": "Beside the lamp"
+              },
+              {
+                "id": "teaching-a-v2-q3-b",
+                "text": "Under the notebook"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q4",
+            "kind": "quiz_choice",
+            "prompt": "Which phrase can replace beside?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q4-a",
+                "text": "Next to"
+              },
+              {
+                "id": "teaching-a-v2-q4-b",
+                "text": "Far away from"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q5",
+            "kind": "quiz_choice",
+            "prompt": "Choose a location phrase using beside.",
+            "options": [
+              {
+                "id": "teaching-a-v2-q5-a",
+                "text": "Beside the window"
+              },
+              {
+                "id": "teaching-a-v2-q5-b",
+                "text": "Before nine"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q6",
+            "kind": "quiz_choice",
+            "prompt": "Does beside describe a nearby position?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q6-a",
+                "text": "Yes"
+              },
+              {
+                "id": "teaching-a-v2-q6-b",
+                "text": "No"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          }
+        ],
+        "purpose": "transfer",
+        "policyVersion": "local_evidence_v1",
+        "id": "f64d1176-bac1-4d7c-8107-ff4e07796b0e"
+      }
+    },
+    {
+      "path": "/teaching/assessments/f64d1176-bac1-4d7c-8107-ff4e07796b0e/submissions",
+      "status": 200,
+      "result": {
+        "runId": "ff6cb6c3-f2fa-4963-af5e-e87d02e0103a",
+        "correctCount": 5,
+        "answers": [
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "correct": true,
+            "algorithmVersion": "quiz_choice_v1",
+            "explanation": "\u672c\u5730\u9884\u7f6e\u8bb2\u89e3\uff1a\u6838\u5bf9\u539f\u521b\u8bfe\u6587\u8bc1\u636e\u3002",
+            "optionId": "teaching-a-v2-q2-a",
+            "exerciseId": "teaching-a-v2-q2",
+            "sentenceId": "teaching-a-v2-s1",
+            "answerKey": "teaching-a-v2-q2-a",
+            "selectedText": "Next to the window"
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "correct": true,
+            "algorithmVersion": "quiz_choice_v1",
+            "explanation": "\u672c\u5730\u9884\u7f6e\u8bb2\u89e3\uff1a\u6838\u5bf9\u539f\u521b\u8bfe\u6587\u8bc1\u636e\u3002",
+            "optionId": "teaching-a-v2-q3-a",
+            "exerciseId": "teaching-a-v2-q3",
+            "sentenceId": "teaching-a-v2-s1",
+            "answerKey": "teaching-a-v2-q3-a",
+            "selectedText": "Beside the lamp"
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "correct": true,
+            "algorithmVersion": "quiz_choice_v1",
+            "explanation": "\u672c\u5730\u9884\u7f6e\u8bb2\u89e3\uff1a\u6838\u5bf9\u539f\u521b\u8bfe\u6587\u8bc1\u636e\u3002",
+            "optionId": "teaching-a-v2-q4-a",
+            "exerciseId": "teaching-a-v2-q4",
+            "sentenceId": "teaching-a-v2-s1",
+            "answerKey": "teaching-a-v2-q4-a",
+            "selectedText": "Next to"
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "correct": true,
+            "algorithmVersion": "quiz_choice_v1",
+            "explanation": "\u672c\u5730\u9884\u7f6e\u8bb2\u89e3\uff1a\u6838\u5bf9\u539f\u521b\u8bfe\u6587\u8bc1\u636e\u3002",
+            "optionId": "teaching-a-v2-q5-a",
+            "exerciseId": "teaching-a-v2-q5",
+            "sentenceId": "teaching-a-v2-s1",
+            "answerKey": "teaching-a-v2-q5-a",
+            "selectedText": "Beside the window"
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "correct": true,
+            "algorithmVersion": "quiz_choice_v1",
+            "explanation": "\u672c\u5730\u9884\u7f6e\u8bb2\u89e3\uff1a\u6838\u5bf9\u539f\u521b\u8bfe\u6587\u8bc1\u636e\u3002",
+            "optionId": "teaching-a-v2-q6-a",
+            "exerciseId": "teaching-a-v2-q6",
+            "sentenceId": "teaching-a-v2-s1",
+            "answerKey": "teaching-a-v2-q6-a",
+            "selectedText": "Yes"
+          }
+        ],
+        "totalCount": 5,
+        "submittedCount": 5,
+        "setId": "teaching-a-v2-quiz",
+        "setHash": "8d72f801fca3d11b6425047d20ba198eca104e2edd44f8bd8a904ca25036b3e6"
+      }
+    },
+    {
+      "path": "/teaching/reports?lessonId=teaching-a&versionId=teaching-a-v2",
+      "status": 200,
+      "result": {
+        "practice": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "numerator": 5,
+          "denominator": null,
+          "sampleSize": 10,
+          "objectiveAttempts": 10,
+          "writingRevisions": 0,
+          "recordingObservations": 0
+        },
+        "transfer": {
+          "numerator": 0,
+          "denominator": 0,
+          "sampleSize": 0,
+          "evidenceIds": [],
+          "evidenceCount": 0,
+          "exclusions": [
+            {
+              "evidenceId": "03d5a39d-25bb-41ca-a359-f9342036a87b",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "15ab2c9f-bf0c-4e95-947e-445a3ce5e4da",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "1b078978-0482-4ccf-b145-4c95d1f78cdb",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4863852c-ed26-41e1-9d5c-d8bb92175d1d",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5888fe3e-4487-44d5-897a-2da96be8831a",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "83efbce7-e584-4078-9e57-80a3e6c015ad",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "8c2ccb67-f2b5-4e79-9e9f-52148a15c114",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "9eee07d8-7090-460c-a765-11bb5fa5f960",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "a441b076-a612-45ad-9138-10ada615ab23",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "b41601db-1acf-4375-8caa-ed701e4f6b6c",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 10,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "\u672a\u9a8c\u8bc1"
+        },
+        "manualAssessments": [],
+        "retention": {
+          "day7": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "\u672a\u9a8c\u8bc1",
+            "notDue": 0,
+            "missing": 0
+          },
+          "24_72h": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "\u672a\u9a8c\u8bc1",
+            "notDue": 0,
+            "missing": 0
+          }
+        },
+        "contact": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "versions": 1,
+          "lessons": 1,
+          "firstAt": "2026-11-14T00:00:00",
+          "latestAt": "2026-11-15T13:00:10.288",
+          "numerator": 1,
+          "denominator": null,
+          "sampleSize": 1,
+          "sourceTypes": [
+            "text_response",
+            "server_observation"
+          ]
+        },
+        "immediate": {
+          "numerator": 0,
+          "denominator": 0,
+          "sampleSize": 0,
+          "evidenceIds": [],
+          "evidenceCount": 0,
+          "exclusions": [],
+          "exclusionCount": 0,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "\u672a\u9a8c\u8bc1"
+        },
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-14T00:00:00Z"
+      }
+    }
+  ],
+  "attempts": [
+    "1b078978-0482-4ccf-b145-4c95d1f78cdb\t1",
+    "b41601db-1acf-4375-8caa-ed701e4f6b6c\t1",
+    "a441b076-a612-45ad-9138-10ada615ab23\t1",
+    "03d5a39d-25bb-41ca-a359-f9342036a87b\t1",
+    "9eee07d8-7090-460c-a765-11bb5fa5f960\t1"
+  ],
+  "limitation": "No assessment hint UI exists; trusted server observation is an explicit synthetic fixture."
+}

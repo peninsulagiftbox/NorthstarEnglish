@@ -1,0 +1,1196 @@
+diff --git a/apps/api/src/main/java/local/northstar/catalog/CatalogReader.java b/apps/api/src/main/java/local/northstar/catalog/CatalogReader.java
+index ba94d7f..a86c125 100644
+--- a/apps/api/src/main/java/local/northstar/catalog/CatalogReader.java
++++ b/apps/api/src/main/java/local/northstar/catalog/CatalogReader.java
+@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
+ import tools.jackson.databind.JsonNode;
+ import tools.jackson.databind.json.JsonMapper;
+ import tools.jackson.databind.node.ObjectNode;
++import local.northstar.config.AccountContext;
+ 
+ @Service
+ public class CatalogReader {
+@@ -125,7 +126,7 @@ public class CatalogReader {
+         var metadata = jdbc.queryForMap("SELECT book_id AS bookId,sequence_no AS sequence,display_number AS displayNumber,kind,availability FROM lesson WHERE id=?", id);
+         for (var entry : metadata.entrySet()) result.set(entry.getKey(), mapper.valueToTree(entry.getValue()));
+         result.put("publicationState",v.get("publicationState").toString());result.put("contentReadiness",v.get("contentReadiness").toString());
+-        result.put("hasHistoricalEvidence",jdbc.queryForObject("SELECT COUNT(*) FROM version_sentence_map m JOIN exercise_attempt a ON a.sentence_id=m.from_sentence_id AND a.version_id=m.from_version_id WHERE m.lesson_id=? AND m.to_version_id=? AND m.relation='equivalent' AND m.mapping_status='confirmed'",Integer.class,id,versionId)>0);
++        result.put("hasHistoricalEvidence",jdbc.queryForObject("SELECT COUNT(*) FROM version_sentence_map m JOIN exercise_attempt a ON a.sentence_id=m.from_sentence_id AND a.version_id=m.from_version_id WHERE m.lesson_id=? AND m.to_version_id=? AND m.relation='equivalent' AND m.mapping_status='confirmed' AND a.owner_key=?",Integer.class,id,versionId,AccountContext.requireId())>0);
+         result.put("version", ((Number)v.get("version")).intValue()); result.put("releaseReady", (Boolean)v.get("releaseReady"));
+         // No unsupported task UI for a content-only version; this is not a teaching-readiness claim.
+         result.set("availableTasks", mapper.valueToTree(jdbc.queryForList("SELECT DISTINCT kind FROM exercise WHERE lesson_id=? AND version_id=? ORDER BY kind", String.class, id, versionId)));
+diff --git a/apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java b/apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java
+index 5ee3ebd..0fed376 100644
+--- a/apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java
++++ b/apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java
+@@ -42,7 +42,7 @@ public class ContentSeeder implements ApplicationRunner {
+             jdbc.queryForObject("SELECT project_key FROM project_identity" + (initialize ? " FOR UPDATE" : ""), String.class);
+             if (initialize) {
+                 // Refuse partial or previously initialized databases, including learning-only remnants.
+-                for (String table : jdbc.queryForList("SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name NOT IN ('project_identity','flyway_schema_history','user_setting','import_mutex')", String.class)) {
++                for (String table : jdbc.queryForList("SELECT table_name FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name NOT IN ('project_identity','flyway_schema_history','user_setting','user_account','auth_session','import_mutex')", String.class)) {
+                     if (!table.matches("[a-z_]+") || jdbc.queryForObject("SELECT COUNT(*) FROM `" + table + "`", Long.class) != 0)
+                         throw new IllegalStateException("Initialization requires empty content and learning tables");
+                 }
+diff --git a/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java b/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java
+index 9241425..042f0d7 100644
+--- a/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java
++++ b/apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java
+@@ -2,6 +2,8 @@ package local.northstar.config;
+ 
+ import java.io.IOException;
+ import java.util.Set;
++import local.northstar.auth.AuthController;
++import org.springframework.jdbc.core.JdbcOperations;
+ import jakarta.servlet.FilterChain;
+ import jakarta.servlet.ServletException;
+ import jakarta.servlet.http.HttpServletRequest;
+@@ -13,8 +15,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
+ public class LocalAccessFilter extends OncePerRequestFilter {
+     private final Set<String> hosts;
+     private final Set<String> origins;
++    private final JdbcOperations db;
+ 
+-    public LocalAccessFilter(LocalProperties properties) {
++    public LocalAccessFilter(LocalProperties properties, JdbcOperations db) {
++        this.db = db;
+         hosts = Set.of("127.0.0.1:" + properties.apiPort(), "localhost:" + properties.apiPort(),
+                 "127.0.0.1:" + properties.webPort(), "localhost:" + properties.webPort());
+         origins = Set.of("http://127.0.0.1:" + properties.webPort(), "http://localhost:" + properties.webPort());
+@@ -40,6 +44,30 @@ public class LocalAccessFilter extends OncePerRequestFilter {
+         }
+         response.setHeader("Cache-Control", "no-store");
+         response.setHeader("X-Content-Type-Options", "nosniff");
+-        chain.doFilter(request, response);
++        if (request.getRequestURI().equals("/api/v1/health")
++                || request.getRequestURI().equals("/api/v1/auth/register")
++                || request.getRequestURI().equals("/api/v1/auth/login")) {
++            chain.doFilter(request, response);
++            return;
++        }
++        String token = AuthController.cookie(request);
++        if (token == null) {
++            response.setStatus(401);
++            response.setContentType("application/problem+json");
++            response.setCharacterEncoding("UTF-8");
++            response.getWriter().write("{\"type\":\"urn:northstar:problem:authentication_required\",\"title\":\"Unauthorized\",\"status\":401,\"code\":\"AUTHENTICATION_REQUIRED\",\"detail\":\"请先登录。\"}");
++            return;
++        }
++        var sessions = db.queryForList("SELECT account_id FROM auth_session WHERE token_hash=? AND expires_at>UTC_TIMESTAMP(3)", AuthController.sha256(token));
++        if (sessions.isEmpty()) {
++            response.setStatus(401);
++            response.setContentType("application/problem+json");
++            response.setCharacterEncoding("UTF-8");
++            response.getWriter().write("{\"type\":\"urn:northstar:problem:authentication_required\",\"title\":\"Unauthorized\",\"status\":401,\"code\":\"AUTHENTICATION_REQUIRED\",\"detail\":\"登录已过期，请重新登录。\"}");
++            return;
++        }
++        AccountContext.set(sessions.getFirst().get("account_id").toString());
++        try { chain.doFilter(request, response); }
++        finally { AccountContext.clear(); }
+     }
+ }
+diff --git a/apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java b/apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java
+index 99d3cd7..af5a674 100644
+--- a/apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java
++++ b/apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java
+@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
+ import org.springframework.web.server.ResponseStatusException;
+ import tools.jackson.databind.JsonNode;
+ import tools.jackson.databind.json.JsonMapper;
++import local.northstar.config.AccountContext;
+ 
+ /** Cross-lesson concept review cards; visibility mirrors KnowledgeController so withdrawn lessons never leak content. */
+ @RestController
+@@ -53,7 +54,7 @@ public class ConceptReviewController {
+     @GetMapping("/api/v1/concept-reviews/due")
+     public Object due(@RequestParam(defaultValue="false") boolean all,@RequestParam(required=false) String cursor,@RequestParam(required=false) String limit) {
+         int size=limit(limit);String[] after=cardCursor(cursor);
+-        var args=new ArrayList<Object>();
++        var args=new ArrayList<Object>();args.add(AccountContext.requireId());
+         String filter="";
+         if(!all) {filter+=" AND r.due_at<=UTC_TIMESTAMP(3)";}
+         if(after!=null) {filter+=" AND (r.due_at>FROM_UNIXTIME(?/1000) OR (r.due_at=FROM_UNIXTIME(?/1000) AND r.id>?))";args.add(Long.parseLong(after[0]));args.add(Long.parseLong(after[0]));args.add(after[1]);}
+@@ -61,7 +62,7 @@ public class ConceptReviewController {
+             +"r.prompt_kind AS promptKind,r.protocol_version AS protocolVersion,r.scheduler_version AS schedulerVersion,"
+             +"c.id AS conceptId,c.kind,c.canonical_key AS canonicalKey,c.sense_key AS senseKey,rev.display_name AS displayName,rev.explanation "
+             +"FROM concept_review_card r JOIN knowledge_concept c ON c.id=r.concept_id "+LATEST_REVISION+" "
+-            +"WHERE r.status='pending' AND r.owner_key='local'"+filter+" ORDER BY r.due_at,r.id LIMIT ?",append(args,size));
++            +"WHERE r.status='pending' AND r.owner_key=?"+filter+" ORDER BY r.due_at,r.id LIMIT ?",append(args,size));
+         for(var row:rows) row.put("visibleSourceCount",visibleSourceCount(row.get("id").toString()));
+         var result=new LinkedHashMap<String,Object>();
+         result.put("items",rows);
+@@ -72,7 +73,7 @@ public class ConceptReviewController {
+         return jdbc.queryForObject("SELECT COUNT(*) FROM concept_review_source s "
+             +"JOIN exercise_attempt a ON a.id=s.attempt_id JOIN lesson l ON l.id=a.lesson_id "
+             +"JOIN lesson_version v ON v.id=a.version_id AND v.lesson_id=l.id JOIN content_license lc ON lc.id=v.license_id "
+-            +"WHERE s.card_id=? AND "+VISIBLE,Integer.class,cardId);
++            +"WHERE s.card_id=? AND s.owner_key=? AND a.owner_key=? AND "+VISIBLE,Integer.class,cardId,AccountContext.requireId(),AccountContext.requireId());
+     }
+     @GetMapping("/api/v1/concept-reviews/{id}")
+     public Object card(@PathVariable String id) {
+@@ -87,13 +88,13 @@ public class ConceptReviewController {
+             +"r.prompt_kind AS promptKind,r.protocol_version AS protocolVersion,r.scheduler_version AS schedulerVersion,r.created_at AS createdAt,"
+             +"c.id AS conceptId,c.kind,c.canonical_key AS canonicalKey,c.sense_key AS senseKey,rev.display_name AS displayName,rev.explanation "
+             +"FROM concept_review_card r JOIN knowledge_concept c ON c.id=r.concept_id "+LATEST_REVISION+" "
+-            +"WHERE r.id=? AND r.owner_key='local'",id);
++            +"WHERE r.id=? AND r.owner_key=?",id,AccountContext.requireId());
+     }
+     @GetMapping("/api/v1/concept-reviews/{id}/sources")
+     public Object sources(@PathVariable String id,@RequestParam(required=false) String cursor,@RequestParam(required=false) String limit) {
+         if(cardRows(id).isEmpty()) throw notFound();
+         int size=limit(limit);String after=cursor(cursor);
+-        var args=new ArrayList<Object>();args.add(id);
++        var args=new ArrayList<Object>();args.add(id);args.add(AccountContext.requireId());args.add(AccountContext.requireId());
+         String filter="";
+         if(after!=null) {
+             int split=after.indexOf(':');
+@@ -113,7 +114,7 @@ public class ConceptReviewController {
+             +"JOIN knowledge_occurrence o ON o.id=s.occurrence_id "
+             +"JOIN lesson l ON l.id=a.lesson_id JOIN lesson_version v ON v.id=a.version_id AND v.lesson_id=l.id JOIN content_license lc ON lc.id=v.license_id "
+             +"LEFT JOIN sentence os ON os.id=o.sentence_id AND os.lesson_version_id=o.version_id "
+-            +"WHERE s.card_id=?"+filter+" ORDER BY s.attempt_id,s.occurrence_id LIMIT ?",append(args,size));
++            +"WHERE s.card_id=? AND s.owner_key=? AND a.owner_key=?"+filter+" ORDER BY s.attempt_id,s.occurrence_id LIMIT ?",append(args,size));
+         // Restricted rows lose their internal cursor key during response-field pruning.
+         String nextCursor=rows.size()==size?rows.getLast().get("cursorKey").toString():null;
+         var items=new ArrayList<Map<String,Object>>();
+@@ -137,7 +138,8 @@ public class ConceptReviewController {
+         return commands.command(value.eventId,"concept-review-rating:"+id,value,()->{
+             time(value.clientOccurredAt);
+             if(!value.answerRevealed || !Set.of("again","good").contains(value.rating)) throw invalid("请先翻卡，再选择真实的人工自评。");
+-            var rows=jdbc.queryForList("SELECT * FROM concept_review_card WHERE id=? AND owner_key='local' FOR UPDATE",id);
++            String owner=AccountContext.requireId();
++            var rows=jdbc.queryForList("SELECT * FROM concept_review_card WHERE id=? AND owner_key=? FOR UPDATE",id,owner);
+             if(rows.isEmpty()) throw notFound();
+             var row=rows.getFirst();
+             if(!"pending".equals(row.get("status").toString())) throw conflict("此卡当前不可复习。");
+@@ -145,20 +147,21 @@ public class ConceptReviewController {
+             Instant now=clock.instant(),due=row.get("due_at") instanceof Timestamp t ? t.toInstant() : ((LocalDateTime)row.get("due_at")).toInstant(ZoneOffset.UTC);
+             if(due.isAfter(now)) throw conflict("此卡尚未到期，请到期后再复习。");
+             int reps=((Number)row.get("reps")).intValue();Instant next=SimpleScheduler.next(clock,value.rating,reps);
+-            jdbc.update("INSERT INTO concept_review_result(event_id,card_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at) VALUES (?,?,?,?,?,?,?)",
+-                    value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt);
+-            if(jdbc.update("UPDATE concept_review_card SET due_at=?,reps=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND row_version=?",
+-                    Timestamp.from(next),value.rating.equals("good")?reps+1:0,id,value.rowVersion)!=1) throw conflict("此卡已被另一页面更新，请重新读取；原操作未计数。");
++            jdbc.update("INSERT INTO concept_review_result(event_id,card_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at,owner_key) VALUES (?,?,?,?,?,?,?,?)",
++                    value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt,owner);
++            if(jdbc.update("UPDATE concept_review_card SET due_at=?,reps=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE id=? AND owner_key=? AND row_version=?",
++                    Timestamp.from(next),value.rating.equals("good")?reps+1:0,id,owner,value.rowVersion)!=1) throw conflict("此卡已被另一页面更新，请重新读取；原操作未计数。");
+             return mapper.valueToTree(Map.of("eventId",value.eventId,"nextDueAt",next.toString(),"rowVersion",value.rowVersion+1,"origin","self_rating","schedulerVersion","simple_v1"));
+         });
+     }
+     @GetMapping("/api/v1/concept-reviews/{id}/results")
+     public Object history(@PathVariable String id) {
++        if(cardRows(id).isEmpty()) throw notFound();
+         if(cardRows(id).isEmpty()) throw notFound();
+         return jdbc.queryForList("SELECT event_id AS eventId,rating,origin,next_due_at AS nextDueAt,previous_due_at AS previousDueAt,"
+-            +"previous_row_version AS previousRowVersion,recorded_at AS recordedAt FROM concept_review_result WHERE card_id=? ORDER BY recorded_at DESC,event_id",id);
++            +"previous_row_version AS previousRowVersion,recorded_at AS recordedAt FROM concept_review_result WHERE card_id=? AND owner_key=? ORDER BY recorded_at DESC,event_id",id,AccountContext.requireId());
+     }
+-    private Object[] append(List<Object> args,Object extra) {args.add(extra);return args.toArray();}
++    private Object[] append(List<Object> args,Object limit) {args.add(limit);return args.toArray();}
+     @ExceptionHandler(ExerciseController.Failure.class)
+     public ProblemDetail failure(ExerciseController.Failure error,HttpServletRequest request) {return local.northstar.common.ApiProblems.problem(HttpStatus.valueOf(error.status),error.code,error.getMessage(),request.getRequestURI());}
+     public record ConceptRating(@NotBlank String eventId,@Min(1) long rowVersion,@NotBlank String rating,boolean answerRevealed,@NotBlank @Size(max=40) String clientOccurredAt) {}
+diff --git a/apps/api/src/main/java/local/northstar/exercise/ExerciseController.java b/apps/api/src/main/java/local/northstar/exercise/ExerciseController.java
+index 0735bf2..8284e48 100644
+--- a/apps/api/src/main/java/local/northstar/exercise/ExerciseController.java
++++ b/apps/api/src/main/java/local/northstar/exercise/ExerciseController.java
+@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
+ import jakarta.validation.Valid;
+ import jakarta.validation.constraints.*;
+ import local.northstar.catalog.ContentPackage;
++import local.northstar.config.AccountContext;
+ import local.northstar.common.ApiProblems;
+ import local.northstar.knowledge.KnowledgeSources;
+ import org.springframework.dao.DuplicateKeyException;
+@@ -36,16 +37,17 @@ public class ExerciseController {
+     @GetMapping("/api/v1/reading")
+     public Object reading(@RequestParam String lessonId,@RequestParam String versionId) {
+         readingContext(lessonId,versionId);
+-        var words=jdbc.queryForList("SELECT k.id,k.sentence_id AS sentenceId,s.sequence_no AS sequence,s.text AS sourceText,k.term,k.meaning,k.usage_note AS usageNote,k.example_text AS example,COALESCE(f.favorite,FALSE) AS favorite FROM knowledge_point k JOIN sentence s ON s.id=k.sentence_id LEFT JOIN vocabulary_favorite f ON f.knowledge_point_id=k.id WHERE k.lesson_id=? AND k.version_id=? ORDER BY s.sequence_no,k.id",lessonId,versionId);
++        String owner=AccountContext.requireId();
++        var words=jdbc.queryForList("SELECT k.id,k.sentence_id AS sentenceId,s.sequence_no AS sequence,s.text AS sourceText,k.term,k.meaning,k.usage_note AS usageNote,k.example_text AS example,COALESCE(f.favorite,FALSE) AS favorite FROM knowledge_point k JOIN sentence s ON s.id=k.sentence_id LEFT JOIN vocabulary_favorite f ON f.knowledge_point_id=k.id AND f.owner_key=? WHERE k.lesson_id=? AND k.version_id=? ORDER BY s.sequence_no,k.id",owner,lessonId,versionId);
+         for(var word:words) word.put("favorite",((Number)word.get("favorite")).intValue()!=0);
+         var questions=new ArrayList<Object>();
+-        for(var row:jdbc.queryForList("SELECT r.exercise_id,r.payload_json,r.knowledge_point_id,r.sentence_id,COALESCE(p.current_state,'not_started') AS state FROM reading_question r JOIN exercise e ON e.id=r.exercise_id LEFT JOIN reading_progress p ON p.exercise_id=e.id WHERE e.lesson_id=? AND e.version_id=? ORDER BY e.id",lessonId,versionId)) {
++        for(var row:jdbc.queryForList("SELECT r.exercise_id,r.payload_json,r.knowledge_point_id,r.sentence_id,COALESCE(p.current_state,'not_started') AS state FROM reading_question r JOIN exercise e ON e.id=r.exercise_id LEFT JOIN reading_progress p ON p.exercise_id=e.id AND p.owner_key=? WHERE e.lesson_id=? AND e.version_id=? ORDER BY e.id",owner,lessonId,versionId)) {
+             var question=(tools.jackson.databind.node.ObjectNode)mapper.readTree(row.get("payload_json").toString());
+             question.remove(List.of("answerKey","explanation"));
+             question.put("knowledgePointId",row.get("knowledge_point_id").toString());
+             question.put("sentenceId",row.get("sentence_id").toString());
+             question.put("state",row.get("state").toString());
+-            question.set("history",mapper.valueToTree(jdbc.queryForList("SELECT a.id AS attemptId,a.event_id AS eventId,b.option_id AS optionId,a.correct,a.result_json AS resultJson,a.recorded_at AS recordedAt FROM exercise_attempt a JOIN reading_answer b ON b.attempt_id=a.id WHERE a.exercise_id=? ORDER BY a.recorded_at DESC,a.id",row.get("exercise_id"))));
++            question.set("history",mapper.valueToTree(jdbc.queryForList("SELECT a.id AS attemptId,a.event_id AS eventId,b.option_id AS optionId,a.correct,a.result_json AS resultJson,a.recorded_at AS recordedAt FROM exercise_attempt a JOIN reading_answer b ON b.attempt_id=a.id WHERE a.exercise_id=? AND a.owner_key=? AND b.owner_key=? ORDER BY a.recorded_at DESC,a.id",row.get("exercise_id"),owner,owner)));
+             questions.add(question);
+         }
+         return Map.of("vocabulary",words,"questions",questions);
+@@ -55,7 +57,7 @@ public class ExerciseController {
+     public Object favorite(@PathVariable String id,@Valid @RequestBody Favorite value) {
+         readingContext(value.lessonId,value.versionId);
+         if(jdbc.queryForObject("SELECT COUNT(*) FROM knowledge_point WHERE id=? AND lesson_id=? AND version_id=?",Integer.class,id,value.lessonId,value.versionId)!=1) throw failure(422,"CONTEXT_MISMATCH","词条不属于当前课程版本。");
+-        jdbc.update("INSERT INTO vocabulary_favorite(knowledge_point_id,favorite) VALUES (?,?) ON DUPLICATE KEY UPDATE favorite=?,updated_at=UTC_TIMESTAMP(3)",id,value.favorite,value.favorite);
++        jdbc.update("INSERT INTO vocabulary_favorite(owner_key,knowledge_point_id,favorite) VALUES (?,?,?) ON DUPLICATE KEY UPDATE favorite=?,updated_at=UTC_TIMESTAMP(3)",AccountContext.requireId(),id,value.favorite,value.favorite);
+         return Map.of("favorite",value.favorite);
+     }
+     private Map<String,Object> readingTarget(String id,String lesson,String version) {
+@@ -87,15 +89,17 @@ public class ExerciseController {
+             if(!explanation.isBlank()) result.put("explanation",explanation);
+             result.put("algorithmVersion","reading_choice_v1");
+             String attempt=UUID.randomUUID().toString(),evidence=UUID.randomUUID().toString();
+-            jdbc.update("INSERT INTO exercise_attempt(id,event_id,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,TRUE,'reading_choice_v1',?,?)",attempt,value.eventId,value.lessonId,value.versionId,sentence,id,selected.path("text").asText(),correct,mapper.writeValueAsString(result),value.clientOccurredAt);
+-            jdbc.update("INSERT INTO reading_answer(attempt_id,exercise_id,option_id,version_id,sentence_id) VALUES (?,?,?,?,?)",attempt,id,value.optionId,value.versionId,sentence);
+-            jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id) VALUES (?,?,?)",evidence,attempt,value.eventId);
+-            jdbc.update("INSERT INTO reading_progress(exercise_id,current_state) VALUES (?,'practiced') ON DUPLICATE KEY UPDATE current_state='practiced'",id);
++            String owner=AccountContext.requireId();
++            jdbc.update("INSERT INTO exercise_attempt(id,event_id,owner_key,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,?,TRUE,'reading_choice_v1',?,?)",attempt,value.eventId,owner,value.lessonId,value.versionId,sentence,id,selected.path("text").asText(),correct,mapper.writeValueAsString(result),value.clientOccurredAt);
++            jdbc.update("INSERT INTO reading_answer(attempt_id,exercise_id,option_id,version_id,sentence_id,owner_key) VALUES (?,?,?,?,?,?)",attempt,id,value.optionId,value.versionId,sentence,owner);
++            jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id,owner_key) VALUES (?,?,?,?)",evidence,attempt,value.eventId,owner);
++            jdbc.update("INSERT INTO reading_progress(owner_key,exercise_id,current_state) VALUES (?,?,'practiced') ON DUPLICATE KEY UPDATE current_state='practiced'",owner,id);
+             KnowledgeSources.record(jdbc,mapper,attempt,value.eventId,value.lessonId,value.versionId,id,sentence,correct,"reading_choice_v1");
+             local.northstar.knowledge.ConceptReviewSources.record(jdbc,attempt);
+             if(!correct) {
+-                jdbc.update("INSERT INTO review_item(id,sentence_id,version_id,target_key,card_kind,knowledge_point_id) VALUES (?,?,?,?,'reading_choice',?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",knowledge+"-reading",sentence,value.versionId,knowledge,knowledge);
+-                jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id) VALUES (?,?,'reading_evidence_mismatch',?,?)",attempt,knowledge+"-reading",sentence,value.versionId);
++                String item=ownedId(owner,knowledge+"-reading");
++                jdbc.update("INSERT INTO review_item(id,owner_key,sentence_id,version_id,target_key,card_kind,knowledge_point_id) VALUES (?,?,?,?,?,'reading_choice',?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",item,owner,sentence,value.versionId,knowledge,knowledge);
++                jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id,owner_key) VALUES (?,?,'reading_evidence_mismatch',?,?,?)",attempt,item,sentence,value.versionId,owner);
+             }
+             return mapper.valueToTree(Map.of("attemptId",attempt,"eventId",value.eventId,"evidenceId",evidence,"state","practiced","result",result));
+         });
+@@ -105,7 +109,7 @@ public class ExerciseController {
+         return command(value.eventId,"reading-event:"+id,value,() -> {
+             timestamp(value.clientOccurredAt); readingTarget(id,value.lessonId,value.versionId);
+             String state=switch(value.action) { case "start" -> "in_progress"; case "skip" -> "skipped"; case "pause" -> "paused"; default -> throw failure(422,"INVALID_ACTION","不能直接标记阅读练习完成。"); };
+-            jdbc.update("INSERT INTO reading_progress(exercise_id,current_state) VALUES (?,?) ON DUPLICATE KEY UPDATE current_state=?",id,state,state);
++            jdbc.update("INSERT INTO reading_progress(owner_key,exercise_id,current_state) VALUES (?,?,?) ON DUPLICATE KEY UPDATE current_state=?",AccountContext.requireId(),id,state,state);
+             return mapper.valueToTree(Map.of("eventId",value.eventId,"state",state));
+         });
+     }
+@@ -128,16 +132,17 @@ public class ExerciseController {
+             var response=mapper.valueToTree(Map.of("attemptId",attemptId,"eventId",value.eventId,"evidenceId",evidenceId,
+                     "state","practiced","rawText",value.text,"standardText",target.get("text"),"result",result,
+                     "answerExposed",value.answerExposed,"reviewItemId",result.correct()?"":value.sentenceId+"-review"));
+-            jdbc.update("INSERT INTO exercise_attempt(id,event_id,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+-                    attemptId,value.eventId,value.lessonId,value.versionId,value.sentenceId,id,value.text,result.correct(),value.answerExposed,result.algorithmVersion(),mapper.writeValueAsString(result),value.clientOccurredAt);
+-            jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id) VALUES (?,?,?)",evidenceId,attemptId,value.eventId);
++            String owner=AccountContext.requireId();
++            jdbc.update("INSERT INTO exercise_attempt(id,event_id,owner_key,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
++                    attemptId,value.eventId,owner,value.lessonId,value.versionId,value.sentenceId,id,value.text,result.correct(),value.answerExposed,result.algorithmVersion(),mapper.writeValueAsString(result),value.clientOccurredAt);
++            jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id,owner_key) VALUES (?,?,?,?)",evidenceId,attemptId,value.eventId,owner);
+             stage(value.sentenceId,value.versionId,"practiced",1);
+             KnowledgeSources.record(jdbc,mapper,attemptId,value.eventId,value.lessonId,value.versionId,id,value.sentenceId,result.correct(),result.algorithmVersion());
+             local.northstar.knowledge.ConceptReviewSources.record(jdbc,attemptId);
+             if(!result.correct()) {
+-                String itemId=value.sentenceId+"-review";
+-                jdbc.update("INSERT INTO review_item(id,sentence_id,version_id,target_key) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",itemId,value.sentenceId,value.versionId,value.sentenceId);
+-                jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id) VALUES (?,?,'dictation_token_difference',?,?)",attemptId,itemId,value.sentenceId,value.versionId);
++                String itemId=ownedId(owner,value.sentenceId+"-review");
++                jdbc.update("INSERT INTO review_item(id,owner_key,sentence_id,version_id,target_key) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",itemId,owner,value.sentenceId,value.versionId,value.sentenceId);
++                jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id,owner_key) VALUES (?,?,'dictation_token_difference',?,?,?)",attemptId,itemId,value.sentenceId,value.versionId,owner);
+             }
+             return response;
+         });
+@@ -148,25 +153,25 @@ public class ExerciseController {
+             timestamp(value.clientOccurredAt);
+             target(value.lessonId,value.versionId,value.sentenceId);
+             String state=switch(value.action) {case "start" -> "in_progress";case "skip" -> "skipped";case "pause" -> "paused";default -> throw failure(422,"INVALID_ACTION","只支持开始、跳过或暂停；不能直接上报练习完成。");};
+-            jdbc.update("INSERT INTO study_event(event_id,lesson_id,version_id,sentence_id,action,client_occurred_at) VALUES (?,?,?,?,?,?)",value.eventId,value.lessonId,value.versionId,value.sentenceId,value.action,value.clientOccurredAt);
++            jdbc.update("INSERT INTO study_event(event_id,owner_key,lesson_id,version_id,sentence_id,action,client_occurred_at) VALUES (?,?,?,?,?,?,?)",value.eventId,AccountContext.requireId(),value.lessonId,value.versionId,value.sentenceId,value.action,value.clientOccurredAt);
+             stage(value.sentenceId,value.versionId,state,0);
+             return mapper.valueToTree(Map.of("eventId",value.eventId,"state",state));
+         });
+     }
+     private void stage(String sentence,String version,String state,int increment) {
+-        jdbc.update("INSERT INTO study_stage(sentence_id,version_id,current_state,practice_count) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE current_state=?,practice_count=practice_count+?",sentence,version,state,increment,state,increment);
++        jdbc.update("INSERT INTO study_stage(owner_key,sentence_id,version_id,current_state,practice_count) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE current_state=?,practice_count=practice_count+?",AccountContext.requireId(),sentence,version,state,increment,state,increment);
+     }
+     @GetMapping("/api/v1/study/stages")
+     public Object stages(@RequestParam String lessonId,@RequestParam String versionId) {
+-        return jdbc.queryForList("SELECT s.id AS sentenceId,COALESCE(t.current_state,'not_started') AS state,COALESCE(t.practice_count,0) AS practiceCount FROM sentence s LEFT JOIN study_stage t ON t.sentence_id=s.id WHERE s.lesson_id=? AND s.lesson_version_id=? ORDER BY s.sequence_no",lessonId,versionId);
++        return jdbc.queryForList("SELECT s.id AS sentenceId,COALESCE(t.current_state,'not_started') AS state,COALESCE(t.practice_count,0) AS practiceCount FROM sentence s LEFT JOIN study_stage t ON t.sentence_id=s.id AND t.owner_key=? WHERE s.lesson_id=? AND s.lesson_version_id=? ORDER BY s.sequence_no",AccountContext.requireId(),lessonId,versionId);
+     }
+     @GetMapping("/api/v1/reviews/items")
+     public Object reviews() {
+-        return jdbc.queryForList("SELECT r.id,r.status,a.id AS attemptId,a.lesson_id AS lessonId,a.version_id AS versionId,a.sentence_id AS sentenceId,a.exercise_id AS exerciseId,e.kind,COALESCE(r.knowledge_point_id,rq.knowledge_point_id) AS knowledgePointId,ra.option_id AS optionId,a.raw_text AS rawText,s.sequence_no AS sequence,s.text AS standardText,rs.reason,a.recorded_at AS recordedAt FROM review_item r JOIN review_source rs ON rs.item_id=r.id JOIN exercise_attempt a ON a.id=rs.attempt_id JOIN exercise e ON e.id=a.exercise_id LEFT JOIN reading_question rq ON rq.exercise_id=e.id LEFT JOIN reading_answer ra ON ra.attempt_id=a.id JOIN sentence s ON s.id=a.sentence_id ORDER BY a.recorded_at DESC,a.id");
++        return jdbc.queryForList("SELECT r.id,r.status,a.id AS attemptId,a.lesson_id AS lessonId,a.version_id AS versionId,a.sentence_id AS sentenceId,a.exercise_id AS exerciseId,e.kind,COALESCE(r.knowledge_point_id,rq.knowledge_point_id) AS knowledgePointId,ra.option_id AS optionId,a.raw_text AS rawText,s.sequence_no AS sequence,s.text AS standardText,rs.reason,a.recorded_at AS recordedAt FROM review_item r JOIN review_source rs ON rs.item_id=r.id AND rs.owner_key=r.owner_key JOIN exercise_attempt a ON a.id=rs.attempt_id AND a.owner_key=r.owner_key JOIN exercise e ON e.id=a.exercise_id LEFT JOIN reading_question rq ON rq.exercise_id=e.id LEFT JOIN reading_answer ra ON ra.attempt_id=a.id AND ra.owner_key=r.owner_key JOIN sentence s ON s.id=a.sentence_id WHERE r.owner_key=? ORDER BY a.recorded_at DESC,a.id",AccountContext.requireId());
+     }
+     @GetMapping("/api/v1/drafts/{sentence}")
+     public Object draft(@PathVariable String sentence,@RequestParam String lessonId,@RequestParam String versionId) {
+-        var rows=jdbc.queryForList("SELECT raw_text AS text,row_version AS rowVersion FROM exercise_draft WHERE sentence_id=? AND lesson_id=? AND version_id=?",sentence,lessonId,versionId);
++        var rows=jdbc.queryForList("SELECT raw_text AS text,row_version AS rowVersion FROM exercise_draft WHERE owner_key=? AND sentence_id=? AND lesson_id=? AND version_id=?",AccountContext.requireId(),sentence,lessonId,versionId);
+         return rows.isEmpty()?Map.of("text","","rowVersion",0):rows.getFirst();
+     }
+     @PutMapping("/api/v1/drafts/{sentence}")
+@@ -177,9 +182,9 @@ public class ExerciseController {
+         if(!match.matches("\"[0-9]{1,16}\"")) throw failure(400,"INVALID_REVISION","版本号格式不正确。");
+         long revision=Long.parseLong(match.substring(1,match.length()-1));
+         if(revision==0) {
+-            try {jdbc.update("INSERT INTO exercise_draft(sentence_id,lesson_id,version_id,raw_text) VALUES (?,?,?,?)",sentence,value.lessonId,value.versionId,value.text);}
++            try {jdbc.update("INSERT INTO exercise_draft(owner_key,sentence_id,lesson_id,version_id,raw_text) VALUES (?,?,?,?,?)",AccountContext.requireId(),sentence,value.lessonId,value.versionId,value.text);}
+             catch(DuplicateKeyException error) {throw failure(412,"DRAFT_VERSION_CONFLICT","另一页面已保存此句草稿；保留本机文本，请比较两份草稿。");}
+-        } else if(jdbc.update("UPDATE exercise_draft SET raw_text=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE sentence_id=? AND lesson_id=? AND version_id=? AND row_version=?",value.text,sentence,value.lessonId,value.versionId,revision)!=1)
++        } else if(jdbc.update("UPDATE exercise_draft SET raw_text=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND sentence_id=? AND lesson_id=? AND version_id=? AND row_version=?",value.text,AccountContext.requireId(),sentence,value.lessonId,value.versionId,revision)!=1)
+             throw failure(412,"DRAFT_VERSION_CONFLICT","草稿版本冲突；保留本机文本，请比较两份草稿。");
+         return Map.of("rowVersion",revision+1);
+     }
+@@ -200,9 +205,9 @@ public class ExerciseController {
+         var previous=replay(eventId,hash); if(previous!=null) return previous;
+         try {
+             return tx.execute(status -> {
+-                jdbc.update("INSERT INTO command_receipt(event_id,payload_hash) VALUES (?,?)",eventId,hash);
++                jdbc.update("INSERT INTO command_receipt(event_id,owner_key,payload_hash) VALUES (?,?,?)",eventId,AccountContext.requireId(),hash);
+                 JsonNode response=work.get();
+-                jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=?",mapper.writeValueAsString(response),eventId);
++                jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=? AND owner_key=?",mapper.writeValueAsString(response),eventId,AccountContext.requireId());
+                 return response;
+             });
+         } catch(DuplicateKeyException error) {
+@@ -211,7 +216,7 @@ public class ExerciseController {
+         }
+     }
+     private JsonNode replay(String event,String hash) {
+-        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=?",event);
++        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=? AND owner_key=?",event,AccountContext.requireId());
+         if(rows.isEmpty()) return null;
+         var row=rows.getFirst();
+         if(!hash.equals(row.get("payload_hash"))) throw failure(409,"IDEMPOTENCY_CONFLICT","相同事件标识不能提交不同内容。");
+@@ -220,6 +225,7 @@ public class ExerciseController {
+     @ExceptionHandler(Failure.class)
+     public ProblemDetail failure(Failure error,HttpServletRequest request) {return ApiProblems.problem(HttpStatus.valueOf(error.status),error.code,error.getMessage(),request.getRequestURI());}
+     private static Failure failure(int status,String code,String message) {return new Failure(status,code,message);}
++    private static String ownedId(String owner,String value) {return owner.equals("00000000-0000-4000-8000-000000000001")?value:UUID.nameUUIDFromBytes((owner+":"+value).getBytes(StandardCharsets.UTF_8)).toString();}
+     static class Failure extends RuntimeException {
+         final int status;final String code;
+         Failure(int status,String code,String message) {super(message);this.status=status;this.code=code;}
+diff --git a/apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java b/apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java
+index 7923e7c..a0c4b38 100644
+--- a/apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java
++++ b/apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java
+@@ -15,6 +15,7 @@ import tools.jackson.databind.JsonNode;
+ import tools.jackson.databind.json.JsonMapper;
+ import tools.jackson.databind.node.ObjectNode;
+ import local.northstar.knowledge.KnowledgeSources;
++import local.northstar.config.AccountContext;
+ 
+ @RestController
+ public class QuizReviewController {
+@@ -45,17 +46,17 @@ public class QuizReviewController {
+             response.put("questions",questions);response.put("setId",set.get("id"));response.put("setHash",set.get("set_hash"));response.put("protocolVersion","quiz-submit-v2");response.put("totalCount",questions.size());
+         }
+         response.put("history",history(lessonId,versionId));
+-        var states=jdbc.queryForList("SELECT current_state FROM quiz_progress WHERE version_id=?",versionId);
++        var states=jdbc.queryForList("SELECT current_state FROM quiz_progress WHERE version_id=? AND owner_key=?",versionId,AccountContext.requireId());
+         response.put("state",states.isEmpty()?"not_started":states.getFirst().get("current_state"));return response;
+     }
+     @GetMapping("/api/v1/quiz/history")
+     public Object history(@RequestParam String lessonId,@RequestParam String versionId) {
+         if(jdbc.queryForObject("SELECT COUNT(*) FROM lesson_version WHERE id=? AND lesson_id=?",Integer.class,versionId,lessonId)!=1)throw invalid("课程版本不匹配。");
+-        var history=jdbc.queryForList("SELECT id,correct_count AS correctCount,total_count AS totalCount,submitted_count AS submittedCount,set_id AS setId,set_hash AS setHash,exposure_status AS exposureStatus,submitted_at AS submittedAt FROM quiz_run WHERE lesson_id=? AND version_id=? ORDER BY submitted_at DESC,id",lessonId,versionId);
++        var history=jdbc.queryForList("SELECT id,correct_count AS correctCount,total_count AS totalCount,submitted_count AS submittedCount,set_id AS setId,set_hash AS setHash,exposure_status AS exposureStatus,submitted_at AS submittedAt FROM quiz_run WHERE lesson_id=? AND version_id=? AND owner_key=? ORDER BY submitted_at DESC,id",lessonId,versionId,AccountContext.requireId());
+         boolean visible=true;try{context(lessonId,versionId);}catch(RuntimeException inaccessible){visible=false;}
+         for(var run:history) {
+             run.put("verified",QuizSets.verifiedRun(jdbc,run.get("id")));
+-            run.put("answers",visible?jdbc.queryForList("SELECT i.exercise_id AS exerciseId,i.sentence_id AS sentenceId,i.attempt_id AS attemptId,i.option_id AS optionId,i.ordinal,CAST(i.question_json AS CHAR CHARACTER SET utf8mb4) AS questionJson,a.correct,a.result_json AS resultJson,s.sequence_no AS sequence FROM quiz_run_item i JOIN exercise_attempt a ON a.id=i.attempt_id JOIN sentence s ON s.id=i.sentence_id WHERE i.run_id=? ORDER BY i.ordinal",run.get("id")):List.of());
++            run.put("answers",visible?jdbc.queryForList("SELECT i.exercise_id AS exerciseId,i.sentence_id AS sentenceId,i.attempt_id AS attemptId,i.option_id AS optionId,i.ordinal,CAST(i.question_json AS CHAR CHARACTER SET utf8mb4) AS questionJson,a.correct,a.result_json AS resultJson,s.sequence_no AS sequence FROM quiz_run_item i JOIN exercise_attempt a ON a.id=i.attempt_id JOIN sentence s ON s.id=i.sentence_id WHERE i.run_id=? AND a.owner_key=? ORDER BY i.ordinal",run.get("id"),AccountContext.requireId()):List.of());
+             run.put("contentAvailable",visible);
+         }
+         return history;
+@@ -81,6 +82,7 @@ public class QuizReviewController {
+     private JsonNode submitSet(String eventId,String lesson,String version,Map<String,String> answers,String occurredAt,Map<String,Object> set,boolean dynamic) {
+         context(lesson,version);time(occurredAt);
+         var questions=QuizSets.items(jdbc,set.get("id").toString());
++        String owner=AccountContext.requireId();
+         if(questions.isEmpty() || !answers.keySet().equals(new HashSet<>(questions.stream().map(q->q.get("exercise_id").toString()).toList())))throw invalid("请完成题集中的全部题目，不得遗漏或添加题目。");
+             var results=new ArrayList<Map<String,Object>>();int correctCount=0;
+             for(var row:questions) {
+@@ -92,25 +94,26 @@ public class QuizReviewController {
+                 results.add(Map.of("exerciseId",id,"optionId",selected,"selectedText",selectedText,"correct",correct,"answerKey",q.path("answerKey").asText(),"explanation",q.path("explanation").asText(),"sentenceId",row.get("sentence_id"),"knowledgePointId",row.get("knowledge_point_id"),"algorithmVersion","quiz_choice_v1"));
+             }
+             String run=UUID.randomUUID().toString();
+-            jdbc.update("INSERT INTO quiz_run(id,event_id,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?,?,?,?,?,?,?,?,'unknown','quiz_choice_v1')",run,eventId,lesson,version,correctCount,questions.size(),answers.size(),set.get("id"),set.get("set_hash"));
++            jdbc.update("INSERT INTO quiz_run(id,event_id,owner_key,lesson_id,version_id,correct_count,total_count,submitted_count,set_id,set_hash,exposure_status,measurement_policy_version) VALUES (?,?,?,?,?,?,?,?,?,?,'unknown','quiz_choice_v1')",run,eventId,owner,lesson,version,correctCount,questions.size(),answers.size(),set.get("id"),set.get("set_hash"));
+             for(var result:results) {
+                 String id=result.get("exerciseId").toString(),sentence=result.get("sentenceId").toString(),point=result.get("knowledgePointId").toString();
+                 String attempt=UUID.randomUUID().toString(),event=UUID.nameUUIDFromBytes((eventId+":"+id).getBytes(StandardCharsets.UTF_8)).toString();
+                 String resultJson=mapper.writeValueAsString(result);
+                 // Stable child events retain the parent command via quiz_run.event_id.
+-                jdbc.update("INSERT INTO command_receipt(event_id,payload_hash,response_json) VALUES (?,SHA2(?,256),?)",event,eventId+":"+id,resultJson);
+-                jdbc.update("INSERT INTO exercise_attempt(id,event_id,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,FALSE,'quiz_choice_v1',?,?)",attempt,event,lesson,version,sentence,id,result.get("selectedText"),result.get("correct"),resultJson,occurredAt);
+-                jdbc.update("INSERT INTO quiz_answer(run_id,exercise_id,attempt_id,version_id,sentence_id,option_id) VALUES (?,?,?,?,?,?)",run,id,attempt,version,sentence,result.get("optionId"));
+-                jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id) VALUES (?,?,?)",UUID.randomUUID().toString(),attempt,event);
++                jdbc.update("INSERT INTO command_receipt(event_id,owner_key,payload_hash,response_json) VALUES (?,?,SHA2(?,256),?)",event,owner,eventId+":"+id,resultJson);
++                jdbc.update("INSERT INTO exercise_attempt(id,event_id,owner_key,lesson_id,version_id,sentence_id,exercise_id,raw_text,correct,answer_exposed,algorithm_version,result_json,client_occurred_at) VALUES (?,?,?,?,?,?,?,?,?,FALSE,'quiz_choice_v1',?,?)",attempt,event,owner,lesson,version,sentence,id,result.get("selectedText"),result.get("correct"),resultJson,occurredAt);
++                jdbc.update("INSERT INTO quiz_answer(run_id,exercise_id,attempt_id,version_id,sentence_id,option_id,owner_key) VALUES (?,?,?,?,?,?,?)",run,id,attempt,version,sentence,result.get("optionId"),owner);
++                jdbc.update("INSERT INTO learning_evidence(id,attempt_id,event_id,owner_key) VALUES (?,?,?,?)",UUID.randomUUID().toString(),attempt,event,owner);
+                 var source=questions.stream().filter(q->q.get("exercise_id").equals(id)).findFirst().orElseThrow();
+                 jdbc.update("INSERT INTO quiz_run_item(run_id,exercise_id,version_id,sentence_id,set_id,set_hash,ordinal,question_json,attempt_id,option_id) VALUES (?,?,?,?,?,?,?,?,?,?)",run,id,version,sentence,set.get("id"),set.get("set_hash"),source.get("ordinal"),source.get("question_text"),attempt,result.get("optionId"));
+                 KnowledgeSources.record(jdbc,mapper,attempt,event,lesson,version,id,sentence,(Boolean)result.get("correct"),"quiz_choice_v1");
+                 local.northstar.knowledge.ConceptReviewSources.record(jdbc,attempt);
+                 fault.afterItem(results.indexOf(result)+1,questions.size());
+                 if(!(Boolean)result.get("correct")) {
+-                    String item=point+"-quiz";
+-                    jdbc.update("INSERT INTO review_item(id,sentence_id,version_id,target_key,card_kind,knowledge_point_id) VALUES (?,?,?,?,'quiz_choice',?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",item,sentence,version,point,point);
+-                    jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id) VALUES (?,?,'quiz_choice_mismatch',?,?)",attempt,item,sentence,version);
++                    String base=point+"-quiz";
++                    String item=owner.equals("00000000-0000-4000-8000-000000000001")?base:UUID.nameUUIDFromBytes((owner+":"+base).getBytes(StandardCharsets.UTF_8)).toString();
++                    jdbc.update("INSERT INTO review_item(id,owner_key,sentence_id,version_id,target_key,card_kind,knowledge_point_id) VALUES (?,?,?,?,?,'quiz_choice',?) ON DUPLICATE KEY UPDATE due_at=LEAST(due_at,UTC_TIMESTAMP(3)),reps=0,row_version=row_version+1",item,owner,sentence,version,point,point);
++                    jdbc.update("INSERT INTO review_source(attempt_id,item_id,reason,sentence_id,version_id,owner_key) VALUES (?,?,'quiz_choice_mismatch',?,?,?)",attempt,item,sentence,version,owner);
+                 }
+             }
+         progress(version,"practiced");
+@@ -118,7 +121,7 @@ public class QuizReviewController {
+         if(dynamic){response.put("totalCount",questions.size());response.put("submittedCount",answers.size());response.put("setId",set.get("id"));response.put("setHash",set.get("set_hash"));}
+         fault.beforeReceipt();return mapper.valueToTree(response);
+     }
+-    private void progress(String version,String state) {jdbc.update("INSERT INTO quiz_progress(version_id,current_state) VALUES (?,?) ON DUPLICATE KEY UPDATE current_state=?",version,state,state);}
++    private void progress(String version,String state) {jdbc.update("INSERT INTO quiz_progress(owner_key,version_id,current_state) VALUES (?,?,?) ON DUPLICATE KEY UPDATE current_state=?",AccountContext.requireId(),version,state,state);}
+     @PostMapping("/api/v1/quiz/events")
+     public JsonNode event(@Valid @RequestBody QuizEvent value) {
+         return commands.command(value.eventId,"quiz-event",value,()->{
+@@ -129,26 +132,29 @@ public class QuizReviewController {
+     }
+     @GetMapping("/api/v1/reviews/due")
+     public Object due(@RequestParam(defaultValue="false") boolean all) {
+-        var items=jdbc.queryForList("SELECT r.id,(r.due_at<=UTC_TIMESTAMP(3)) AS due,r.sentence_id AS sentenceId,r.version_id AS versionId,s.lesson_id AS lessonId,v.payload_json->>'$.title' AS lessonTitle,s.sequence_no AS sequence,s.translation AS prompt,r.card_kind AS cardKind,k.id AS knowledgePointId,r.due_at AS dueAt,r.row_version AS rowVersion,r.reps,r.scheduler_version AS schedulerVersion FROM review_item r JOIN sentence s ON s.id=r.sentence_id JOIN lesson_version v ON v.id=r.version_id LEFT JOIN knowledge_point k ON k.id=r.knowledge_point_id WHERE r.status='pending' AND r.owner_key='local'"+(all?"":" AND r.due_at<=UTC_TIMESTAMP(3)")+" ORDER BY r.due_at,r.id");
++        String owner=AccountContext.requireId();
++        var items=jdbc.queryForList("SELECT r.id,(r.due_at<=UTC_TIMESTAMP(3)) AS due,r.sentence_id AS sentenceId,r.version_id AS versionId,s.lesson_id AS lessonId,v.payload_json->>'$.title' AS lessonTitle,s.sequence_no AS sequence,s.translation AS prompt,r.card_kind AS cardKind,k.id AS knowledgePointId,r.due_at AS dueAt,r.row_version AS rowVersion,r.reps,r.scheduler_version AS schedulerVersion FROM review_item r JOIN sentence s ON s.id=r.sentence_id JOIN lesson_version v ON v.id=r.version_id LEFT JOIN knowledge_point k ON k.id=r.knowledge_point_id WHERE r.status='pending' AND r.owner_key=?"+(all?"":" AND r.due_at<=UTC_TIMESTAMP(3)")+" ORDER BY r.due_at,r.id",owner);
+         for(var item:items) {
+-            item.put("sources",jdbc.queryForList("SELECT a.id AS attemptId,a.exercise_id AS exerciseId,rs.reason,a.recorded_at AS recordedAt FROM review_source rs JOIN exercise_attempt a ON a.id=rs.attempt_id WHERE rs.item_id=? ORDER BY a.recorded_at DESC,a.id",item.get("id")));
+-            item.put("history",jdbc.queryForList("SELECT event_id AS eventId,rating,origin,next_due_at AS nextDueAt,recorded_at AS recordedAt FROM review_result WHERE item_id=? ORDER BY recorded_at DESC,event_id",item.get("id")));
++            item.put("sources",jdbc.queryForList("SELECT a.id AS attemptId,a.exercise_id AS exerciseId,rs.reason,a.recorded_at AS recordedAt FROM review_source rs JOIN exercise_attempt a ON a.id=rs.attempt_id WHERE rs.item_id=? AND rs.owner_key=? AND a.owner_key=? ORDER BY a.recorded_at DESC,a.id",item.get("id"),owner,owner));
++            item.put("history",jdbc.queryForList("SELECT event_id AS eventId,rating,origin,next_due_at AS nextDueAt,recorded_at AS recordedAt FROM review_result WHERE item_id=? AND owner_key=? ORDER BY recorded_at DESC,event_id",item.get("id"),owner));
+         }
+         return items;
+     }
+     @GetMapping("/api/v1/reviews/{id}/answer")
+     public Object answer(@PathVariable String id) {
+-        var rows=jdbc.queryForList("SELECT s.text,s.explanation FROM review_item r JOIN sentence s ON s.id=r.sentence_id WHERE r.id=? AND r.owner_key='local'",id);
++        String owner=AccountContext.requireId();
++        var rows=jdbc.queryForList("SELECT s.text,s.explanation FROM review_item r JOIN sentence s ON s.id=r.sentence_id WHERE r.id=? AND r.owner_key=?",id,owner);
+         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"复习卡不存在。");
+         var answer=rows.getFirst();
+-        answer.put("attempts",jdbc.queryForList("SELECT a.id AS attemptId,a.raw_text AS rawText,a.recorded_at AS recordedAt FROM review_source rs JOIN exercise_attempt a ON a.id=rs.attempt_id WHERE rs.item_id=? ORDER BY a.recorded_at DESC,a.id",id));
++        answer.put("attempts",jdbc.queryForList("SELECT a.id AS attemptId,a.raw_text AS rawText,a.recorded_at AS recordedAt FROM review_source rs JOIN exercise_attempt a ON a.id=rs.attempt_id WHERE rs.item_id=? AND rs.owner_key=? AND a.owner_key=? ORDER BY a.recorded_at DESC,a.id",id,owner,owner));
+         return answer;
+     }
+     @PostMapping("/api/v1/reviews/{id}/results")
+     public JsonNode rate(@PathVariable String id,@Valid @RequestBody ReviewRating value) {
+         return commands.command(value.eventId,"review-rating:"+id,value,()->{
+             context(value.lessonId,value.versionId);time(value.clientOccurredAt);
+-            var rows=jdbc.queryForList("SELECT * FROM review_item WHERE id=? AND owner_key='local' FOR UPDATE",id);
++            String owner=AccountContext.requireId();
++            var rows=jdbc.queryForList("SELECT * FROM review_item WHERE id=? AND owner_key=? FOR UPDATE",id,owner);
+             if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"复习卡不存在。");
+             var row=rows.getFirst();
+             if(!row.get("version_id").equals(value.versionId) || !row.get("sentence_id").equals(value.sentenceId) || !jdbc.queryForObject("SELECT lesson_id FROM lesson_version WHERE id=?",String.class,value.versionId).equals(value.lessonId))throw invalid("复习上下文不匹配。");
+@@ -157,8 +163,8 @@ public class QuizReviewController {
+             if(due.isAfter(now))throw new ResponseStatusException(HttpStatus.CONFLICT,"此卡尚未到期，请到期后再复习。");
+             if(!value.answerRevealed || !Set.of("again","good").contains(value.rating))throw invalid("请先翻卡，再选择真实的人工自评。");
+             int reps=((Number)row.get("reps")).intValue();Instant next=SimpleScheduler.next(clock,value.rating,reps);
+-            jdbc.update("INSERT INTO review_result(event_id,item_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at) VALUES (?,?,?,?,?,?,?)",value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt);
+-            jdbc.update("UPDATE review_item SET due_at=?,reps=?,row_version=row_version+1 WHERE id=?",Timestamp.from(next),value.rating.equals("good")?reps+1:0,id);
++            jdbc.update("INSERT INTO review_result(event_id,item_id,rating,previous_due_at,next_due_at,previous_row_version,client_occurred_at,owner_key) VALUES (?,?,?,?,?,?,?,?)",value.eventId,id,value.rating,Timestamp.from(due),Timestamp.from(next),value.rowVersion,value.clientOccurredAt,owner);
++            jdbc.update("UPDATE review_item SET due_at=?,reps=?,row_version=row_version+1 WHERE id=? AND owner_key=?",Timestamp.from(next),value.rating.equals("good")?reps+1:0,id,owner);
+             return mapper.valueToTree(Map.of("eventId",value.eventId,"nextDueAt",next.toString(),"rowVersion",value.rowVersion+1,"origin","self_rating","schedulerVersion","simple_v1"));
+         });
+     }
+diff --git a/apps/api/src/main/java/local/northstar/exportimport/ExportController.java b/apps/api/src/main/java/local/northstar/exportimport/ExportController.java
+index c6e5662..3ed7cf7 100644
+--- a/apps/api/src/main/java/local/northstar/exportimport/ExportController.java
++++ b/apps/api/src/main/java/local/northstar/exportimport/ExportController.java
+@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
+ import java.security.MessageDigest;
+ import java.util.*;
+ import local.northstar.config.DatabaseGuard;
++import local.northstar.config.AccountContext;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.jdbc.core.JdbcTemplate;
+ import org.springframework.transaction.annotation.Isolation;
+@@ -29,9 +30,11 @@ public class ExportController {
+             var columns=db.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? ORDER BY ordinal_position",String.class,table);
+             var keys=db.queryForList("SELECT column_name FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND table_name=? AND constraint_name='PRIMARY' ORDER BY ordinal_position",String.class,table);
+             if(keys.isEmpty())throw new IllegalStateException("Snapshot requires primary keys");
+-            var rows=db.query("SELECT * FROM `"+table+"` ORDER BY "+String.join(",",keys.stream().map(k->"`"+k+"`").toList()),(rs,n)->{
++            String ownerFilter=columns.contains("owner_key")?" WHERE owner_key=?":"";
++            boolean credentialTable=Set.of("user_account","auth_session").contains(table);
++            var rows=credentialTable?List.<List<String>>of():db.query("SELECT * FROM `"+table+"`"+ownerFilter+" ORDER BY "+String.join(",",keys.stream().map(k->"`"+k+"`").toList()),(rs,n)->{
+                 var row=new ArrayList<String>();for(int i=1;i<=columns.size();i++)row.add(rs.getString(i));return row;
+-            });
++            },columns.contains("owner_key")?new Object[]{AccountContext.requireId()}:new Object[]{});
+             result.put(table,Map.of("columns",columns,"rows",rows));
+         }
+         return result;
+@@ -51,7 +54,7 @@ public class ExportController {
+     public Map<String,String> export(){
+         String schema=db.queryForObject("SELECT version FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank DESC LIMIT 1",String.class);
+         var payload=new LinkedHashMap<String,Object>();
+-        payload.put("project",DatabaseGuard.PROJECT);payload.put("owner","local");payload.put("schemaVersion",schema);payload.put("exportedAt",java.time.Instant.now().toString());
++        payload.put("project",DatabaseGuard.PROJECT);payload.put("owner",AccountContext.requireId());payload.put("schemaVersion",schema);payload.put("exportedAt",java.time.Instant.now().toString());
+         payload.put("mediaIncluded",false);payload.put("browserBuffersIncluded",false);payload.put("tables",tables());
+         String raw=json.writeValueAsString(payload);return Map.of("format","northstar.snapshot.v1","sha256",hash(raw),"payloadJson",raw);
+     }
+@@ -61,7 +64,7 @@ public class ExportController {
+         if(envelope.size()!=3 || !envelope.path("format").asText().equals("northstar.snapshot.v1") || !envelope.path("payloadJson").isString() || envelope.path("payloadJson").asText().length()>32*1024*1024)throw invalid();
+         String raw=envelope.path("payloadJson").asText();if(!hash(raw).equals(envelope.path("sha256").asText()))throw invalid();
+         JsonNode payload;try{payload=json.readTree(raw);}catch(Exception e){throw invalid();}
+-        if(payload.size()!=7 || !payload.path("project").asText().equals(DatabaseGuard.PROJECT) || !payload.path("owner").asText().equals("local") || !payload.path("mediaIncluded").isBoolean() || payload.path("mediaIncluded").asBoolean() || payload.path("browserBuffersIncluded").asBoolean() || !payload.path("browserBuffersIncluded").isBoolean())throw invalid();
++        if(payload.size()!=7 || !payload.path("project").asText().equals(DatabaseGuard.PROJECT) || !payload.path("owner").asText().equals(AccountContext.requireId()) || !payload.path("mediaIncluded").isBoolean() || payload.path("mediaIncluded").asBoolean() || payload.path("browserBuffersIncluded").asBoolean() || !payload.path("browserBuffersIncluded").isBoolean())throw invalid();
+         try{java.time.Instant.parse(payload.path("exportedAt").asText());}catch(Exception e){throw invalid();}
+         String schema=db.queryForObject("SELECT version FROM flyway_schema_history WHERE success=1 ORDER BY installed_rank DESC LIMIT 1",String.class);
+         if(!schema.equals(payload.path("schemaVersion").asText()))throw invalid();
+@@ -71,15 +74,15 @@ public class ExportController {
+         for(String table:baseline.propertyNames()){
+             JsonNode data=incoming.path(table);if(data.size()!=2 || !data.path("columns").equals(baseline.path(table).path("columns")) || !data.path("rows").isArray() || data.path("rows").size()>100000)throw invalid();
+             int width=data.path("columns").size();for(var row:data.path("rows")){if(!row.isArray() || row.size()!=width)throw invalid();for(var cell:row)if(!cell.isNull() && !cell.isString())throw invalid();}
+-            if((CONTENT.contains(table) || Set.of("import_batch","import_entry","import_mutex").contains(table)) && !data.equals(baseline.path(table)))throw invalid();
++            if((CONTENT.contains(table) || Set.of("import_batch","import_entry","import_mutex","user_account","auth_session").contains(table)) && !data.equals(baseline.path(table)))throw invalid();
+             if(table.equals("flyway_schema_history") && !migrationSignature(data).equals(migrationSignature(baseline.path(table))))throw invalid();
+             if(table.equals("project_identity") && (data.path("rows").size()!=1 || !data.path("rows").path(0).path(0).asText().equals(DatabaseGuard.PROJECT)))throw invalid();
+-            if(table.equals("user_setting") && (data.path("rows").size()!=1 || !data.path("rows").path(0).path(0).asText().equals("local")))throw invalid();
++            if(table.equals("user_setting") && (data.path("rows").size()!=1 || !data.path("rows").path(0).path(0).asText().equals(AccountContext.requireId())))throw invalid();
+             for(int i=0;i<width;i++) {
+                 String column=data.path("columns").path(i).asText();
+                 for(var row:data.path("rows")) {
+                     var cell=row.path(i);if(cell.isNull())continue;
+-                    if(column.equals("owner_key") && !cell.asText().equals("local"))throw invalid();
++                    if(column.equals("owner_key") && !cell.asText().equals(AccountContext.requireId()))throw invalid();
+                     if(column.equals("project_key") && !cell.asText().equals(DatabaseGuard.PROJECT))throw invalid();
+                     if(column.equals("event_id") || (table.equals("personal_recording") && column.equals("id"))) {
+                         try{if(!UUID.fromString(cell.asText()).toString().equals(cell.asText()))throw invalid();}catch(IllegalArgumentException e){throw invalid();}
+diff --git a/apps/api/src/main/java/local/northstar/health/HealthController.java b/apps/api/src/main/java/local/northstar/health/HealthController.java
+index 0ee9c1e..0c37c4f 100644
+--- a/apps/api/src/main/java/local/northstar/health/HealthController.java
++++ b/apps/api/src/main/java/local/northstar/health/HealthController.java
+@@ -4,6 +4,7 @@ import java.time.Instant;
+ import java.util.Map;
+ import local.northstar.common.ApiProblems;
+ import local.northstar.config.DatabaseGuard;
++import local.northstar.config.AccountContext;
+ import org.springframework.dao.DataAccessException;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.ResponseEntity;
+@@ -19,7 +20,7 @@ public class HealthController {
+     @GetMapping("/api/v1/health")
+     public ResponseEntity<?> health() {
+         try {
+-            String project = jdbc.queryForObject("SELECT p.project_key FROM project_identity p JOIN user_setting s ON s.project_key = p.project_key WHERE s.owner_key = 'local'", String.class);
++            String project = jdbc.queryForObject("SELECT project_key FROM project_identity", String.class);
+             String version = jdbc.queryForObject("SELECT version FROM flyway_schema_history WHERE success = TRUE AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1", String.class);
+             if (!DatabaseGuard.PROJECT.equals(project) || version == null) {
+                 return unavailable();
+@@ -45,7 +46,7 @@ public class HealthController {
+ 
+     @GetMapping("/api/v1/settings")
+     public Map<String, Object> settings() {
+-        return jdbc.queryForMap("SELECT timezone, default_speed AS defaultSpeed, show_translation AS showTranslation, show_hints AS showHints, shortcut_enabled AS shortcutEnabled, recording_retention AS recordingRetention, recording_enabled AS recordingEnabled, row_version AS rowVersion FROM user_setting WHERE owner_key = 'local'");
++        return jdbc.queryForMap("SELECT timezone, default_speed AS defaultSpeed, show_translation AS showTranslation, show_hints AS showHints, shortcut_enabled AS shortcutEnabled, recording_retention AS recordingRetention, recording_enabled AS recordingEnabled, row_version AS rowVersion FROM user_setting WHERE owner_key = ?", AccountContext.requireId());
+     }
+ 
+     public record Health(String status, String database, String project, String migrationVersion, Instant checkedAt) {}
+diff --git a/apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java b/apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java
+index 38d2f9c..c7e9311 100644
+--- a/apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java
++++ b/apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java
+@@ -1,12 +1,14 @@
+ package local.northstar.knowledge;
+ 
+ import java.util.UUID;
++import local.northstar.config.AccountContext;
+ import org.springframework.jdbc.core.JdbcOperations;
+ 
+ /** Appends wrong-answer evidence to concept cards; only frozen target relations from failed attempts qualify. */
+ public final class ConceptReviewSources {
+     private ConceptReviewSources() {}
+     public static void record(JdbcOperations db,String attemptId) {
++        String owner=AccountContext.requireId();
+         var targets=db.queryForList("""
+             SELECT ak.occurrence_id AS occurrenceId,ak.exercise_id AS exerciseId,ak.version_id AS versionId,ak.concept_id AS conceptId
+             FROM attempt_knowledge ak JOIN exercise_attempt a ON a.id=ak.attempt_id
+@@ -18,10 +20,10 @@ public final class ConceptReviewSources {
+             // The upsert converges concurrent creators on one card; the locking read sees the committed
+             // winner even under REPEATABLE READ, where this transaction's earlier snapshot cannot.
+             String fresh=UUID.randomUUID().toString();
+-            db.update("INSERT INTO concept_review_card(id,concept_id,prompt_kind,protocol_version) VALUES (?,?,'meaning_recall','concept_review_v1') ON DUPLICATE KEY UPDATE id=id",fresh,concept);
+-            String cardId=db.queryForObject("SELECT id FROM concept_review_card WHERE owner_key='local' AND concept_id=? AND prompt_kind='meaning_recall' AND protocol_version='concept_review_v1' FOR UPDATE",String.class,concept);
+-            db.update("INSERT INTO concept_review_source(card_id,attempt_id,occurrence_id,exercise_id,version_id,concept_id) VALUES (?,?,?,?,?,?)",
+-                    cardId,attemptId,target.get("occurrenceId"),target.get("exerciseId"),target.get("versionId"),concept);
++            db.update("INSERT INTO concept_review_card(id,owner_key,concept_id,prompt_kind,protocol_version) VALUES (?,?,?,'meaning_recall','concept_review_v1') ON DUPLICATE KEY UPDATE id=id",fresh,owner,concept);
++            String cardId=db.queryForObject("SELECT id FROM concept_review_card WHERE owner_key=? AND concept_id=? AND prompt_kind='meaning_recall' AND protocol_version='concept_review_v1' FOR UPDATE",String.class,owner,concept);
++            db.update("INSERT INTO concept_review_source(card_id,attempt_id,occurrence_id,exercise_id,version_id,concept_id,owner_key) VALUES (?,?,?,?,?,?,?)",
++                    cardId,attemptId,target.get("occurrenceId"),target.get("exerciseId"),target.get("versionId"),concept,owner);
+         }
+     }
+ }
+diff --git a/apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java b/apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java
+index 378a3d5..a2d4006 100644
+--- a/apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java
++++ b/apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java
+@@ -3,6 +3,7 @@ package local.northstar.knowledge;
+ import java.util.*;
+ import jakarta.servlet.http.HttpServletRequest;
+ import local.northstar.common.ApiProblems;
++import local.northstar.config.AccountContext;
+ import org.springframework.http.*;
+ import org.springframework.jdbc.core.JdbcOperations;
+ import org.springframework.web.bind.annotation.*;
+@@ -91,7 +92,7 @@ public class KnowledgeController {
+         int size=limit(limit);String after=cursor(cursor);
+         if(versionId!=null && !versionId.matches("[A-Za-z0-9_-]{1,64}")) throw notFound();
+         if(lessonId!=null && !lessonId.matches("[A-Za-z0-9_-]{1,64}")) throw notFound();
+-        var args=new ArrayList<Object>();args.add(id);
++        var args=new ArrayList<Object>();args.add(AccountContext.requireId());args.add(id);
+         String filter="";
+         if(after!=null) {filter+=" AND o.id>?";args.add(after);}
+         if(versionId!=null) {filter+=" AND o.version_id=?";args.add(versionId);}
+@@ -105,7 +106,7 @@ public class KnowledgeController {
+                 +"CASE WHEN "+when+" AND o.scope='sentence' THEN s.text END AS sentenceText,"
+                 +"CASE WHEN "+when+" THEN CAST(o.usage_json AS CHAR CHARACTER SET utf8mb4) END AS usageJson,"
+                 +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM exercise_knowledge ek WHERE ek.occurrence_id=o.id) END AS exerciseCount,"
+-                +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM attempt_knowledge ak JOIN exercise_attempt a ON a.id=ak.attempt_id WHERE ak.occurrence_id=o.id AND a.correct=FALSE) END AS wrongAttemptCount,"
++                +"CASE WHEN "+when+" THEN (SELECT COUNT(*) FROM attempt_knowledge ak JOIN exercise_attempt a ON a.id=ak.attempt_id WHERE ak.occurrence_id=o.id AND a.correct=FALSE AND a.owner_key=?) END AS wrongAttemptCount,"
+                 +"CASE WHEN "+when+" THEN o.created_at END AS createdAt "
+                 +"FROM knowledge_occurrence o "
+                 +"JOIN lesson_version v ON v.id=o.version_id JOIN lesson l ON l.id=o.lesson_id "
+diff --git a/apps/api/src/main/java/local/northstar/practice/PracticeCommands.java b/apps/api/src/main/java/local/northstar/practice/PracticeCommands.java
+index 6b683f5..e8d4402 100644
+--- a/apps/api/src/main/java/local/northstar/practice/PracticeCommands.java
++++ b/apps/api/src/main/java/local/northstar/practice/PracticeCommands.java
+@@ -5,6 +5,7 @@ import java.security.MessageDigest;
+ import java.time.Instant;
+ import java.util.*;
+ import java.util.function.Supplier;
++import local.northstar.config.AccountContext;
+ import org.springframework.dao.DuplicateKeyException;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.jdbc.core.JdbcOperations;
+@@ -27,10 +28,11 @@ public class PracticeCommands {
+         if(jdbc.queryForObject("SELECT COUNT(*) FROM sentence s JOIN lesson l ON l.id=s.lesson_id WHERE s.lesson_id=? AND s.lesson_version_id=? AND s.id=? AND l.availability='available'",Integer.class,lesson,version,sentence)!=1) throw fail(422,"课次、版本和目标句不匹配。");
+     }
+     public void progress(String target,String kind,String state) {
+-        jdbc.update("INSERT INTO practice_progress(target_key,kind,current_state) VALUES (?,?,?) ON DUPLICATE KEY UPDATE current_state=?",target,kind,state,state);
++        String owner=AccountContext.requireId();
++        jdbc.update("INSERT INTO practice_progress(owner_key,target_key,kind,current_state) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE current_state=?",owner,target,kind,state,state);
+     }
+     public String state(String target,String kind) {
+-        var rows=jdbc.queryForList("SELECT current_state FROM practice_progress WHERE target_key=? AND kind=?",target,kind);
++        var rows=jdbc.queryForList("SELECT current_state FROM practice_progress WHERE owner_key=? AND target_key=? AND kind=?",AccountContext.requireId(),target,kind);
+         return rows.isEmpty()?"not_started":rows.getFirst().get("current_state").toString();
+     }
+     public JsonNode command(String event,String operation,Object body,Supplier<Object> work) {
+@@ -38,14 +40,14 @@ public class PracticeCommands {
+         String hash=hash((operation+":"+mapper.writeValueAsString(body)).getBytes(StandardCharsets.UTF_8));
+         JsonNode old=replay(event,hash); if(old!=null) return old;
+         try {return tx.execute(status -> {
+-            jdbc.update("INSERT INTO command_receipt(event_id,payload_hash) VALUES (?,?)",event,hash);
++            jdbc.update("INSERT INTO command_receipt(event_id,owner_key,payload_hash) VALUES (?,?,?)",event,AccountContext.requireId(),hash);
+             JsonNode result=mapper.valueToTree(work.get());
+-            jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=?",mapper.writeValueAsString(result),event);
++            jdbc.update("UPDATE command_receipt SET response_json=? WHERE event_id=? AND owner_key=?",mapper.writeValueAsString(result),event,AccountContext.requireId());
+             return result;
+         });} catch(DuplicateKeyException e) {old=replay(event,hash);if(old!=null)return old;throw e;}
+     }
+     private JsonNode replay(String event,String hash) {
+-        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=?",event);
++        var rows=jdbc.queryForList("SELECT payload_hash,response_json FROM command_receipt WHERE event_id=? AND owner_key=?",event,AccountContext.requireId());
+         if(rows.isEmpty())return null;
+         if(!hash.equals(rows.getFirst().get("payload_hash")))throw fail(409,"相同事件不能提交不同内容。");
+         return mapper.readTree(rows.getFirst().get("response_json").toString());
+diff --git a/apps/api/src/main/java/local/northstar/practice/RecordingController.java b/apps/api/src/main/java/local/northstar/practice/RecordingController.java
+index 5d9561e..448afe6 100644
+--- a/apps/api/src/main/java/local/northstar/practice/RecordingController.java
++++ b/apps/api/src/main/java/local/northstar/practice/RecordingController.java
+@@ -11,6 +11,7 @@ import org.springframework.http.*;
+ import org.springframework.web.bind.annotation.*;
+ import tools.jackson.databind.JsonNode;
+ import static local.northstar.practice.PracticeCommands.fail;
++import local.northstar.config.AccountContext;
+ 
+ @RestController
+ public class RecordingController {
+@@ -22,24 +23,26 @@ public class RecordingController {
+     @PostConstruct public void reconcile() throws Exception {
+         Files.createDirectories(root);if(Files.isSymbolicLink(root))throw new IllegalStateException("Recording directory must be private");
+         Files.setPosixFilePermissions(root,PosixFilePermissions.fromString("rwx------"));
+-        for(var row:c.jdbc.queryForList("SELECT id,sha256,byte_size,status FROM personal_recording WHERE status<>'deleted'")) {
++        for(var row:c.jdbc.queryForList("SELECT id,owner_key,sha256,byte_size,status FROM personal_recording WHERE status<>'deleted'")) {
+             String status=validFile(row)?"ready":"missing";
+-            if(!status.equals(row.get("status")))c.jdbc.update("UPDATE personal_recording SET status=? WHERE id=?",status,row.get("id"));
++            if(!status.equals(row.get("status")))c.jdbc.update("UPDATE personal_recording SET status=? WHERE id=? AND owner_key=?",status,row.get("id"),row.get("owner_key"));
+         }
+-        var known=new HashSet<String>(c.jdbc.queryForList("SELECT id FROM personal_recording",String.class));
++        var known=new HashSet<String>(c.jdbc.queryForList("SELECT CONCAT(owner_key,'/',id) FROM personal_recording",String.class));
+         long orphanCount;
+-        try(var files=Files.list(root)){orphanCount=files.filter(p -> p.toString().endsWith(".part") || (p.toString().endsWith(".audio") && !known.contains(p.getFileName().toString().replace(".audio","")))).count();}
++        try(var files=Files.walk(root,2)){orphanCount=files.filter(p -> p.toString().endsWith(".part") || (p.toString().endsWith(".audio") && !known.contains(root.relativize(p).toString().replace(".audio","").replace(java.io.File.separatorChar,'/')))).count();}
+         System.getLogger(RecordingController.class.getName()).log(System.Logger.Level.INFO,"Recording reconciliation: orphan/partial files="+orphanCount+"; retained for manual review");
+         // Orphans are retained for manual review; never delete unknown files at startup.
+     }
+-    private Path path(String id) {try{if(!UUID.fromString(id).toString().equals(id))throw new Exception();}catch(Exception e){throw fail(400,"无效录音标识。");}return root.resolve(id+".audio");}
++    private Path path(String id) {return path(id,AccountContext.requireId());}
++    private Path path(String id,String owner) {try{if(!UUID.fromString(id).toString().equals(id) || !UUID.fromString(owner).toString().equals(owner))throw new Exception();}catch(Exception e){throw fail(400,"无效录音标识。");}return root.resolve(owner).resolve(id+".audio");}
+     private boolean validFile(Map<String,Object> row) {
+-        try{Path file=path(row.get("id").toString());return !Files.isSymbolicLink(file) && Files.isRegularFile(file) && Files.size(file)==((Number)row.get("byte_size")).longValue() && PracticeCommands.hash(Files.readAllBytes(file)).equals(row.get("sha256"));}catch(Exception e){return false;}
++        try{Path file=path(row.get("id").toString(),row.get("owner_key").toString());return !Files.isSymbolicLink(file) && Files.isRegularFile(file) && Files.size(file)==((Number)row.get("byte_size")).longValue() && PracticeCommands.hash(Files.readAllBytes(file)).equals(row.get("sha256"));}catch(Exception e){return false;}
+     }
+     @GetMapping("/api/v1/recordings")
+     public Object list(@RequestParam String lessonId,@RequestParam String versionId,@RequestParam String sentenceId){
+         if(c.jdbc.queryForObject("SELECT COUNT(*) FROM sentence WHERE id=? AND lesson_id=? AND lesson_version_id=?",Integer.class,sentenceId,lessonId,versionId)!=1)throw fail(422,"录音历史上下文不匹配。");
+-        return Map.of("state",c.state(sentenceId,"speaking"),"recordings",c.jdbc.queryForList("SELECT r.id,r.mime_type AS mimeType,r.duration_ms AS durationMs,r.byte_size AS byteSize,r.status,r.client_created_at AS clientCreatedAt,r.created_at AS createdAt,(SELECT COUNT(*) FROM recording_observation o WHERE o.recording_id=r.id) AS playbackCount FROM personal_recording r WHERE r.lesson_id=? AND r.version_id=? AND r.sentence_id=? AND r.status<>'deleted' ORDER BY r.created_at DESC,r.id",lessonId,versionId,sentenceId));
++        String owner=AccountContext.requireId();
++        return Map.of("state",c.state(sentenceId,"speaking"),"recordings",c.jdbc.queryForList("SELECT r.id,r.mime_type AS mimeType,r.duration_ms AS durationMs,r.byte_size AS byteSize,r.status,r.client_created_at AS clientCreatedAt,r.created_at AS createdAt,(SELECT COUNT(*) FROM recording_observation o WHERE o.recording_id=r.id AND o.owner_key=r.owner_key) AS playbackCount FROM personal_recording r WHERE r.owner_key=? AND r.lesson_id=? AND r.version_id=? AND r.sentence_id=? AND r.status<>'deleted' ORDER BY r.created_at DESC,r.id",owner,lessonId,versionId,sentenceId));
+     }
+     @PostMapping("/api/v1/recordings")
+     public JsonNode upload(@Valid @RequestBody Upload value) {
+@@ -54,22 +57,24 @@ public class RecordingController {
+         // The file is durable before the DB commit; a crash can leave an orphan, never a false ready row.
+         JsonNode receipt=c.command(value.eventId,"recording-upload",value,()->{
+             c.context(value.lessonId,value.versionId,value.sentenceId);
+-            if(!c.jdbc.queryForObject("SELECT recording_enabled FROM user_setting WHERE owner_key='local'",Boolean.class))throw fail(409,"录音功能已在设置中关闭；本机录音缓冲仍保留。");
++            String owner=AccountContext.requireId();
++            if(!c.jdbc.queryForObject("SELECT recording_enabled FROM user_setting WHERE owner_key=?",Boolean.class,owner))throw fail(409,"录音功能已在设置中关闭；本机录音缓冲仍保留。");
+             String id=UUID.randomUUID().toString();Path temp=null;
+             try {
+-                temp=Files.createTempFile(root,"upload-",".part",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
++                Path accountRoot=root.resolve(owner);Files.createDirectories(accountRoot);Files.setPosixFilePermissions(accountRoot,PosixFilePermissions.fromString("rwx------"));
++                temp=Files.createTempFile(accountRoot,"upload-",".part",PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                 try(var channel=java.nio.channels.FileChannel.open(temp,StandardOpenOption.WRITE)){var buffer=java.nio.ByteBuffer.wrap(bytes);while(buffer.hasRemaining())channel.write(buffer);channel.force(true);}
+                 Files.move(temp,path(id),StandardCopyOption.ATOMIC_MOVE);
+             }catch(Exception e){throw fail(503,"录音文件无法保存；本机缓冲保留，请重试。");}
+-            c.jdbc.update("INSERT INTO personal_recording(id,lesson_id,version_id,sentence_id,event_id,mime_type,duration_ms,byte_size,sha256,status,client_created_at) VALUES (?,?,?,?,?,?,?,?,?,'pending',?)",id,value.lessonId,value.versionId,value.sentenceId,value.eventId,value.mimeType,value.durationMs,bytes.length,hash,value.createdAt);
++            c.jdbc.update("INSERT INTO personal_recording(id,owner_key,lesson_id,version_id,sentence_id,event_id,mime_type,duration_ms,byte_size,sha256,status,client_created_at) VALUES (?,?,?,?,?,?,?,?,?,?,'pending',?)",id,owner,value.lessonId,value.versionId,value.sentenceId,value.eventId,value.mimeType,value.durationMs,bytes.length,hash,value.createdAt);
+             c.progress(value.sentenceId,"speaking","in_progress");return Map.of("id",id);
+         });
+         String id=receipt.path("id").asText();var row=row(id);
+         // Replaying an old upload must never resurrect a deleted recording.
+-        if(!"deleted".equals(row.get("status"))){if(!validFile(row))throw fail(503,"已接收录音文件缺失，请保留本机缓冲并检查磁盘。");c.jdbc.update("UPDATE personal_recording SET status='ready' WHERE id=? AND status<>'deleted'",id);}
++        if(!"deleted".equals(row.get("status"))){if(!validFile(row))throw fail(503,"已接收录音文件缺失，请保留本机缓冲并检查磁盘。");c.jdbc.update("UPDATE personal_recording SET status='ready' WHERE id=? AND owner_key=? AND status<>'deleted'",id,AccountContext.requireId());}
+         return receipt;
+     }
+-    private Map<String,Object> row(String id){path(id);var rows=c.jdbc.queryForList("SELECT * FROM personal_recording WHERE id=?",id);if(rows.isEmpty())throw fail(404,"录音不存在。");return rows.getFirst();}
++    private Map<String,Object> row(String id){path(id);var rows=c.jdbc.queryForList("SELECT * FROM personal_recording WHERE id=? AND owner_key=?",id,AccountContext.requireId());if(rows.isEmpty())throw fail(404,"录音不存在。");return rows.getFirst();}
+     @GetMapping("/api/v1/recordings/{id}/audio")
+     public ResponseEntity<byte[]> audio(@PathVariable String id) throws Exception {
+         var row=row(id);if(!"ready".equals(row.get("status")) || !validFile(row))throw fail(404,"录音已删除或文件不可用。");
+@@ -78,14 +83,15 @@ public class RecordingController {
+     @PostMapping("/api/v1/recordings/{id}/playbacks")
+     public JsonNode playback(@PathVariable String id,@Valid @RequestBody Playback value){
+         return c.command(value.eventId,"recording-playback:"+id,value,()->{
+-            path(id);var rows=c.jdbc.queryForList("SELECT * FROM personal_recording WHERE id=? FOR UPDATE",id);
++            path(id);var rows=c.jdbc.queryForList("SELECT * FROM personal_recording WHERE id=? AND owner_key=? FOR UPDATE",id,AccountContext.requireId());
+             if(rows.isEmpty())throw fail(404,"录音不存在。");var row=rows.getFirst();
+             c.context(value.lessonId,value.versionId,value.sentenceId);
+             if(!value.sentenceId.equals(row.get("sentence_id")) || !value.versionId.equals(row.get("version_id")) || !"ready".equals(row.get("status")) || !validFile(row))throw fail(422,"本句没有可用录音。");
+             if(!Set.of("replay_only","try_again","satisfied").contains(value.selfRating))throw fail(422,"自评选项无效。");
+             if(value.observedMs<250 || value.observedMs>((Number)row.get("duration_ms")).intValue()+2000)throw fail(422,"需要本句真实回放观察。");
+-            c.jdbc.update("INSERT INTO recording_observation(event_id,recording_id,self_rating) VALUES (?,?,?)",value.eventId,id,value.selfRating);
+-            c.jdbc.update("INSERT INTO learning_evidence(id,event_id,recording_event_id) VALUES (?,?,?)",UUID.randomUUID().toString(),value.eventId,value.eventId);
++            String owner=AccountContext.requireId();
++            c.jdbc.update("INSERT INTO recording_observation(event_id,recording_id,self_rating,owner_key) VALUES (?,?,?,?)",value.eventId,id,value.selfRating,owner);
++            c.jdbc.update("INSERT INTO learning_evidence(id,event_id,recording_event_id,owner_key) VALUES (?,?,?,?)",UUID.randomUUID().toString(),value.eventId,value.eventId,owner);
+             c.progress(value.sentenceId,"speaking","practiced");return Map.of("state","practiced","observation","client_reported_playback","selfRating",value.selfRating);
+         });
+     }
+@@ -95,7 +101,7 @@ public class RecordingController {
+             var recording=row(id);c.context(value.lessonId,value.versionId,value.sentenceId);
+             if(!value.sentenceId.equals(recording.get("sentence_id")) || !value.versionId.equals(recording.get("version_id")) || !"ready".equals(recording.get("status")))throw fail(422,"自评与本句录音不匹配。");
+             if(!Set.of("try_again","satisfied").contains(value.selfRating))throw fail(422,"自评选项无效。");
+-            if(c.jdbc.queryForObject("SELECT COUNT(*) FROM recording_observation WHERE event_id=? AND recording_id=?",Integer.class,value.playbackEventId,id)!=1)throw fail(422,"请先实际回放本句录音。");
++            if(c.jdbc.queryForObject("SELECT COUNT(*) FROM recording_observation WHERE event_id=? AND recording_id=? AND owner_key=?",Integer.class,value.playbackEventId,id,AccountContext.requireId())!=1)throw fail(422,"请先实际回放本句录音。");
+             // Immutable rating receipt refers to an existing playback; no extra playback/evidence row.
+             return Map.of("recordingId",id,"playbackEventId",value.playbackEventId,"selfRating",value.selfRating,"ratingOnly",true);
+         });
+@@ -103,7 +109,7 @@ public class RecordingController {
+     @PostMapping("/api/v1/recordings/{id}/delete")
+     public JsonNode delete(@PathVariable String id,@Valid @RequestBody Delete value) throws Exception {
+         if(!value.confirmed)throw fail(422,"删除需要明确确认。");
+-        JsonNode result=c.command(value.eventId,"recording-delete:"+id,value,()->{row(id);c.jdbc.update("UPDATE personal_recording SET status='deleted' WHERE id=?",id);return Map.of("deleted",true);});
++        JsonNode result=c.command(value.eventId,"recording-delete:"+id,value,()->{row(id);c.jdbc.update("UPDATE personal_recording SET status='deleted' WHERE id=? AND owner_key=?",id,AccountContext.requireId());return Map.of("deleted",true);});
+         // Tombstone commits before unlink; retries complete an interrupted unlink.
+         Files.deleteIfExists(path(id));return result;
+     }
+diff --git a/apps/api/src/main/java/local/northstar/practice/WritingController.java b/apps/api/src/main/java/local/northstar/practice/WritingController.java
+index 40e0263..b46cae7 100644
+--- a/apps/api/src/main/java/local/northstar/practice/WritingController.java
++++ b/apps/api/src/main/java/local/northstar/practice/WritingController.java
+@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
+ import jakarta.validation.constraints.*;
+ import org.springframework.dao.DuplicateKeyException;
+ import org.springframework.web.bind.annotation.*;
++import local.northstar.config.AccountContext;
+ import tools.jackson.databind.JsonNode;
+ import static local.northstar.practice.PracticeCommands.fail;
+ 
+@@ -19,17 +20,19 @@ public class WritingController {
+     @GetMapping("/api/v1/writing")
+     public Object get(@RequestParam String lessonId,@RequestParam String versionId) {
+         var task=task(lessonId,versionId);String id=task.get("id").toString();
+-        var drafts=c.jdbc.queryForList("SELECT raw_text AS text,row_version AS rowVersion FROM writing_draft WHERE task_id=?",id);
+-        return Map.of("taskId",id,"prompt",task.get("prompt"),"sourceSentenceIds",c.jdbc.queryForList("SELECT sentence_id FROM writing_source WHERE task_id=? ORDER BY sentence_id",String.class,id),"draft",drafts.isEmpty()?Map.of("text","","rowVersion",0):drafts.getFirst(),"state",c.state(id,"writing"),"revisions",c.jdbc.queryForList("SELECT id,version_no AS versionNo,raw_text AS text,source_draft_version AS draftVersion,parent_revision_id AS parentRevisionId,created_at AS createdAt FROM writing_revision WHERE task_id=? ORDER BY version_no",id));
++        String owner=AccountContext.requireId();
++        var drafts=c.jdbc.queryForList("SELECT raw_text AS text,row_version AS rowVersion FROM writing_draft WHERE owner_key=? AND task_id=?",owner,id);
++        return Map.of("taskId",id,"prompt",task.get("prompt"),"sourceSentenceIds",c.jdbc.queryForList("SELECT sentence_id FROM writing_source WHERE task_id=? ORDER BY sentence_id",String.class,id),"draft",drafts.isEmpty()?Map.of("text","","rowVersion",0):drafts.getFirst(),"state",c.state(id,"writing"),"revisions",c.jdbc.queryForList("SELECT id,version_no AS versionNo,raw_text AS text,source_draft_version AS draftVersion,parent_revision_id AS parentRevisionId,created_at AS createdAt FROM writing_revision WHERE owner_key=? AND task_id=? ORDER BY version_no",owner,id));
+     }
+     @PutMapping("/api/v1/writing/draft")
+     @org.springframework.transaction.annotation.Transactional
+     public Object draft(@Valid @RequestBody Draft value) {
+         local.northstar.catalog.VersionAccess.require(c.jdbc,value.lessonId,value.versionId);
+         String id=task(value.lessonId,value.versionId).get("id").toString();
++        String owner=AccountContext.requireId();
+         if(value.rowVersion==0) {
+-            try{c.jdbc.update("INSERT INTO writing_draft(task_id,raw_text) VALUES (?,?)",id,value.text);}catch(DuplicateKeyException e){throw fail(412,"另一页面已保存草稿；请比较本机与服务端文本。");}
+-        } else if(c.jdbc.update("UPDATE writing_draft SET raw_text=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE task_id=? AND row_version=?",value.text,id,value.rowVersion)!=1)throw fail(412,"草稿版本冲突；本机文本仍保留。");
++            try{c.jdbc.update("INSERT INTO writing_draft(owner_key,task_id,raw_text) VALUES (?,?,?)",owner,id,value.text);}catch(DuplicateKeyException e){throw fail(412,"另一页面已保存草稿；请比较本机与服务端文本。");}
++        } else if(c.jdbc.update("UPDATE writing_draft SET raw_text=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND task_id=? AND row_version=?",value.text,owner,id,value.rowVersion)!=1)throw fail(412,"草稿版本冲突；本机文本仍保留。");
+         c.progress(id,"writing","in_progress");return Map.of("rowVersion",value.rowVersion+1);
+     }
+     @PostMapping("/api/v1/writing/revisions")
+@@ -37,14 +40,15 @@ public class WritingController {
+         return c.command(value.eventId,"writing-revision",value,()->{
+             local.northstar.catalog.VersionAccess.require(c.jdbc,value.lessonId,value.versionId);
+             String task=task(value.lessonId,value.versionId).get("id").toString();
+-            var rows=c.jdbc.queryForList("SELECT raw_text,row_version,next_revision FROM writing_draft WHERE task_id=? FOR UPDATE",task);
++            String owner=AccountContext.requireId();
++            var rows=c.jdbc.queryForList("SELECT raw_text,row_version,next_revision FROM writing_draft WHERE owner_key=? AND task_id=? FOR UPDATE",owner,task);
+             if(rows.isEmpty())throw fail(412,"请先同步草稿。");var draft=rows.getFirst();
+             if(((Number)draft.get("row_version")).longValue()!=value.draftVersion || !value.text.equals(draft.get("raw_text")))throw fail(412,"草稿已更改；请先同步后再保存版本。");
+-            if(value.parentRevisionId!=null && c.jdbc.queryForObject("SELECT COUNT(*) FROM writing_revision WHERE id=? AND task_id=?",Integer.class,value.parentRevisionId,task)!=1)throw fail(422,"父版本不属于当前任务。");
++            if(value.parentRevisionId!=null && c.jdbc.queryForObject("SELECT COUNT(*) FROM writing_revision WHERE id=? AND task_id=? AND owner_key=?",Integer.class,value.parentRevisionId,task,owner)!=1)throw fail(422,"父版本不属于当前任务。");
+             String id=UUID.randomUUID().toString();int number=((Number)draft.get("next_revision")).intValue();
+-            c.jdbc.update("INSERT INTO writing_revision(id,task_id,event_id,version_no,raw_text,source_draft_version,parent_revision_id) VALUES (?,?,?,?,?,?,?)",id,task,value.eventId,number,value.text,value.draftVersion,value.parentRevisionId);
+-            c.jdbc.update("UPDATE writing_draft SET next_revision=next_revision+1 WHERE task_id=?",task);
+-            c.jdbc.update("INSERT INTO learning_evidence(id,event_id,writing_revision_id) VALUES (?,?,?)",UUID.randomUUID().toString(),value.eventId,id);
++            c.jdbc.update("INSERT INTO writing_revision(id,task_id,event_id,owner_key,version_no,raw_text,source_draft_version,parent_revision_id) VALUES (?,?,?,?,?,?,?,?)",id,task,value.eventId,owner,number,value.text,value.draftVersion,value.parentRevisionId);
++            c.jdbc.update("UPDATE writing_draft SET next_revision=next_revision+1 WHERE owner_key=? AND task_id=?",owner,task);
++            c.jdbc.update("INSERT INTO learning_evidence(id,event_id,writing_revision_id,owner_key) VALUES (?,?,?,?)",UUID.randomUUID().toString(),value.eventId,id,owner);
+             c.progress(task,"writing","practiced");return Map.of("id",id,"versionNo",number,"state","practiced");
+         });
+     }
+diff --git a/apps/api/src/main/java/local/northstar/report/ReportController.java b/apps/api/src/main/java/local/northstar/report/ReportController.java
+index a391454..0594e2b 100644
+--- a/apps/api/src/main/java/local/northstar/report/ReportController.java
++++ b/apps/api/src/main/java/local/northstar/report/ReportController.java
+@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Isolation;
+ import org.springframework.transaction.annotation.Transactional;
+ import org.springframework.web.bind.annotation.*;
+ import org.springframework.web.server.ResponseStatusException;
++import local.northstar.config.AccountContext;
+ 
+ @RestController
+ public class ReportController {
+@@ -24,12 +25,13 @@ public class ReportController {
+         @RequestParam(required=false) String setId,@RequestParam(required=false) String purpose) {
+         if(purpose!=null && !purpose.equals("quiz"))throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"暂不支持该purpose的指标筛选。");
+         Instant fromTime=instant(from,"from"),toTime=instant(to,"to");
++        String owner=AccountContext.requireId();
+         var metrics = new LinkedHashMap<String,Object>();
+-        metrics.put("dictation", db.queryForMap("SELECT COUNT(*) AS submitted, COALESCE(SUM(correct),0) AS exactMatches, COALESCE(SUM(NOT answer_exposed),0) AS independentSubmitted, COALESCE(SUM(correct AND NOT answer_exposed),0) AS independentMatches FROM exercise_attempt a JOIN exercise e ON e.id=a.exercise_id WHERE e.kind='dictation'"));
+-        metrics.put("reading", db.queryForMap("SELECT COUNT(*) AS submitted, COALESCE(SUM(a.correct),0) AS correct FROM reading_answer r JOIN exercise_attempt a ON a.id=r.attempt_id"));
+-        metrics.put("recordings", db.queryForMap("SELECT COUNT(*) AS recorded, COALESCE(SUM(status='ready'),0) AS available, COALESCE(SUM(status='deleted'),0) AS deleted FROM personal_recording"));
+-        metrics.put("writing", db.queryForMap("SELECT COUNT(*) AS versions FROM writing_revision"));
+-        var filter=quizFilter(lessonId,versionId,setId,fromTime,toTime);
++        metrics.put("dictation", db.queryForMap("SELECT COUNT(*) AS submitted, COALESCE(SUM(correct),0) AS exactMatches, COALESCE(SUM(NOT answer_exposed),0) AS independentSubmitted, COALESCE(SUM(correct AND NOT answer_exposed),0) AS independentMatches FROM exercise_attempt a JOIN exercise e ON e.id=a.exercise_id WHERE e.kind='dictation' AND a.owner_key=?",owner));
++        metrics.put("reading", db.queryForMap("SELECT COUNT(*) AS submitted, COALESCE(SUM(a.correct),0) AS correct FROM reading_answer r JOIN exercise_attempt a ON a.id=r.attempt_id WHERE r.owner_key=? AND a.owner_key=?",owner,owner));
++        metrics.put("recordings", db.queryForMap("SELECT COUNT(*) AS recorded, COALESCE(SUM(status='ready'),0) AS available, COALESCE(SUM(status='deleted'),0) AS deleted FROM personal_recording WHERE owner_key=?",owner));
++        metrics.put("writing", db.queryForMap("SELECT COUNT(*) AS versions FROM writing_revision WHERE owner_key=?",owner));
++        var filter=quizFilter(owner,lessonId,versionId,setId,fromTime,toTime);
+         var quizRuns=new ArrayList<Map<String,Object>>();
+         for(var run:db.queryForList("SELECT r.id,r.lesson_id AS lessonId,r.version_id AS versionId,r.set_id AS setId,r.set_hash AS setHash,r.correct_count AS correctCount,r.total_count AS totalCount,r.submitted_count AS submittedCount,r.submitted_at AS submittedAt FROM quiz_run r"+filter.sql()+" ORDER BY r.submitted_at,r.id",filter.args())) {
+             boolean verified=local.northstar.exercise.QuizSets.verifiedRun(db,run.get("id"));
+@@ -43,25 +45,25 @@ public class ReportController {
+         if(fromTime!=null)scope.put("from",fromTime.toString());if(toTime!=null)scope.put("to",toTime.toString());
+         if(setId!=null)scope.put("setId",setId);
+         scope.put("purpose","quiz");scope.put("timeBasis","UTC,from包含,to不包含");scope.put("appliesTo","仅测验指标与逐run明细；其余指标未筛选。");
+-        metrics.put("review", db.queryForMap("SELECT COUNT(*) AS cards, COALESCE(SUM(due_at<=UTC_TIMESTAMP(3)),0) AS due FROM review_item"));
+-        metrics.put("selfRatings", db.queryForMap("SELECT COUNT(*) AS submitted FROM review_result"));
++        metrics.put("review", db.queryForMap("SELECT COUNT(*) AS cards, COALESCE(SUM(due_at<=UTC_TIMESTAMP(3)),0) AS due FROM review_item WHERE owner_key=?",owner));
++        metrics.put("selfRatings", db.queryForMap("SELECT COUNT(*) AS submitted FROM review_result WHERE owner_key=?",owner));
+         var lessons = new ArrayList<Map<String,Object>>();
+         for (var lesson : db.queryForList("SELECT v.id AS versionId,l.id AS lessonId,JSON_UNQUOTE(JSON_EXTRACT(v.payload_json,'$.title')) AS title FROM lesson_version v JOIN lesson l ON l.id=v.lesson_id WHERE l.availability='available' ORDER BY v.id")) {
+             String version = lesson.get("versionId").toString();
+             var paths = new ArrayList<Map<String,Object>>();
+-            boolean browsed = count("SELECT COUNT(*) FROM study_resume WHERE version_id=?",version)>0;
++            boolean browsed = count("SELECT COUNT(*) FROM study_resume WHERE owner_key=? AND version_id=?",owner,version)>0;
+             paths.add(Map.of("tab","text","state",browsed?"browsing":"not_started","evidenceCount",0));
+-            paths.add(path("dictation", db.queryForList("SELECT current_state FROM study_stage WHERE version_id=?",version), count("SELECT COUNT(*) FROM exercise_attempt a JOIN exercise e ON e.id=a.exercise_id WHERE a.version_id=? AND e.kind='dictation'",version)));
+-            paths.add(path("vocabulary", db.queryForList("SELECT p.current_state FROM reading_progress p JOIN exercise e ON e.id=p.exercise_id WHERE e.version_id=?",version), count("SELECT COUNT(*) FROM reading_answer WHERE version_id=?",version)));
+-            paths.add(path("speaking", db.queryForList("SELECT p.current_state FROM practice_progress p JOIN sentence s ON s.id=p.target_key WHERE p.kind='speaking' AND s.lesson_version_id=?",version),count("SELECT COUNT(*) FROM learning_evidence e JOIN recording_observation o ON o.event_id=e.recording_event_id JOIN personal_recording r ON r.id=o.recording_id WHERE r.version_id=?",version)));
+-            paths.add(path("writing", db.queryForList("SELECT p.current_state FROM practice_progress p JOIN writing_task t ON t.id=p.target_key WHERE p.kind='writing' AND t.version_id=?",version),count("SELECT COUNT(*) FROM writing_revision r JOIN writing_task t ON t.id=r.task_id WHERE t.version_id=?",version)));
+-            paths.add(path("quiz", db.queryForList("SELECT current_state FROM quiz_progress WHERE version_id=?",version),count("SELECT COUNT(*) FROM quiz_run WHERE version_id=?",version)));
++            paths.add(path("dictation", db.queryForList("SELECT current_state FROM study_stage WHERE owner_key=? AND version_id=?",owner,version), count("SELECT COUNT(*) FROM exercise_attempt a JOIN exercise e ON e.id=a.exercise_id WHERE a.owner_key=? AND a.version_id=? AND e.kind='dictation'",owner,version)));
++            paths.add(path("vocabulary", db.queryForList("SELECT p.current_state FROM reading_progress p JOIN exercise e ON e.id=p.exercise_id WHERE p.owner_key=? AND e.version_id=?",owner,version), count("SELECT COUNT(*) FROM reading_answer WHERE owner_key=? AND version_id=?",owner,version)));
++            paths.add(path("speaking", db.queryForList("SELECT p.current_state FROM practice_progress p JOIN sentence s ON s.id=p.target_key WHERE p.owner_key=? AND p.kind='speaking' AND s.lesson_version_id=?",owner,version),count("SELECT COUNT(*) FROM learning_evidence e JOIN recording_observation o ON o.event_id=e.recording_event_id AND o.owner_key=e.owner_key JOIN personal_recording r ON r.id=o.recording_id WHERE e.owner_key=? AND r.owner_key=? AND r.version_id=?",owner,owner,version)));
++            paths.add(path("writing", db.queryForList("SELECT p.current_state FROM practice_progress p JOIN writing_task t ON t.id=p.target_key WHERE p.owner_key=? AND p.kind='writing' AND t.version_id=?",owner,version),count("SELECT COUNT(*) FROM writing_revision r JOIN writing_task t ON t.id=r.task_id WHERE r.owner_key=? AND t.version_id=?",owner,version)));
++            paths.add(path("quiz", db.queryForList("SELECT current_state FROM quiz_progress WHERE owner_key=? AND version_id=?",owner,version),count("SELECT COUNT(*) FROM quiz_run WHERE owner_key=? AND version_id=?",owner,version)));
+             lesson.put("paths",paths); lesson.put("practicedStages",paths.stream().filter(p->((Number)p.get("evidenceCount")).longValue()>0).count());
+             lessons.add(lesson);
+         }
+         return Map.of("generatedAt",java.time.Instant.now().toString(),"metrics",metrics,"lessons",lessons,
+             "quizScope",scope,"quizRuns",quizRuns,
+-            "readingHistory",db.queryForList("SELECT a.id,a.lesson_id AS lessonId,a.version_id AS versionId,a.sentence_id AS sentenceId,a.exercise_id AS exerciseId,a.correct,a.recorded_at AS recordedAt,r.option_id AS optionId FROM reading_answer r JOIN exercise_attempt a ON a.id=r.attempt_id ORDER BY a.recorded_at DESC,a.id"),
++            "readingHistory",db.queryForList("SELECT a.id,a.lesson_id AS lessonId,a.version_id AS versionId,a.sentence_id AS sentenceId,a.exercise_id AS exerciseId,a.correct,a.recorded_at AS recordedAt,r.option_id AS optionId FROM reading_answer r JOIN exercise_attempt a ON a.id=r.attempt_id WHERE r.owner_key=? AND a.owner_key=? ORDER BY a.recorded_at DESC,a.id",owner,owner),
+             "measurementNote","真实提交与人工自评分列；没有客观延时复测或能力分数。");
+     }
+     private Instant instant(String value,String field) {
+@@ -70,9 +72,9 @@ public class ReportController {
+         catch(Exception error) {throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,field+"必须是UTC时间。");}
+     }
+     private record QuizFilter(String sql,Object[] args) {}
+-    private QuizFilter quizFilter(String lessonId,String versionId,String setId,Instant fromTime,Instant toTime) {
++    private QuizFilter quizFilter(String owner,String lessonId,String versionId,String setId,Instant fromTime,Instant toTime) {
+         var clauses=new ArrayList<String>();
+-        var args=new ArrayList<Object>();
++        var args=new ArrayList<Object>();args.add(owner);clauses.add("r.owner_key=?");
+         // Identifiers use ascii_bin; binary parameters avoid Unicode collation errors or lossy ASCII conversion.
+         if(lessonId!=null){clauses.add("r.lesson_id=CAST(? AS BINARY)");args.add(lessonId);}
+         if(versionId!=null){clauses.add("r.version_id=CAST(? AS BINARY)");args.add(versionId);}
+@@ -93,7 +95,7 @@ public class ReportController {
+         result.put("note",((Number)verified.get("total")).longValue()==0?"尚无测验数据":"分母为核验通过run的真实题目数总和；未核验历史不计入分子分母。");
+         return result;
+     }
+-    private long count(String sql,String version) { return db.queryForObject(sql,Long.class,version); }
++    private long count(String sql,Object... args) { return db.queryForObject(sql,Long.class,args); }
+     private Map<String,Object> path(String tab,List<Map<String,Object>> rows,long evidence) {
+         var states=rows.stream().map(r->r.get("current_state").toString()).toList();
+         String state="not_started";
+@@ -106,7 +108,7 @@ public class ReportController {
+     @PutMapping("/api/v1/settings")
+     public Map<String,Object> save(@Valid @RequestBody Preferences value) {
+         if(!Set.of(0.75,1.0,1.25,1.5).contains(value.defaultSpeed))throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"不支持的播放倍速。");
+-        int changed=db.update("UPDATE user_setting SET default_speed=?,show_translation=?,show_hints=?,shortcut_enabled=?,recording_enabled=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key='local' AND row_version=?",value.defaultSpeed,value.showTranslation,value.showHints,value.shortcutEnabled,value.recordingEnabled,value.rowVersion);
++        int changed=db.update("UPDATE user_setting SET default_speed=?,show_translation=?,show_hints=?,shortcut_enabled=?,recording_enabled=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND row_version=?",value.defaultSpeed,value.showTranslation,value.showHints,value.shortcutEnabled,value.recordingEnabled,value.rowVersion,AccountContext.requireId());
+         if(changed!=1)throw new ResponseStatusException(HttpStatus.CONFLICT,"偏好已由另一页面更新，请重新读取后修改。");
+         return Map.of("rowVersion",value.rowVersion+1);
+     }
+diff --git a/apps/api/src/main/java/local/northstar/study/StudyController.java b/apps/api/src/main/java/local/northstar/study/StudyController.java
+index ea3948c..7a20be2 100644
+--- a/apps/api/src/main/java/local/northstar/study/StudyController.java
++++ b/apps/api/src/main/java/local/northstar/study/StudyController.java
+@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
+ import jakarta.validation.constraints.NotNull;
+ import jakarta.validation.constraints.Size;
+ import local.northstar.common.ApiProblems;
++import local.northstar.config.AccountContext;
+ import org.springframework.dao.DuplicateKeyException;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.ResponseEntity;
+@@ -24,7 +25,7 @@ public class StudyController {
+ 
+     @GetMapping("/api/v1/study/resume")
+     public ResponseEntity<?> resume() {
+-        var rows = jdbc.queryForList("SELECT session_id AS sessionId, lesson_id AS lessonId, version_id AS versionId, sentence_id AS sentenceId, tab_key AS tab, show_english AS showEnglish, show_translation AS showTranslation, row_version AS rowVersion, playing_sentence_id AS playingSentenceId, position_ms AS positionMs, playback_coordinate AS playbackCoordinate,playback_mode AS playbackMode,full_asset_id AS fullAssetId,asset_position_ms AS assetPositionMs FROM study_resume WHERE owner_key='local'");
++        var rows = jdbc.queryForList("SELECT session_id AS sessionId, lesson_id AS lessonId, version_id AS versionId, sentence_id AS sentenceId, tab_key AS tab, show_english AS showEnglish, show_translation AS showTranslation, row_version AS rowVersion, playing_sentence_id AS playingSentenceId, position_ms AS positionMs, playback_coordinate AS playbackCoordinate,playback_mode AS playbackMode,full_asset_id AS fullAssetId,asset_position_ms AS assetPositionMs FROM study_resume WHERE owner_key=?",AccountContext.requireId());
+         if (rows.isEmpty()) return ResponseEntity.noContent().build();
+         var row = rows.getFirst();
+         return ResponseEntity.ok().eTag("\"" + row.get("rowVersion") + "\"").body(row);
+@@ -38,16 +39,17 @@ public class StudyController {
+         if (!match.matches("\"[0-9]{1,16}\"")) throw new Failure(HttpStatus.BAD_REQUEST, "INVALID_REVISION", "版本号格式不正确。");
+         validate(checkpoint);
+         long revision = Long.parseLong(match.substring(1, match.length() - 1));
++        String owner=AccountContext.requireId();
+         if (revision == 0) {
+             try {
+-                jdbc.update("INSERT INTO study_resume(owner_key,session_id,lesson_id,version_id,sentence_id,tab_key,show_english,show_translation,playing_sentence_id,position_ms,playback_coordinate,playback_mode,full_asset_id,asset_position_ms) VALUES ('local',?,?,?,?,?,?,?,?,?,?,?,?,?)",
+-                        UUID.randomUUID().toString(), checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId,
++                jdbc.update("INSERT INTO study_resume(owner_key,session_id,lesson_id,version_id,sentence_id,tab_key,show_english,show_translation,playing_sentence_id,position_ms,playback_coordinate,playback_mode,full_asset_id,asset_position_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
++                        owner,UUID.randomUUID().toString(), checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId,
+                         checkpoint.tab, checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs);
+             } catch (DuplicateKeyException exception) { throw conflict(); }
+         } else {
+-            int changed = jdbc.update("UPDATE study_resume SET lesson_id=?,version_id=?,sentence_id=?,tab_key=?,show_english=?,show_translation=?,playing_sentence_id=?,position_ms=?,playback_coordinate=?,playback_mode=?,full_asset_id=?,asset_position_ms=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key='local' AND row_version=?",
++            int changed = jdbc.update("UPDATE study_resume SET lesson_id=?,version_id=?,sentence_id=?,tab_key=?,show_english=?,show_translation=?,playing_sentence_id=?,position_ms=?,playback_coordinate=?,playback_mode=?,full_asset_id=?,asset_position_ms=?,row_version=row_version+1,updated_at=UTC_TIMESTAMP(3) WHERE owner_key=? AND row_version=?",
+                     checkpoint.lessonId, checkpoint.versionId, checkpoint.sentenceId, checkpoint.tab,
+-                    checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs, revision);
++                    checkpoint.showEnglish, checkpoint.showTranslation, checkpoint.playingSentenceId, checkpoint.positionMs == null ? 0 : checkpoint.positionMs,checkpoint.playbackCoordinate,checkpoint.playbackMode,checkpoint.fullAssetId,checkpoint.assetPositionMs,owner, revision);
+             if (changed != 1) throw conflict();
+         }
+         // Return the committed revision, not a subsequent reader's potentially newer checkpoint.
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index 32906a2..f1ec49b 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -34,6 +34,16 @@
+ .login-submit:hover { background:#06695d; box-shadow:0 9px 20px #087f702b; transform:translateY(-1px); }
+ .login-submit:hover span { transform:translateX(3px); }
+ .login-submit:active { background:#05594f; transform:translateY(0); }
++.auth-form { display:grid; gap:14px; }
++.auth-form label { display:grid; gap:6px; color:#43556a; font-size:12px; font-weight:600; }
++.auth-form input { width:100%; min-height:44px; padding:0 12px; border:1px solid #d9e1df; border-radius:9px; background:#fff; color:var(--text); }
++.auth-form label small { color:#84909c; font-size:10px; font-weight:400; }
++.auth-form .login-submit { width:100%; margin-top:4px; }
++.auth-error { margin:0; color:#a32d2d; font-size:12px; }
++.auth-switch { width:100%; min-height:42px; border-color:#d6e5de; color:#176c5c; }
++.topbar-actions { display:flex; align-items:center; gap:12px; }
++.topbar-actions button { padding:5px 9px; font-size:11px; }
++.app-loading { display:grid; place-items:center; height:100dvh; color:var(--muted); }
+ .login-divider { display:flex; align-items:center; gap:14px; margin:27px 0 22px; color:#96a0ad; font-size:11px; }
+ .login-divider::before,.login-divider::after { content:""; height:1px; flex:1; background:#e3e8e6; }
+ .login-local-note { display:flex; align-items:flex-start; gap:12px; padding:15px 16px; border:1px solid #e4eae6; border-radius:11px; background:#fff; }
+diff --git a/apps/web/src/app/login/page.tsx b/apps/web/src/app/login/page.tsx
+index 09b523e..d57ec35 100644
+--- a/apps/web/src/app/login/page.tsx
++++ b/apps/web/src/app/login/page.tsx
+@@ -1,6 +1,39 @@
++'use client';
++
+ import Link from 'next/link';
++import { FormEvent, useState } from 'react';
++import { useRouter } from 'next/navigation';
++
++type Mode = 'login' | 'register';
+ 
+ export default function LoginPage() {
++  const router = useRouter();
++  const [mode, setMode] = useState<Mode>('login');
++  const [email, setEmail] = useState('');
++  const [password, setPassword] = useState('');
++  const [displayName, setDisplayName] = useState('');
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState('');
++
++  async function submit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    setBusy(true); setError('');
++    try {
++      const response = await fetch(`/api/v1/auth/${mode === 'register' ? 'register' : 'login'}`, {
++        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Northstar-Request': 'local-workspace' },
++        credentials: 'same-origin',
++        body: JSON.stringify(mode === 'register' ? { email, password, displayName } : { email, password }),
++      });
++      if (!response.ok) {
++        const problem = await response.json().catch(() => null);
++        throw new Error(problem?.detail || (response.status === 409 ? '该邮箱已注册。' : '邮箱或密码不正确。'));
++      }
++      router.replace('/dashboard');
++    } catch (reason) {
++      setError(reason instanceof Error ? reason.message : '暂时无法完成操作，请稍后重试。');
++    } finally { setBusy(false); }
++  }
++
+   return <main className="login-page">
+     <section className="login-story" aria-labelledby="login-heading">
+       <Link className="login-brand" href="/login" aria-label="Northstar English 首页">
+@@ -25,11 +58,20 @@ export default function LoginPage() {
+       <div className="login-entry-inner">
+         <span className="login-leaf" aria-hidden="true">✳</span>
+         <p className="eyebrow">YOUR PERSONAL LEARNING SPACE</p>
+-        <h2 id="welcome-heading">欢迎回来</h2>
+-        <p className="login-entry-intro">给今天的自己，留一点学习时间。</p>
+-        <Link className="login-submit" href="/dashboard">进入本地学习空间 <span aria-hidden="true">→</span></Link>
+-        <div className="login-divider"><span>学习，从这里继续</span></div>
+-        <div className="login-local-note"><span aria-hidden="true">⌂</span><p><strong>这是你的本地学习空间</strong><br />无需注册或密码。学习记录保存在本机服务中。</p></div>
++        <h2 id="welcome-heading">{mode === 'login' ? '欢迎回来' : '创建学习账户'}</h2>
++        <p className="login-entry-intro">{mode === 'login' ? '登录后继续今天的学习。' : '注册后，你的学习记录将归属于自己的账户。'}</p>
++        <form className="auth-form" onSubmit={submit}>
++          {mode === 'register' && <label>怎么称呼你<input autoComplete="name" maxLength={80} required value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>}
++          <label>邮箱<input type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} /></label>
++          <label>密码<input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 12 : undefined} maxLength={72} required value={password} onChange={e => setPassword(e.target.value)} />{mode === 'register' && <small>至少 12 个字符</small>}</label>
++          {error && <p className="auth-error" role="alert">{error}</p>}
++          <button className="login-submit" type="submit" disabled={busy}>{busy ? '正在处理…' : mode === 'login' ? '登录学习空间' : '创建账户'} <span aria-hidden="true">→</span></button>
++        </form>
++        <div className="login-divider"><span>{mode === 'login' ? '还没有账户？' : '已经有账户？'}</span></div>
++        <button className="auth-switch" type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>
++          {mode === 'login' ? '注册新账户' : '返回登录'}
++        </button>
++        <div className="login-local-note"><span aria-hidden="true">⌂</span><p><strong>账户与学习数据保存在本机服务</strong><br />当前为本地部署，不提供跨设备云同步。</p></div>
+         <p className="login-privacy">内容与练习记录由你掌控。<Link href="/settings">了解本地数据设置</Link></p>
+       </div>
+       <footer className="login-entry-footer">NORTHSTAR ENGLISH <span>·</span> LEARN AT YOUR OWN PACE</footer>
+diff --git a/apps/web/src/components/shell/AppShell.tsx b/apps/web/src/components/shell/AppShell.tsx
+index e5decd8..9f238b8 100644
+--- a/apps/web/src/components/shell/AppShell.tsx
++++ b/apps/web/src/components/shell/AppShell.tsx
+@@ -2,23 +2,43 @@
+ import Link from 'next/link';
+ import { usePathname } from 'next/navigation';
+ import { useEffect, useRef, useState } from 'react';
++import { useRouter } from 'next/navigation';
+ import type { ReactNode } from 'react';
+ import { getResume } from '@/lib/api/catalog';
+ import { lessonHref } from '@/lib/state/context';
+ const navigation = [['/dashboard', '▣', '学习首页'], ['/courses', '▤', '课程中心'], ['/review', '◇', '智能复习'], ['/reports', '▥', '学习报告'], ['/settings', '⚙', '个人设置']];
+ export function AppShell({ children }: { children: ReactNode }) {
+   const path = usePathname();
++  const router = useRouter();
+   const content = useRef<HTMLDivElement>(null);
+   useEffect(() => { content.current?.scrollTo({ top: 0 }); }, [path]);
+   const [current, setCurrent] = useState('/courses');
+-  useEffect(() => { if (path === '/login') return; let active = true; getResume().then(r => { if (active) setCurrent(r ? lessonHref(r) : '/courses'); }).catch(() => {}); return () => { active = false; }; }, [path]);
++  const [authenticated, setAuthenticated] = useState(path === '/login');
++  useEffect(() => {
++    let active = true;
++    fetch('/api/v1/auth/session', { cache: 'no-store' }).then(response => {
++      if (!active) return;
++      if (response.ok) {
++        setAuthenticated(true);
++        if (path === '/login') router.replace('/dashboard');
++        getResume().then(r => { if (active) setCurrent(r ? lessonHref(r) : '/courses'); }).catch(() => {});
++      } else if (path !== '/login') router.replace('/login');
++      else setAuthenticated(true);
++    }).catch(() => { if (active && path !== '/login') router.replace('/login'); });
++    return () => { active = false; };
++  }, [path, router]);
++  async function logout() {
++    try { await fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Northstar-Request': 'local-workspace' } }); }
++    finally { router.replace('/login'); }
++  }
+   if (path === '/login') return <>{children}</>;
++  if (!authenticated) return <div className="app-loading" role="status">正在验证账户…</div>;
+   const title = navigation.find(n => n[0] === path)?.[2] ?? '课文精学';
+   return <div className="app-shell"><a className="skip-link" href="#main-content">跳到主要内容</a>
+     <aside className="sidebar"><Link className="brand" href="/dashboard"><span className="brand-mark">N</span><span>Northstar<small>ENGLISH LAB</small></span></Link>
+       <p className="nav-label">LEARNING SPACE</p><nav aria-label="主导航">{navigation.map(([href, icon, label]) => <Link key={href} href={href} className={path === href ? 'nav-active' : ''} aria-current={path === href ? 'page' : undefined}><span aria-hidden="true">{icon}</span>{label}</Link>)}</nav>
+       <div className="classroom"><p className="nav-label">MY CLASSROOM</p><Link className={path.startsWith('/lesson/') ? 'nav-active' : ''} href={current} aria-current={path.startsWith('/lesson/') ? 'page' : undefined}>◎　当前学习课程</Link></div>
+       <div className="sidebar-note"><strong>🌱 坚持每次一点点</strong><p>从一句真实的表达开始。<br />浏览与草稿不计练习完成。</p><small>个人使用 · 本地数据<br />原创内容 · 授权待审查</small></div></aside>
+-    <div className="main-shell" ref={content}><header className="topbar"><span>LEARNING / <strong>{title}</strong></span><span className="local-badge">● 测试服</span></header><main id="main-content">{children}</main></div>
++    <div className="main-shell" ref={content}><header className="topbar"><span>LEARNING / <strong>{title}</strong></span><span className="topbar-actions"><span className="local-badge">● 测试服</span><button type="button" onClick={logout}>退出登录</button></span></header><main id="main-content">{children}</main></div>
+   </div>;
+ }
+diff --git a/scripts/data-transfer.py b/scripts/data-transfer.py
+index 47d7aa7..a4faa59 100644
+--- a/scripts/data-transfer.py
++++ b/scripts/data-transfer.py
+@@ -352,8 +352,9 @@ def main():
+             write(target_file, source_file.read_bytes())
+     grants = [f"GRANT SELECT ON `{target}`.* TO 'northstar_app'@'%'; GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON `{target}`.* TO 'northstar_migrator'@'%';"]
+     # Keep immutable history read-only. Runtime writes use the same table policy as the main instance.
+-    for table in ('study_resume','user_setting','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card'):
++    for table in ('study_resume','user_setting','user_account','command_receipt','study_stage','exercise_draft','review_item','vocabulary_favorite','reading_progress','writing_draft','personal_recording','practice_progress','quiz_progress','concept_review_card'):
+         grants.append(f"GRANT INSERT,UPDATE ON `{target}`.`{table}` TO 'northstar_app'@'%';")
++    grants.append(f"GRANT SELECT,INSERT,UPDATE,DELETE ON `{target}`.`auth_session` TO 'northstar_app'@'%';")
+     for table in ('exercise_attempt','learning_evidence','study_event','review_source','reading_answer','writing_revision','recording_observation','quiz_run','quiz_answer','quiz_run_item','review_result','attempt_knowledge','concept_review_source','concept_review_result'):
+         grants.append(f"GRANT INSERT ON `{target}`.`{table}` TO 'northstar_app'@'%';")
+     for table in ('knowledge_concept','knowledge_concept_revision','knowledge_occurrence','exercise_sentence','exercise_knowledge','legacy_knowledge_link'):
+diff --git a/scripts/grant-study.py b/scripts/grant-study.py
+index 29f464e..9ce459d 100644
+--- a/scripts/grant-study.py
++++ b/scripts/grant-study.py
+@@ -49,6 +49,10 @@ def grant(env):
+                 sql(f"GRANT INSERT ON {schema}.{table} TO 'northstar_app'@'%';")
+             sql(f"GRANT INSERT, UPDATE ON {schema}.quiz_progress TO 'northstar_app'@'%';")
+             print(f'{schema}: PASS，V007 测验/复习最小写权限；历史只追加。')
++        if sql(f"SELECT COUNT(*) FROM {schema}.flyway_schema_history WHERE version='14.01' AND success=1;") == '1':
++            sql(f"GRANT SELECT,INSERT,UPDATE ON {schema}.user_account TO 'northstar_app'@'%';")
++            sql(f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
++            sql(f"GRANT INSERT ON {schema}.user_setting TO 'northstar_app'@'%';")
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/scripts/phase10e_environment.py b/scripts/phase10e_environment.py
+index e1b0405..e88785e 100644
+--- a/scripts/phase10e_environment.py
++++ b/scripts/phase10e_environment.py
+@@ -116,11 +116,13 @@ def grant(role, schemas=None):
+     for schema in schemas or ["northstar_english", "northstar_phase01_test"]:
+         present = set(sql(role, f"SELECT table_name FROM information_schema.tables WHERE table_schema='{schema}'").decode().splitlines())
+         sql(role, f"GRANT SELECT ON {schema}.* TO 'northstar_app'@'%'; REVOKE ALL PRIVILEGES ON {schema}.* FROM 'northstar_app'@'%'; GRANT SELECT ON {schema}.* TO 'northstar_app'@'%';")
+-        for table in ("study_resume", "user_setting", "command_receipt", "study_stage", "exercise_draft",
++        for table in ("study_resume", "user_setting", "user_account", "command_receipt", "study_stage", "exercise_draft",
+                       "review_item", "vocabulary_favorite", "reading_progress", "writing_draft", "personal_recording",
+                       "practice_progress", "quiz_progress", "concept_review_card"):
+             if table in present:
+                 sql(role, f"GRANT INSERT,UPDATE ON {schema}.{table} TO 'northstar_app'@'%';")
++        if "auth_session" in present:
++            sql(role, f"GRANT SELECT,INSERT,UPDATE,DELETE ON {schema}.auth_session TO 'northstar_app'@'%';")
+         for table in ("exercise_attempt", "learning_evidence", "study_event", "review_source", "reading_answer",
+                       "writing_revision", "recording_observation", "quiz_run", "quiz_answer", "quiz_run_item",
+                       "review_result", "attempt_knowledge", "concept_review_source", "concept_review_result",

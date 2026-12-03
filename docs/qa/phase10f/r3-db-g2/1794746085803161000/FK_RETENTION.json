@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "oldForeignKeyColumnsRetained": 219,
+  "restoredTopologyExact": true
+}

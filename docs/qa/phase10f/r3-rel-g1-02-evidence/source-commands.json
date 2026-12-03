@@ -1,0 +1,91 @@
+[
+  {
+    "name": "versions",
+    "command": [
+      "sh",
+      "-c",
+      "java -version && node -v && npm -v"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115",
+    "exit_code": 0,
+    "seconds": 0.28,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-versions.log"
+  },
+  {
+    "name": "ci",
+    "command": [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--offline"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115",
+    "exit_code": 0,
+    "seconds": 2.81,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-ci.log"
+  },
+  {
+    "name": "typecheck",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115",
+    "exit_code": 0,
+    "seconds": 2.2,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-typecheck.log"
+  },
+  {
+    "name": "node-test",
+    "command": [
+      "npm",
+      "test"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115",
+    "exit_code": 0,
+    "seconds": 0.53,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-node-test.log"
+  },
+  {
+    "name": "web-build",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115",
+    "exit_code": 0,
+    "seconds": 11.14,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-web-build.log"
+  },
+  {
+    "name": "maven-package",
+    "command": [
+      "./mvnw",
+      "-B",
+      "-o",
+      "-DskipTests",
+      "package"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115/apps/api",
+    "exit_code": 0,
+    "seconds": 4.22,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-maven-package.log"
+  },
+  {
+    "name": "java-test",
+    "command": [
+      "./mvnw",
+      "-B",
+      "-o",
+      "-Dtest=!**/*IntegrationTest",
+      "-DargLine=-javaagent:/Users/wangshiqi/.m2/repository/org/mockito/mockito-core/5.23.0/mockito-core-5.23.0.jar",
+      "test"
+    ],
+    "cwd": "/private/tmp/northstar-r3-rel-g1-check-20261115/apps/api",
+    "exit_code": 1,
+    "seconds": 2.42,
+    "log": "/Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-rel-g1-02-evidence/source-java-test.log"
+  }
+]

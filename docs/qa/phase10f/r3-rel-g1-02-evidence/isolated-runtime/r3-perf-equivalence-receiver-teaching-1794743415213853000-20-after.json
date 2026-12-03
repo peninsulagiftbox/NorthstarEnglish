@@ -1,0 +1,92 @@
+{
+  "immediate" : {
+    "numerator" : 0,
+    "denominator" : 12,
+    "sampleSize" : 12,
+    "evidenceIds" : [ "0a73e0ef-68c2-4841-9687-fbc4da246cdc", "13966a52-893d-4ddb-8a08-432918faf638", "4cce64d5-18c8-4cd6-b856-16fa2dc17286", "4d97308c-f58a-419b-925d-2f4c3abcfc08", "4f3489be-7075-4d17-b685-ac1dd492869d", "a58a60bd-08cf-4574-a5d5-4d439fffe88e", "b2dd94d0-c938-45e8-aef1-ca6b1006b298", "b65b69d9-b24f-4d81-8b02-71d20018de34", "bd40ff81-75f0-4e1a-b6f9-4e578728fd8c", "c57271a9-b139-4bb7-9f47-be50eedbdf65", "ccb5406d-f4da-4e3f-84cc-29bece2f3f46", "ef5fe826-c837-475a-ad29-54f8b815ef89" ],
+    "evidenceCount" : 12,
+    "exclusions" : [ ],
+    "exclusionCount" : 0,
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-14T00:00:00.000000001Z",
+    "status" : "有合格样本"
+  },
+  "policyVersion" : "local_evidence_v1",
+  "asOf" : "2026-11-14T00:00:00.000000001Z",
+  "practice" : {
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-14T00:00:00.000000001Z",
+    "exclusions" : [ ],
+    "evidenceIds" : [ ],
+    "numerator" : 26,
+    "denominator" : null,
+    "sampleSize" : 27,
+    "objectiveAttempts" : 24,
+    "writingRevisions" : 2,
+    "recordingObservations" : 1
+  },
+  "transfer" : {
+    "numerator" : 0,
+    "denominator" : 0,
+    "sampleSize" : 0,
+    "evidenceIds" : [ ],
+    "evidenceCount" : 0,
+    "exclusions" : [ ],
+    "exclusionCount" : 0,
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-14T00:00:00.000000001Z",
+    "status" : "未验证"
+  },
+  "manualAssessments" : [ {
+    "id" : "d920df61-c1bb-482b-8cfa-537fae81939c",
+    "submissionId" : "cce9283e-b9b8-4808-b635-7a1f2ea78ff0",
+    "assessmentType" : "manual",
+    "rater" : "synthetic-test-rater",
+    "rubricVersion" : "manual-rubric-v1",
+    "assessedAt" : "2026-11-15T11:48:48.005"
+  } ],
+  "retention" : {
+    "day7" : {
+      "numerator" : 0,
+      "denominator" : 0,
+      "sampleSize" : 0,
+      "evidenceIds" : [ ],
+      "evidenceCount" : 0,
+      "exclusions" : [ ],
+      "exclusionCount" : 0,
+      "policyVersion" : "local_evidence_v1",
+      "asOf" : "2026-11-14T00:00:00.000000001Z",
+      "status" : "未验证",
+      "notDue" : 12,
+      "missing" : 0
+    },
+    "24_72h" : {
+      "numerator" : 12,
+      "denominator" : 12,
+      "sampleSize" : 12,
+      "evidenceIds" : [ "0745c1d0-1f0b-49b9-a874-c3e97fe76d0d", "211c2ac6-d496-4767-9e9d-71dbf1113d91", "2c773cc4-27fd-4302-b1a0-6f9d102e15cd", "38ba7fe4-b5d5-4005-b56a-87ca877df8f7", "73855dec-5122-4991-af6c-83ea9486c019", "75c2eb91-8452-46cb-bad8-61d1332be706", "7d2ac893-270a-480d-8b0d-7ea666a51316", "9b2f6a9a-ff0b-4a98-b82b-16fca23db458", "a25488af-aad7-48ed-8301-4a67dd6f7035", "bda3cabe-14fb-49d5-be93-b37a0fe009c7", "e112b304-3a1e-4e4a-b948-c95e1617f9bb", "e91e9cff-bbe4-4aa0-9f3e-08b99b60c35e" ],
+      "evidenceCount" : 12,
+      "exclusions" : [ ],
+      "exclusionCount" : 0,
+      "policyVersion" : "local_evidence_v1",
+      "asOf" : "2026-11-14T00:00:00.000000001Z",
+      "status" : "有合格样本",
+      "notDue" : 0,
+      "missing" : 0
+    }
+  },
+  "contact" : {
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-14T00:00:00.000000001Z",
+    "exclusions" : [ ],
+    "evidenceIds" : [ ],
+    "versions" : 1,
+    "lessons" : 1,
+    "firstAt" : "2026-11-11T00:00:00",
+    "latestAt" : "2026-11-12T00:00:00",
+    "numerator" : 1,
+    "denominator" : null,
+    "sampleSize" : 1,
+    "sourceTypes" : [ "text_response", "server_observation" ]
+  }
+}

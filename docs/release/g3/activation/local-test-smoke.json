@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-11-16T12:08:33.717973+00:00",
+  "scope": "LOCAL_TEST_ONLY",
+  "authorization": "用户本轮：授权部署本地测试服",
+  "checks": {
+    "api": {
+      "httpStatus": 200,
+      "bytes": 140,
+      "health": {
+        "status": "UP",
+        "database": "UP",
+        "project": "northstar-english-local-v1",
+        "migrationVersion": "019.03",
+        "checkedAt": "2026-11-16T12:08:33.746872Z"
+      }
+    },
+    "webProxy": {
+      "httpStatus": 200,
+      "bytes": 140,
+      "health": {
+        "status": "UP",
+        "database": "UP",
+        "project": "northstar-english-local-v1",
+        "migrationVersion": "019.03",
+        "checkedAt": "2026-11-16T12:08:33.753120Z"
+      }
+    },
+    "login": {
+      "httpStatus": 200,
+      "bytes": 8162
+    }
+  },
+  "container": "bfecb4b6964dfcdf99c13c2f081b47dbc81e32ff6f65a676f6d54f2e2946c4c7 running {\"3306/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"53308\"}]}"
+}

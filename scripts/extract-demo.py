@@ -48,10 +48,30 @@ def inspect_mp3(path):
 
 
 def write_frozen(path, data):
+    import os
+    from tempfile import NamedTemporaryFile
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.read_bytes() != data:
+    try:
+        existing = path.read_bytes()
+    except FileNotFoundError:
+        temporary = NamedTemporaryFile(dir=path.parent, delete=False)
+        try:
+            with temporary:
+                temporary.write(data)
+                temporary.flush()
+                os.fsync(temporary.fileno())
+            try:
+                os.link(temporary.name, path)
+            except FileExistsError:
+                existing = path.read_bytes()
+            else:
+                return
+        finally:
+            Path(temporary.name).unlink()
+
+    if existing != data:
         raise ValueError(f'Refuse to overwrite changed frozen content: {path.name}; create a new version')
-    path.write_bytes(data)
 
 
 def json_bytes(value):

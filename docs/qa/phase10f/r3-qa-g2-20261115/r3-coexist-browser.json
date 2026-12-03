@@ -1,0 +1,345 @@
+{
+  "passed": true,
+  "stage": "coexist",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "old": {
+    "id": "3991c06d-2f1d-451d-84f1-ae4f5a823246",
+    "planId": "plan-b",
+    "versionId": "teaching-b-v1",
+    "selectionSnapshot": "{\"tasks\": {\"plan-b-quiz\": true, \"plan-b-delayed\": true, \"plan-b-writing\": true, \"plan-b-transfer\": true}, \"planId\": \"plan-b\", \"versionId\": \"teaching-b-v1\"}",
+    "selectionHash": "1e2116fababa754f344082f04ec15570017ab51cf21e2082736dc404145b9de0",
+    "createdAt": "2026-11-15T12:49:11.03",
+    "tasks": [
+      {
+        "taskId": "plan-b-delayed",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-b-v1-delayed\", \"title\": \"24–72小时延迟复测\", \"taskId\": \"plan-b-delayed\", \"versionId\": \"teaching-b-v1\", \"scenarioKey\": \"public-argument\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"community-debate\", \"assessmentPurpose\": \"delayed\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-b-quiz",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-b-v1-quiz\", \"title\": \"论点与证据题\", \"taskId\": \"plan-b-quiz\", \"versionId\": \"teaching-b-v1\", \"scenarioKey\": \"public-argument\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"community-debate\", \"assessmentPurpose\": \"immediate\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-b-transfer",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-b-v1-transfer\", \"title\": \"河边路线指引迁移\", \"taskId\": \"plan-b-transfer\", \"versionId\": \"teaching-b-v1\", \"scenarioKey\": \"following-river-footpath-directions\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"riverside-navigation\", \"assessmentPurpose\": \"transfer\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-b-writing",
+        "required": true,
+        "state": "practiced",
+        "rowVersion": 2,
+        "kind": "writing",
+        "config": "{\"kind\": \"writing\", \"title\": \"独立观点与修订\", \"prompt\": \"Explain your view on a shared community space and revise it after feedback.\", \"taskId\": \"plan-b-writing\", \"versionId\": \"teaching-b-v1\", \"evidenceRule\": \"submitted_revision\", \"sourceSentenceIds\": [\"teaching-b-v1-s1\"]}",
+        "evidenceCount": 1
+      }
+    ],
+    "numerator": 1,
+    "denominator": 4,
+    "completionLabel": "1 / 4"
+  },
+  "current": {
+    "id": "4b91c4e9-78f7-4740-8457-51fcf4f4fbfe",
+    "planId": "plan-b-v2",
+    "versionId": "teaching-b-v2",
+    "selectionSnapshot": "{\"tasks\": {\"plan-b-v2-quiz\": true, \"plan-b-v2-delayed\": true, \"plan-b-v2-writing\": true}, \"planId\": \"plan-b-v2\", \"versionId\": \"teaching-b-v2\"}",
+    "selectionHash": "acce6ea5593885b0cbfa7d56af19e53010555d92cce89203de74a82fbbf8bc9a",
+    "createdAt": "2026-11-15T12:49:28.378",
+    "tasks": [
+      {
+        "taskId": "plan-b-v2-delayed",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-b-v2-delayed\", \"title\": \"24–72小时延迟复测\", \"taskId\": \"plan-b-v2-delayed\", \"versionId\": \"teaching-b-v2\", \"scenarioKey\": \"public-argument\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"community-debate\", \"assessmentPurpose\": \"delayed\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-b-v2-quiz",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "exercise_set",
+        "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-b-v2-quiz\", \"title\": \"论点与证据题\", \"taskId\": \"plan-b-v2-quiz\", \"versionId\": \"teaching-b-v2\", \"scenarioKey\": \"public-argument\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"community-debate\", \"assessmentPurpose\": \"immediate\"}",
+        "evidenceCount": 0
+      },
+      {
+        "taskId": "plan-b-v2-writing",
+        "required": true,
+        "state": "not_started",
+        "rowVersion": 1,
+        "kind": "writing",
+        "config": "{\"kind\": \"writing\", \"title\": \"独立观点与修订\", \"prompt\": \"Explain your view on a shared community space and revise it after feedback.\", \"taskId\": \"plan-b-v2-writing\", \"versionId\": \"teaching-b-v2\", \"evidenceRule\": \"submitted_revision\", \"sourceSentenceIds\": [\"teaching-b-v2-s1\"]}",
+        "evidenceCount": 0
+      }
+    ],
+    "numerator": 0,
+    "denominator": 3,
+    "completionLabel": "0 / 3"
+  },
+  "writing": {
+    "draft": {
+      "text": "The cyclist passed because the pupils moved aside.",
+      "rowVersion": 1
+    },
+    "taskId": "plan-b-writing",
+    "prompt": "Explain your view on a shared community space and revise it after feedback.",
+    "sourceSentenceIds": [
+      "teaching-b-v1-s1"
+    ],
+    "state": "practiced",
+    "revisions": [
+      {
+        "id": "914fc744-7c5f-4eee-b8db-9b741a3f4d7e",
+        "versionNo": 1,
+        "text": "The cyclist passed because the pupils moved aside.",
+        "draftVersion": 1,
+        "parentRevisionId": null,
+        "createdAt": "2026-11-15T12:49:13.706"
+      }
+    ]
+  },
+  "newWriting": {
+    "draft": {
+      "text": "",
+      "rowVersion": 0
+    },
+    "taskId": "plan-b-v2-writing",
+    "prompt": "Explain your view on a shared community space and revise it after feedback.",
+    "sourceSentenceIds": [
+      "teaching-b-v2-s1"
+    ],
+    "state": "not_started",
+    "revisions": []
+  },
+  "checkpoint": {
+    "tab": "text",
+    "lessonId": "teaching-b",
+    "versionId": "teaching-b-v1",
+    "positionMs": 392,
+    "sentenceId": "teaching-b-v1-s1",
+    "fullAssetId": null,
+    "showEnglish": true,
+    "playbackMode": "segment",
+    "assetPositionMs": null,
+    "showTranslation": true,
+    "playingSentenceId": "teaching-b-v1-s1",
+    "playbackCoordinate": "segment_offset_v1",
+    "rowVersion": 3,
+    "sourceEventId": "fe3431f0-0f2e-42b8-9689-b225377a1059"
+  },
+  "oldReport": {
+    "manualAssessments": [],
+    "retention": {
+      "24_72h": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-14T00:00:00Z",
+        "status": "未验证",
+        "notDue": 0,
+        "missing": 0
+      },
+      "day7": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-14T00:00:00Z",
+        "status": "未验证",
+        "notDue": 0,
+        "missing": 0
+      }
+    },
+    "contact": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "versions": 1,
+      "lessons": 1,
+      "firstAt": "2026-11-14T00:00:00",
+      "latestAt": "2026-11-15T12:49:28.107",
+      "numerator": 1,
+      "denominator": null,
+      "sampleSize": 1,
+      "sourceTypes": [
+        "text_response",
+        "server_observation"
+      ]
+    },
+    "immediate": {
+      "numerator": 0,
+      "denominator": 0,
+      "sampleSize": 0,
+      "evidenceIds": [],
+      "evidenceCount": 0,
+      "exclusions": [],
+      "exclusionCount": 0,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "status": "未验证"
+    },
+    "policyVersion": "local_evidence_v1",
+    "asOf": "2026-11-14T00:00:00Z",
+    "practice": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "numerator": 3,
+      "denominator": null,
+      "sampleSize": 3,
+      "objectiveAttempts": 2,
+      "writingRevisions": 1,
+      "recordingObservations": 0
+    },
+    "transfer": {
+      "numerator": 1,
+      "denominator": 1,
+      "sampleSize": 1,
+      "evidenceIds": [
+        "46d74023-22d9-4f03-be62-43b636a17e10"
+      ],
+      "evidenceCount": 1,
+      "exclusions": [
+        {
+          "evidenceId": "3b48f15d-1a21-4ef0-902a-1c234796a00b",
+          "reason": "no_qualified_concept_baseline",
+          "delaySeconds": null
+        }
+      ],
+      "exclusionCount": 1,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "status": "有合格样本"
+    }
+  },
+  "newReport": {
+    "manualAssessments": [],
+    "retention": {
+      "24_72h": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-14T00:00:00Z",
+        "status": "未验证",
+        "notDue": 0,
+        "missing": 0
+      },
+      "day7": {
+        "numerator": 0,
+        "denominator": 0,
+        "sampleSize": 0,
+        "evidenceIds": [],
+        "evidenceCount": 0,
+        "exclusions": [],
+        "exclusionCount": 0,
+        "policyVersion": "local_evidence_v1",
+        "asOf": "2026-11-14T00:00:00Z",
+        "status": "未验证",
+        "notDue": 0,
+        "missing": 0
+      }
+    },
+    "contact": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "versions": 0,
+      "lessons": 0,
+      "firstAt": null,
+      "latestAt": null,
+      "numerator": 0,
+      "denominator": null,
+      "sampleSize": 0,
+      "sourceTypes": [
+        "text_response",
+        "server_observation"
+      ]
+    },
+    "immediate": {
+      "numerator": 0,
+      "denominator": 0,
+      "sampleSize": 0,
+      "evidenceIds": [],
+      "evidenceCount": 0,
+      "exclusions": [],
+      "exclusionCount": 0,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "status": "未验证"
+    },
+    "policyVersion": "local_evidence_v1",
+    "asOf": "2026-11-14T00:00:00Z",
+    "practice": {
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "exclusions": [],
+      "evidenceIds": [],
+      "numerator": 0,
+      "denominator": null,
+      "sampleSize": 0,
+      "objectiveAttempts": 0,
+      "writingRevisions": 0,
+      "recordingObservations": 0
+    },
+    "transfer": {
+      "numerator": 0,
+      "denominator": 0,
+      "sampleSize": 0,
+      "evidenceIds": [],
+      "evidenceCount": 0,
+      "exclusions": [],
+      "exclusionCount": 0,
+      "policyVersion": "local_evidence_v1",
+      "asOf": "2026-11-14T00:00:00Z",
+      "status": "未验证"
+    }
+  },
+  "newCheckpoint": {
+    "tab": "text",
+    "lessonId": "teaching-b",
+    "versionId": "teaching-b-v2",
+    "positionMs": null,
+    "sentenceId": "teaching-b-v2-s1",
+    "fullAssetId": null,
+    "showEnglish": true,
+    "playbackMode": null,
+    "assetPositionMs": null,
+    "showTranslation": true,
+    "playingSentenceId": null,
+    "playbackCoordinate": null,
+    "rowVersion": 1,
+    "sourceEventId": "ae422aa8-4e54-487e-a5ea-67a6be3f8765"
+  }
+}

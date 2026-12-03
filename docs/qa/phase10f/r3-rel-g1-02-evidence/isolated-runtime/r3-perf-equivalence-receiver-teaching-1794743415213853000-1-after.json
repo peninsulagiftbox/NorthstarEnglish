@@ -1,0 +1,85 @@
+{
+  "immediate" : {
+    "numerator" : 0,
+    "denominator" : 0,
+    "sampleSize" : 0,
+    "evidenceIds" : [ ],
+    "evidenceCount" : 0,
+    "exclusions" : [ ],
+    "exclusionCount" : 0,
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-11T00:00:00Z",
+    "status" : "未验证"
+  },
+  "policyVersion" : "local_evidence_v1",
+  "asOf" : "2026-11-11T00:00:00Z",
+  "practice" : {
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-11T00:00:00Z",
+    "exclusions" : [ ],
+    "evidenceIds" : [ ],
+    "numerator" : 0,
+    "denominator" : null,
+    "sampleSize" : 0,
+    "objectiveAttempts" : 0,
+    "writingRevisions" : 0,
+    "recordingObservations" : 0
+  },
+  "transfer" : {
+    "numerator" : 0,
+    "denominator" : 0,
+    "sampleSize" : 0,
+    "evidenceIds" : [ ],
+    "evidenceCount" : 0,
+    "exclusions" : [ ],
+    "exclusionCount" : 0,
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-11T00:00:00Z",
+    "status" : "未验证"
+  },
+  "manualAssessments" : [ ],
+  "retention" : {
+    "day7" : {
+      "numerator" : 0,
+      "denominator" : 0,
+      "sampleSize" : 0,
+      "evidenceIds" : [ ],
+      "evidenceCount" : 0,
+      "exclusions" : [ ],
+      "exclusionCount" : 0,
+      "policyVersion" : "local_evidence_v1",
+      "asOf" : "2026-11-11T00:00:00Z",
+      "status" : "未验证",
+      "notDue" : 0,
+      "missing" : 0
+    },
+    "24_72h" : {
+      "numerator" : 0,
+      "denominator" : 0,
+      "sampleSize" : 0,
+      "evidenceIds" : [ ],
+      "evidenceCount" : 0,
+      "exclusions" : [ ],
+      "exclusionCount" : 0,
+      "policyVersion" : "local_evidence_v1",
+      "asOf" : "2026-11-11T00:00:00Z",
+      "status" : "未验证",
+      "notDue" : 0,
+      "missing" : 0
+    }
+  },
+  "contact" : {
+    "policyVersion" : "local_evidence_v1",
+    "asOf" : "2026-11-11T00:00:00Z",
+    "exclusions" : [ ],
+    "evidenceIds" : [ ],
+    "versions" : 0,
+    "lessons" : 0,
+    "firstAt" : null,
+    "latestAt" : null,
+    "numerator" : 0,
+    "denominator" : null,
+    "sampleSize" : 0,
+    "sourceTypes" : [ "text_response", "server_observation" ]
+  }
+}

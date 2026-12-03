@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "ports": {
+    "3100": "FREE",
+    "51782": "FREE",
+    "3308": "FREE"
+  },
+  "formalRootExists": false,
+  "formalContainerExists": false,
+  "formalVolumeExists": false,
+  "retainedStoppedRehearsalContainers": 12,
+  "existingRunningContainerCount": 8,
+  "freeDiskBytes": 30424391680,
+  "swap": "vm.swapusage: total = 6144.00M  used = 5570.50M  free = 573.50M  (encrypted)"
+}

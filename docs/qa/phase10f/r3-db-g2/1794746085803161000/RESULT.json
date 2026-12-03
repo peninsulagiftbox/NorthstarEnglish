@@ -1,0 +1,14 @@
+{
+  "MYSQL_1553_FIXED": "PASS",
+  "MIGRATION_HISTORY_MATRIX_STATUS": "PASS",
+  "PERF_INDEX_MIGRATIONS_STATUS": "PASS",
+  "NONEMPTY_UPGRADE_STATUS": "PASS",
+  "RESTORE_STATUS": "PASS",
+  "DB_INTEGRATION_READY": true,
+  "TARGET_HISTORY_NOT_VERIFIED": true,
+  "qualificationRun": "1794746085803161000",
+  "businessTests": 17,
+  "skipped": 0,
+  "completionMode": "Original main failure retained; tests-only continuation and qualification completed successfully",
+  "rawCommandJournal": "commands.jsonl"
+}

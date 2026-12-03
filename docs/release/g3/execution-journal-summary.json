@@ -1,0 +1,65 @@
+[
+  {
+    "campaignDirectory": ".local/g3/1794808797539877000/evidence",
+    "failedCommands": []
+  },
+  {
+    "campaignDirectory": ".local/g3/1794808875447837000/evidence",
+    "failedCommands": [
+      {
+        "id": "0107-chrome-flow",
+        "exitCode": 1
+      }
+    ],
+    "browserError": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('密码', { exact: true })\u001b[22m"
+  },
+  {
+    "campaignDirectory": ".local/g3/1794808958258088000/evidence",
+    "failedCommands": [
+      {
+        "id": "0107-chrome-flow",
+        "exitCode": 1
+      }
+    ],
+    "browserError": "TypeError: apiRequestContext.get: Invalid URL"
+  },
+  {
+    "campaignDirectory": ".local/g3/1794809136048302000/evidence",
+    "failedCommands": [
+      {
+        "id": "0107-chrome-flow",
+        "exitCode": 1
+      }
+    ],
+    "browserError": "Error: logout"
+  },
+  {
+    "campaignDirectory": ".local/g3/1794809201031394000/evidence",
+    "failedCommands": [],
+    "browserResult": {
+      "passed": true,
+      "register": true,
+      "catalog": true,
+      "refresh": true,
+      "offlineRecovery": true,
+      "logout401": true
+    }
+  },
+  {
+    "campaignDirectory": ".local/g3/1794809260977942000/evidence",
+    "failedCommands": []
+  },
+  {
+    "campaignDirectory": ".local/g3/1794809260977942000/evidence",
+    "allCommandsExitZero": true,
+    "commands": 109,
+    "browserResult": {
+      "passed": true,
+      "register": true,
+      "catalog": true,
+      "refresh": true,
+      "offlineRecovery": true,
+      "logout401": true
+    }
+  }
+]

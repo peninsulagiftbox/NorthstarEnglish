@@ -5,6 +5,7 @@ import { useLesson } from '@/lib/state/LessonProvider';
 import { useMedia } from '@/lib/media/MediaProvider';
 import { SentenceRecorder } from '@/lib/media/recorder';
 import type { RecorderState } from '@/lib/media/recorder';
+import { initializeRecorder } from '@/lib/media/recorderInitialization';
 import { formatBeijingTime, utcTimestamp } from '@/lib/formatTime';
 import { isBlind } from '@/lib/state/context';
 import { request } from '@/lib/api/catalog';
@@ -37,9 +38,30 @@ export function RecorderPanel() {
   const list = () => request<RecordingData>(`/recordings?${new URLSearchParams(context)}`);
   useEffect(() => {
     active.current = true;
-    void Promise.all([list(), read<Buffered>('drafts', key), pendingCommand(key)]).then(([remote, local, cmd]) => { if (active.current) { setData(remote); setBuffer(local ?? null); setPending(cmd ?? null); } }).catch(e => { if (active.current) setError(e.message); });
+    let cancelled = false;
+    const errorMessage = (cause: unknown) => cause instanceof Error ? cause.message : String(cause);
+    const onLocalError = (cause: unknown) => {
+      if (!cancelled) setError(current => current || errorMessage(cause));
+    };
+    void initializeRecorder(
+      {
+        load: list,
+        onSuccess: remote => { if (!cancelled) setData(remote); },
+        onError: cause => { if (!cancelled) setError(errorMessage(cause)); },
+      },
+      {
+        load: () => read<Buffered>('drafts', key),
+        onSuccess: local => { if (!cancelled) setBuffer(local ?? null); },
+        onError: onLocalError,
+      },
+      {
+        load: () => pendingCommand(key),
+        onSuccess: command => { if (!cancelled) setPending(command ?? null); },
+        onError: onLocalError,
+      },
+    );
     const playing = players.current;
-    return () => { active.current = false; recorder.current?.dispose(); setCaptureBusy(false); playing.forEach(audio => { audio.pause(); audio.removeAttribute('src'); audio.load(); }); };
+    return () => { cancelled = true; active.current = false; recorder.current?.dispose(); setCaptureBusy(false); playing.forEach(audio => { audio.pause(); audio.removeAttribute('src'); audio.load(); }); };
     // Each mounted panel owns one immutable sentence target.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, setCaptureBusy]);

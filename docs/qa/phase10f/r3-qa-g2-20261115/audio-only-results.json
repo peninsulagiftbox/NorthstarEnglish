@@ -1,0 +1,1188 @@
+{
+  "passed": true,
+  "checks": [
+    "audio-only-not-transfer",
+    "easy-rejected-no-report-change"
+  ],
+  "identity": {
+    "container": "8758a61c00dbeaeeabb6e76c7daa79655c5fac4b8003639b537187abc99f7eea",
+    "name": "northstar-r3-qa-g2-20261115-r3-browser-21838000",
+    "port": 60563,
+    "uuid": "d55765de-e0f2-11f1-ae04-ca5bd6e86220"
+  },
+  "changes": [
+    {
+      "path": "media/teaching-a-v2/1.mp3",
+      "oldSha256": "ca9246aca5337da69b99a683b63f1ae4b4cad00b716b9ee678d383eb6c76d2ca",
+      "newSha256": "40872a32c8f4f6ae40b2958981fffe1e225c001a2f9eb54e280ee8a9cd728e97",
+      "change": "Layer III global_gain -4; same frames, duration, speech and transcript"
+    }
+  ],
+  "http": [
+    {
+      "path": "/auth/login",
+      "status": 200,
+      "result": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "displayName": "R3 Synthetic Learner",
+        "email": "r3-qa@example.invalid"
+      }
+    },
+    {
+      "path": "/teaching/instances",
+      "status": 200,
+      "result": {
+        "id": "13b36a4d-af82-4cd8-86d6-dc8879bc232e",
+        "planId": "plan-a-v2",
+        "versionId": "teaching-a-v2",
+        "selectionSnapshot": "{\"tasks\": {\"plan-a-v2-quiz\": true, \"plan-a-v2-delayed\": true, \"plan-a-v2-recording\": true}, \"planId\": \"plan-a-v2\", \"versionId\": \"teaching-a-v2\"}",
+        "selectionHash": "db6ec0323d0417bd856bdd8ebd276008ad4f8b64f2d9b1f7b1bf0ac514fcdf3f",
+        "createdAt": "2026-11-15T12:57:46.511",
+        "tasks": [
+          {
+            "taskId": "plan-a-v2-delayed",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "exercise_set",
+            "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v2-delayed\", \"title\": \"24–72小时延迟复测\", \"taskId\": \"plan-a-v2-delayed\", \"versionId\": \"teaching-a-v2\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"delayed\"}",
+            "evidenceCount": 0
+          },
+          {
+            "taskId": "plan-a-v2-quiz",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "exercise_set",
+            "config": "{\"kind\": \"exercise_set\", \"setId\": \"teaching-a-v2-quiz\", \"title\": \"独立基础题\", \"taskId\": \"plan-a-v2-quiz\", \"versionId\": \"teaching-a-v2\", \"scenarioKey\": \"repair-dialogue\", \"evidenceRule\": \"all_exercises_submitted\", \"contextGroupId\": \"repair-room\", \"assessmentPurpose\": \"transfer\"}",
+            "evidenceCount": 0
+          },
+          {
+            "taskId": "plan-a-v2-recording",
+            "required": true,
+            "state": "not_started",
+            "rowVersion": 1,
+            "kind": "recording_output",
+            "config": "{\"kind\": \"recording_output\", \"title\": \"主动复述\", \"taskId\": \"plan-a-v2-recording\", \"versionId\": \"teaching-a-v2\", \"evidenceRule\": \"recording_playback\", \"sourceSentenceIds\": [\"teaching-a-v2-s1\"]}",
+            "evidenceCount": 0
+          }
+        ],
+        "numerator": 0,
+        "denominator": 3,
+        "completionLabel": "0 / 3"
+      }
+    },
+    {
+      "path": "/teaching/assessments",
+      "status": 200,
+      "result": {
+        "id": "573e55f8-8fd7-4989-b17d-9d500d061594",
+        "policyVersion": "local_evidence_v1",
+        "purpose": "transfer",
+        "questions": [
+          {
+            "id": "teaching-a-v2-q2",
+            "kind": "quiz_choice",
+            "prompt": "Where is the lamp?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q2-a",
+                "text": "Next to the window"
+              },
+              {
+                "id": "teaching-a-v2-q2-b",
+                "text": "Far from the window"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q3",
+            "kind": "quiz_choice",
+            "prompt": "Where should the clock be put?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q3-a",
+                "text": "Beside the lamp"
+              },
+              {
+                "id": "teaching-a-v2-q3-b",
+                "text": "Under the notebook"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q4",
+            "kind": "quiz_choice",
+            "prompt": "Which phrase can replace beside?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q4-a",
+                "text": "Next to"
+              },
+              {
+                "id": "teaching-a-v2-q4-b",
+                "text": "Far away from"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q5",
+            "kind": "quiz_choice",
+            "prompt": "Choose a location phrase using beside.",
+            "options": [
+              {
+                "id": "teaching-a-v2-q5-a",
+                "text": "Beside the window"
+              },
+              {
+                "id": "teaching-a-v2-q5-b",
+                "text": "Before nine"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          },
+          {
+            "id": "teaching-a-v2-q6",
+            "kind": "quiz_choice",
+            "prompt": "Does beside describe a nearby position?",
+            "options": [
+              {
+                "id": "teaching-a-v2-q6-a",
+                "text": "Yes"
+              },
+              {
+                "id": "teaching-a-v2-q6-b",
+                "text": "No"
+              }
+            ],
+            "sentenceId": "teaching-a-v2-s1",
+            "sentenceIds": [
+              "teaching-a-v2-s1"
+            ],
+            "occurrenceIds": [
+              "teaching-a-v2-beside"
+            ],
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/teaching/assessments/573e55f8-8fd7-4989-b17d-9d500d061594/submissions",
+      "status": 200,
+      "result": {
+        "runId": "469f57cb-a0d6-464d-88d8-1dd19ced7e33",
+        "correctCount": 5,
+        "answers": [
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "selectedText": "Next to the window",
+            "answerKey": "teaching-a-v2-q2-a",
+            "sentenceId": "teaching-a-v2-s1",
+            "exerciseId": "teaching-a-v2-q2",
+            "optionId": "teaching-a-v2-q2-a",
+            "explanation": "本地预置讲解：核对原创课文证据。",
+            "algorithmVersion": "quiz_choice_v1",
+            "correct": true
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "selectedText": "Beside the lamp",
+            "answerKey": "teaching-a-v2-q3-a",
+            "sentenceId": "teaching-a-v2-s1",
+            "exerciseId": "teaching-a-v2-q3",
+            "optionId": "teaching-a-v2-q3-a",
+            "explanation": "本地预置讲解：核对原创课文证据。",
+            "algorithmVersion": "quiz_choice_v1",
+            "correct": true
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "selectedText": "Next to",
+            "answerKey": "teaching-a-v2-q4-a",
+            "sentenceId": "teaching-a-v2-s1",
+            "exerciseId": "teaching-a-v2-q4",
+            "optionId": "teaching-a-v2-q4-a",
+            "explanation": "本地预置讲解：核对原创课文证据。",
+            "algorithmVersion": "quiz_choice_v1",
+            "correct": true
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "selectedText": "Beside the window",
+            "answerKey": "teaching-a-v2-q5-a",
+            "sentenceId": "teaching-a-v2-s1",
+            "exerciseId": "teaching-a-v2-q5",
+            "optionId": "teaching-a-v2-q5-a",
+            "explanation": "本地预置讲解：核对原创课文证据。",
+            "algorithmVersion": "quiz_choice_v1",
+            "correct": true
+          },
+          {
+            "knowledgePointId": "fd97d22f-d673-43f9-84a1-dfc6c7735b78",
+            "selectedText": "Yes",
+            "answerKey": "teaching-a-v2-q6-a",
+            "sentenceId": "teaching-a-v2-s1",
+            "exerciseId": "teaching-a-v2-q6",
+            "optionId": "teaching-a-v2-q6-a",
+            "explanation": "本地预置讲解：核对原创课文证据。",
+            "algorithmVersion": "quiz_choice_v1",
+            "correct": true
+          }
+        ],
+        "totalCount": 5,
+        "submittedCount": 5,
+        "setId": "teaching-a-v2-quiz",
+        "setHash": "8d72f801fca3d11b6425047d20ba198eca104e2edd44f8bd8a904ca25036b3e6"
+      }
+    },
+    {
+      "path": "/teaching/reports?lessonId=teaching-a&versionId=teaching-a-v2",
+      "status": 200,
+      "result": {
+        "asOf": "2026-11-14T00:00:00Z",
+        "policyVersion": "local_evidence_v1",
+        "immediate": {
+          "numerator": 0,
+          "denominator": 0,
+          "sampleSize": 0,
+          "evidenceIds": [],
+          "evidenceCount": 0,
+          "exclusions": [],
+          "exclusionCount": 0,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "未验证"
+        },
+        "contact": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "versions": 1,
+          "lessons": 1,
+          "firstAt": "2026-11-14T00:00:00",
+          "latestAt": "2026-11-14T00:00:00",
+          "numerator": 1,
+          "denominator": null,
+          "sampleSize": 1,
+          "sourceTypes": [
+            "text_response",
+            "server_observation"
+          ]
+        },
+        "retention": {
+          "24_72h": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 0,
+            "missing": 0
+          },
+          "day7": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 0,
+            "missing": 0
+          }
+        },
+        "manualAssessments": [],
+        "transfer": {
+          "numerator": 0,
+          "denominator": 0,
+          "sampleSize": 0,
+          "evidenceIds": [],
+          "evidenceCount": 0,
+          "exclusions": [
+            {
+              "evidenceId": "15ab2c9f-bf0c-4e95-947e-445a3ce5e4da",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4863852c-ed26-41e1-9d5c-d8bb92175d1d",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5888fe3e-4487-44d5-897a-2da96be8831a",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "83efbce7-e584-4078-9e57-80a3e6c015ad",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "8c2ccb67-f2b5-4e79-9e9f-52148a15c114",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 5,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "未验证"
+        },
+        "practice": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "numerator": 5,
+          "denominator": null,
+          "sampleSize": 5,
+          "objectiveAttempts": 5,
+          "writingRevisions": 0,
+          "recordingObservations": 0
+        }
+      }
+    },
+    {
+      "path": "/teaching/reports",
+      "status": 200,
+      "result": {
+        "asOf": "2026-11-14T00:00:00Z",
+        "policyVersion": "local_evidence_v1",
+        "immediate": {
+          "numerator": 5,
+          "denominator": 5,
+          "sampleSize": 5,
+          "evidenceIds": [
+            "1a71a3e1-309e-4461-9128-8bbf9f1bec32",
+            "2b9e3180-519f-4f09-8bbb-a2764dcc8a73",
+            "4c029184-026f-49d6-8431-2759ff876f57",
+            "6284a2a9-4049-4f1c-97ea-6da26a718a87",
+            "846ecc81-45a4-41d8-844c-971e6d7278fd"
+          ],
+          "evidenceCount": 5,
+          "exclusions": [
+            {
+              "evidenceId": "001c7cca-5d5f-4467-a3ec-d1774e1012ba",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "0dcc9e00-3163-46fd-bcad-8afe460271a5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "121e7e88-49c9-4d82-bd21-c452505ed7d4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "1ab7f7b3-689c-46da-ae21-edb791dfe308",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "1f9b9de1-1865-4b3e-8ea7-cabae0ae4201",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "20f8cf99-d602-4239-8831-b53df46d8b3d",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "2b553a57-7bbc-415d-b845-1adc1ab21aa4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "2d227c88-00a9-498d-ac37-4f42ed6e6c86",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "30d9d200-80fe-4f86-93f4-feba6792ae7f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "34ca54d2-0000-469b-8c2f-f156e176eae5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "35f7af16-7504-456e-8073-27df29de3839",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "3e1a6b6a-5521-471a-8a73-afc6c8a8abef",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "46bc8f3c-d2da-47ab-b832-6c99582c8e40",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "49ea719c-39bc-4b64-9764-8e0409b3250a",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4ae00ab8-8730-40a2-ac37-794e01bc6281",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "565b4552-1ba5-4863-b977-9e1e044764c4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "595118de-0844-4b87-b598-830b474fa1f7",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5dcfed4a-dd3f-4cd3-975a-7c964a17d8b5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "651cbf30-11bb-4e26-bb3d-847d57200ed8",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "6ec1e40a-16d3-4428-8a9f-61046acbe385",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "6ffed6ee-77fa-4da3-a8af-7a0a8863d67e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "70558af5-2af7-4207-b1e2-c59204922bbc",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "73c4d13c-0870-4e88-87df-cec40854580c",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "77303877-dcf5-43d2-b240-37d7427751a6",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "7c592ac7-cbff-4007-b7b2-0f05020d7801",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "921af9f6-9880-4d99-b733-bdd5a0866345",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "98995bce-d2aa-4735-828a-ef0e8067ee79",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "a3f72efc-85f4-4631-925c-188add703b0e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "a86ba105-8270-44f0-9d49-37b0d32e8e9f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "ab6e4448-9d33-4a30-b2d7-37668d5b3e55",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "af5cea71-264e-4453-b5cb-2cad1c10dfdf",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "b103dec0-96c8-4424-bd5c-f1d7ed81b4a3",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "b684a00a-87d2-40ce-9c42-1c8db8598104",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c39f725d-3a07-4a68-95ec-a96fc2a22885",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c81ad5b7-14ff-4119-a5ba-17d69eb9ebe4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c88cbe32-3249-4e65-a794-40206ddcbfe4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "cb51396d-3e98-4032-814f-a51c808b56a7",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "cefd7048-3bd6-4216-a64b-d7b8efa0e2f4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "d2a19c0d-e21a-4a1c-b516-defd6df5ccbd",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "d900494c-e093-4d3b-a0e2-842b54011cb1",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "ded0136d-9184-4f1a-bc41-5755f942f5e0",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "df17fa3e-23f0-4ec8-b496-262b4c6c302f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "e115f2d1-adfe-43c4-a6bf-37bcc972a1f1",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "e2f932b2-3201-4e14-a7c4-f57ad5cf845e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "edaa9c66-7e13-49d8-978c-90182189d686",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "f82166b3-4d78-48c4-ab15-1c2f03ce16db",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "fcff05da-ae59-44e4-8f6e-863a1441c91e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "fdec4ac0-a041-442d-a0a4-e3b81ec3d421",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 48,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "有合格样本"
+        },
+        "contact": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "versions": 4,
+          "lessons": 2,
+          "firstAt": "2026-11-13T00:00:00",
+          "latestAt": "2026-11-15T12:56:11.157",
+          "numerator": 4,
+          "denominator": null,
+          "sampleSize": 4,
+          "sourceTypes": [
+            "text_response",
+            "server_observation"
+          ]
+        },
+        "retention": {
+          "24_72h": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 0,
+            "missing": 0
+          },
+          "day7": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 5,
+            "missing": 0
+          }
+        },
+        "manualAssessments": [],
+        "transfer": {
+          "numerator": 1,
+          "denominator": 1,
+          "sampleSize": 1,
+          "evidenceIds": [
+            "46d74023-22d9-4f03-be62-43b636a17e10"
+          ],
+          "evidenceCount": 1,
+          "exclusions": [
+            {
+              "evidenceId": "0d4dbe95-7abd-4d05-8431-3d0e80f5c354",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "15ab2c9f-bf0c-4e95-947e-445a3ce5e4da",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "288b5096-1287-45f3-b69b-dd23e9cf0158",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4863852c-ed26-41e1-9d5c-d8bb92175d1d",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5888fe3e-4487-44d5-897a-2da96be8831a",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "70e096b9-9e49-4ed6-873b-a4022073ff18",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "83efbce7-e584-4078-9e57-80a3e6c015ad",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "8c2ccb67-f2b5-4e79-9e9f-52148a15c114",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "3b48f15d-1a21-4ef0-902a-1c234796a00b",
+              "reason": "no_qualified_concept_baseline",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "53380f6f-df67-49fc-b708-afcfaa94d399",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 10,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "有合格样本"
+        },
+        "practice": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "numerator": 27,
+          "denominator": null,
+          "sampleSize": 65,
+          "objectiveAttempts": 64,
+          "writingRevisions": 1,
+          "recordingObservations": 0
+        }
+      }
+    },
+    {
+      "path": "/concept-reviews/5131fa3a-1c0f-4934-b35a-9ebca4101747/results",
+      "status": 422,
+      "result": {
+        "detail": "请先翻卡，再选择真实的人工自评。",
+        "instance": "/api/v1/concept-reviews/5131fa3a-1c0f-4934-b35a-9ebca4101747/results",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:northstar:problem:practice_request",
+        "code": "PRACTICE_REQUEST",
+        "traceId": "9147619b-a17e-4383-bd95-17fe5f41fe5e",
+        "retryable": false,
+        "fieldErrors": []
+      }
+    },
+    {
+      "path": "/teaching/reports",
+      "status": 200,
+      "result": {
+        "asOf": "2026-11-14T00:00:00Z",
+        "policyVersion": "local_evidence_v1",
+        "immediate": {
+          "numerator": 5,
+          "denominator": 5,
+          "sampleSize": 5,
+          "evidenceIds": [
+            "1a71a3e1-309e-4461-9128-8bbf9f1bec32",
+            "2b9e3180-519f-4f09-8bbb-a2764dcc8a73",
+            "4c029184-026f-49d6-8431-2759ff876f57",
+            "6284a2a9-4049-4f1c-97ea-6da26a718a87",
+            "846ecc81-45a4-41d8-844c-971e6d7278fd"
+          ],
+          "evidenceCount": 5,
+          "exclusions": [
+            {
+              "evidenceId": "001c7cca-5d5f-4467-a3ec-d1774e1012ba",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "0dcc9e00-3163-46fd-bcad-8afe460271a5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "121e7e88-49c9-4d82-bd21-c452505ed7d4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "1ab7f7b3-689c-46da-ae21-edb791dfe308",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "1f9b9de1-1865-4b3e-8ea7-cabae0ae4201",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "20f8cf99-d602-4239-8831-b53df46d8b3d",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "2b553a57-7bbc-415d-b845-1adc1ab21aa4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "2d227c88-00a9-498d-ac37-4f42ed6e6c86",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "30d9d200-80fe-4f86-93f4-feba6792ae7f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "34ca54d2-0000-469b-8c2f-f156e176eae5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "35f7af16-7504-456e-8073-27df29de3839",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "3e1a6b6a-5521-471a-8a73-afc6c8a8abef",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "46bc8f3c-d2da-47ab-b832-6c99582c8e40",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "49ea719c-39bc-4b64-9764-8e0409b3250a",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4ae00ab8-8730-40a2-ac37-794e01bc6281",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "565b4552-1ba5-4863-b977-9e1e044764c4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "595118de-0844-4b87-b598-830b474fa1f7",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5dcfed4a-dd3f-4cd3-975a-7c964a17d8b5",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "651cbf30-11bb-4e26-bb3d-847d57200ed8",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "6ec1e40a-16d3-4428-8a9f-61046acbe385",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "6ffed6ee-77fa-4da3-a8af-7a0a8863d67e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "70558af5-2af7-4207-b1e2-c59204922bbc",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "73c4d13c-0870-4e88-87df-cec40854580c",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "77303877-dcf5-43d2-b240-37d7427751a6",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "7c592ac7-cbff-4007-b7b2-0f05020d7801",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "921af9f6-9880-4d99-b733-bdd5a0866345",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "98995bce-d2aa-4735-828a-ef0e8067ee79",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "a3f72efc-85f4-4631-925c-188add703b0e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "a86ba105-8270-44f0-9d49-37b0d32e8e9f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "ab6e4448-9d33-4a30-b2d7-37668d5b3e55",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "af5cea71-264e-4453-b5cb-2cad1c10dfdf",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "b103dec0-96c8-4424-bd5c-f1d7ed81b4a3",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "b684a00a-87d2-40ce-9c42-1c8db8598104",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c39f725d-3a07-4a68-95ec-a96fc2a22885",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c81ad5b7-14ff-4119-a5ba-17d69eb9ebe4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "c88cbe32-3249-4e65-a794-40206ddcbfe4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "cb51396d-3e98-4032-814f-a51c808b56a7",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "cefd7048-3bd6-4216-a64b-d7b8efa0e2f4",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "d2a19c0d-e21a-4a1c-b516-defd6df5ccbd",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "d900494c-e093-4d3b-a0e2-842b54011cb1",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "ded0136d-9184-4f1a-bc41-5755f942f5e0",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "df17fa3e-23f0-4ec8-b496-262b4c6c302f",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "e115f2d1-adfe-43c4-a6bf-37bcc972a1f1",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "e2f932b2-3201-4e14-a7c4-f57ad5cf845e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "edaa9c66-7e13-49d8-978c-90182189d686",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "f82166b3-4d78-48c4-ab15-1c2f03ce16db",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "fcff05da-ae59-44e4-8f6e-863a1441c91e",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "fdec4ac0-a041-442d-a0a4-e3b81ec3d421",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 48,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "有合格样本"
+        },
+        "contact": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "versions": 4,
+          "lessons": 2,
+          "firstAt": "2026-11-13T00:00:00",
+          "latestAt": "2026-11-15T12:56:11.157",
+          "numerator": 4,
+          "denominator": null,
+          "sampleSize": 4,
+          "sourceTypes": [
+            "text_response",
+            "server_observation"
+          ]
+        },
+        "retention": {
+          "24_72h": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 0,
+            "missing": 0
+          },
+          "day7": {
+            "numerator": 0,
+            "denominator": 0,
+            "sampleSize": 0,
+            "evidenceIds": [],
+            "evidenceCount": 0,
+            "exclusions": [],
+            "exclusionCount": 0,
+            "policyVersion": "local_evidence_v1",
+            "asOf": "2026-11-14T00:00:00Z",
+            "status": "未验证",
+            "notDue": 5,
+            "missing": 0
+          }
+        },
+        "manualAssessments": [],
+        "transfer": {
+          "numerator": 1,
+          "denominator": 1,
+          "sampleSize": 1,
+          "evidenceIds": [
+            "46d74023-22d9-4f03-be62-43b636a17e10"
+          ],
+          "evidenceCount": 1,
+          "exclusions": [
+            {
+              "evidenceId": "0d4dbe95-7abd-4d05-8431-3d0e80f5c354",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "15ab2c9f-bf0c-4e95-947e-445a3ce5e4da",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "288b5096-1287-45f3-b69b-dd23e9cf0158",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "4863852c-ed26-41e1-9d5c-d8bb92175d1d",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "5888fe3e-4487-44d5-897a-2da96be8831a",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "70e096b9-9e49-4ed6-873b-a4022073ff18",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "83efbce7-e584-4078-9e57-80a3e6c015ad",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "8c2ccb67-f2b5-4e79-9e9f-52148a15c114",
+              "reason": "repeated_exercise",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "3b48f15d-1a21-4ef0-902a-1c234796a00b",
+              "reason": "no_qualified_concept_baseline",
+              "delaySeconds": null
+            },
+            {
+              "evidenceId": "53380f6f-df67-49fc-b708-afcfaa94d399",
+              "reason": "exposed_or_prompted",
+              "delaySeconds": null
+            }
+          ],
+          "exclusionCount": 10,
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "status": "有合格样本"
+        },
+        "practice": {
+          "policyVersion": "local_evidence_v1",
+          "asOf": "2026-11-14T00:00:00Z",
+          "exclusions": [],
+          "evidenceIds": [],
+          "numerator": 27,
+          "denominator": null,
+          "sampleSize": 65,
+          "objectiveAttempts": 64,
+          "writingRevisions": 1,
+          "recordingObservations": 0
+        }
+      }
+    }
+  ]
+}

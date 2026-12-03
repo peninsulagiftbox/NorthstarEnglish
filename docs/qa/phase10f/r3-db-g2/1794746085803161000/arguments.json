@@ -1,0 +1,7 @@
+{
+  "candidate": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+  "predecessor": "/Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish/.local/phase10f-r3/predecessor.jar",
+  "fixtures": "/Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish/.local/phase10f/samples",
+  "recording": "/Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish/.local/phase10f-r3/synthetic.webm",
+  "java_home": "/Users/wangshiqi/Project/NorthstarEnglish/.local/jdk21/jdk-21.0.12.1+1/Contents/Home"
+}

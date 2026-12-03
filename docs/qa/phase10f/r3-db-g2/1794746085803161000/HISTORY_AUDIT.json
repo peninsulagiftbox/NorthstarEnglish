@@ -1,0 +1,35 @@
+{
+  "b-before": {
+    "status": "HISTORY_SIGNATURE_MATCH_ONLY",
+    "location": "teaching",
+    "requirements": [
+      "Full source history and schema inventory verification",
+      "Validated complete backup including media",
+      "App stopped for migration",
+      "Real Flyway validate before migrate"
+    ],
+    "personalTarget": "TARGET_HISTORY_NOT_VERIFIED"
+  },
+  "c-account-original-success": {
+    "status": "HISTORY_SIGNATURE_MATCH_ONLY",
+    "location": "account",
+    "requirements": [
+      "Full source history and schema inventory verification",
+      "Validated complete backup including media",
+      "App stopped for migration",
+      "Real Flyway validate before migrate"
+    ],
+    "personalTarget": "TARGET_HISTORY_NOT_VERIFIED"
+  },
+  "final-restored": {
+    "status": "HISTORY_SIGNATURE_MATCH_ONLY",
+    "location": "teaching",
+    "requirements": [
+      "Full source history and schema inventory verification",
+      "Validated complete backup including media",
+      "App stopped for migration",
+      "Real Flyway validate before migrate"
+    ],
+    "personalTarget": "TARGET_HISTORY_NOT_VERIFIED"
+  }
+}

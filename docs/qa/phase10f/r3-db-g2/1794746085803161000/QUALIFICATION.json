@@ -1,0 +1,7 @@
+{
+  "schemaColumnConvergence": "PASS",
+  "favoriteFkRejection": "PASS",
+  "equivalentIndexesReused": "PASS",
+  "mediaAndRecordingBytes": "PASS",
+  "restoredHttpRecordingAndIdempotentAttemptAfterAppRestart": "PASS"
+}

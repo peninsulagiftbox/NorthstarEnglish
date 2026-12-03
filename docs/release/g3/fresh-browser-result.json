@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "registered": true,
+  "lesson": true,
+  "audioEnginePlaying": true,
+  "refresh": true,
+  "fiveLayerReport": true,
+  "offlineRecovery": true,
+  "hardware": "PENDING"
+}

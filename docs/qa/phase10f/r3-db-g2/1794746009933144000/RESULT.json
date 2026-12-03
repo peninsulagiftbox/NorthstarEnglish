@@ -1,0 +1,5 @@
+{
+  "DB_INTEGRATION_READY": false,
+  "error": "{'exercise_attempt': 1, 'writing_revision': 1, 'personal_recording': 1, 'concept_review_card': 0}",
+  "TARGET_HISTORY_NOT_VERIFIED": true
+}

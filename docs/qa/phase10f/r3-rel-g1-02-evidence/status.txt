@@ -1,0 +1,41 @@
+ M apps/api/src/main/java/local/northstar/catalog/CatalogReader.java
+ M apps/api/src/main/java/local/northstar/catalog/ContentSeeder.java
+ M apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java
+ M apps/api/src/main/java/local/northstar/exercise/ConceptReviewController.java
+ M apps/api/src/main/java/local/northstar/exercise/ExerciseController.java
+ M apps/api/src/main/java/local/northstar/exercise/QuizReviewController.java
+ M apps/api/src/main/java/local/northstar/exportimport/ExportController.java
+ M apps/api/src/main/java/local/northstar/health/HealthController.java
+ M apps/api/src/main/java/local/northstar/knowledge/ConceptReviewSources.java
+ M apps/api/src/main/java/local/northstar/knowledge/KnowledgeController.java
+ M apps/api/src/main/java/local/northstar/practice/PracticeCommands.java
+ M apps/api/src/main/java/local/northstar/practice/RecordingController.java
+ M apps/api/src/main/java/local/northstar/practice/WritingController.java
+ M apps/api/src/main/java/local/northstar/report/ReportController.java
+ M apps/api/src/main/java/local/northstar/study/StudyController.java
+ M apps/web/src/app/globals.css
+ M apps/web/src/app/login/page.tsx
+ M apps/web/src/components/shell/AppShell.tsx
+ M scripts/data-transfer.py
+ M scripts/grant-study.py
+ M scripts/phase10e_environment.py
+?? apps/api/src/main/java/local/northstar/auth/AuthController.java
+?? apps/api/src/main/java/local/northstar/auth/PasswordHasher.java
+?? apps/api/src/main/java/local/northstar/config/AccountContext.java
+?? apps/api/src/main/resources/db/migration/V014_01__accounts_and_auth_sessions.sql
+?? apps/api/src/test/java/local/northstar/auth/PasswordHasherTest.java
+?? docs/progress/PHASE_10F.md
+?? docs/progress/PHASE_10F_R3_PERF_G1.md
+?? docs/progress/PHASE_10F_R3_REL.md
+?? docs/qa/phase10f/R3_REL_BACKUP_RESTORE.md
+?? docs/qa/phase10f/R3_REL_CAPACITY_ACCEPTANCE.md
+?? docs/qa/phase10f/R3_REL_DB_INTEGRATION.md
+?? docs/qa/phase10f/R3_REL_FINAL_JAR_VERIFICATION.md
+?? docs/qa/phase10f/R3_REL_FINAL_RELEASE_GATE.md
+?? docs/qa/phase10f/R3_REL_FROZEN_CANDIDATE.md
+?? docs/qa/phase10f/R3_REL_FULL_REGRESSION.md
+?? docs/qa/phase10f/R3_REL_PERF_INTAKE_REPORT.md
+?? docs/qa/phase10f/r3-rel-evidence/intake-verification.json
+?? scripts/package-r3-perf-g1.py
+?? scripts/verify-r3-perf-g1.py
+?? scripts/verify-r3-rel-intake.py

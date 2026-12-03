@@ -1,0 +1,6 @@
+{
+  "candidate": "/private/tmp/northstar-r3-rel-g1-integration-20261115",
+  "predecessorSha256": "0f2449885eb7254128c0f6cb09e5fd1d8e289f4dcfa657017edaf23002be8faf",
+  "java": "/Users/wangshiqi/Project/NorthstarEnglish/.local/jdk21/jdk-21.0.12.1+1/Contents/Home/bin/java",
+  "campaign": "northstar-r3-db-g2-1794746085803161000"
+}

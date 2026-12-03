@@ -1,0 +1,212 @@
+[
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/CatalogController.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/ContentImport.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/ContentImportCli.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/ContentPublication.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/catalog/CoreContent.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/common/ApiProblems.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/config/LocalAccessFilter.java",
+    "kind": "both-changed",
+    "origin": "performance"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/exportimport/ExportController.java",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/practice/RecordingController.java",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/report/ReportController.java",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/main/java/local/northstar/study/StudyController.java",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/DatabaseIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/AudioIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/CatalogIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/ContentImportIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/ContentImportRecoveryIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/ContentPublicationIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/catalog/MultiCourseIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/exercise/ExerciseIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/exercise/QuizAtomicIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/exercise/QuizReviewIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/exercise/QuizScaleIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/exercise/ReadingIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/knowledge/ConceptReviewIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/knowledge/KnowledgeSourcesIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/practice/PracticeIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/report/QuizReportR1IntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/report/ReportExportIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/api/src/test/java/local/northstar/study/StudyIntegrationTest.java",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/app/login/page.tsx",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/components/CatalogPages.tsx",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/components/LearningReport.tsx",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/components/exercises/DictationEditor.tsx",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/components/lesson/LessonWorkspace.tsx",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/components/shell/AppShell.tsx",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/lib/api/catalog.ts",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/lib/persistence/db.ts",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "apps/web/src/lib/state/LessonProvider.tsx",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "scripts/data-transfer.py",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "scripts/grant-study.py",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "scripts/northstar-content.py",
+    "kind": "receiver=base",
+    "origin": "prerequisite"
+  },
+  {
+    "path": "scripts/phase10e_environment.py",
+    "kind": "both-changed",
+    "origin": "prerequisite"
+  }
+]

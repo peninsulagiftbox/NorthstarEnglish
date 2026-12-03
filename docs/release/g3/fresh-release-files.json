@@ -1,0 +1,22 @@
+{
+  "database/fresh-install/V000__project_identity.sql": "d4509d9ded5dc6166bcc0b11cad2c2356a9c26e22d290633ac88cb7e7cdb6273",
+  "scripts/g3/Backup.command": "667e4589ee9dd779550ab48b4e76dc19cb53c91b9063187eb3826add052b8a60",
+  "scripts/g3/FreshMigrate.java": "deda2cfb157a3b52b8dde08f2267ae0930a8b381ec1e43683b88003bdbfb4460",
+  "scripts/g3/Install.command": "0ec55d96249d698033f21ec928db52ae86ebd4f93a3be2432a09af695659b1a7",
+  "scripts/g3/Logs.command": "1a3b236465105330a0875b025f4e29d71e33ae5d7219ec164c2b8ece186266e5",
+  "scripts/g3/Restore.command": "b0ad6c98c013b572af81f2323d2049c760b63dcf9ffd635c820c0b782c96da40",
+  "scripts/g3/Start.command": "1a696872e49c2a6d19b5946581b5b40fb4c1a25df3bda92cc6838ac7150bf9ab",
+  "scripts/g3/Status.command": "82103666beccc0dea285a3d0b8a69ea0f843e09aab885084ca62ad2c206df0fa",
+  "scripts/g3/Stop.command": "19e3ee568409af4d7947a478b782158ca82181be21a88fd174ff861c6dd99bbe",
+  "scripts/g3/browser-smoke.py": "2655e0da30224b44ca5d92ec70c3e625ecba6566eeb5255214fca2eccdb2576c",
+  "scripts/g3/check-fresh-constraints.py": "8c82b0d89e9631ea72c416d9e1ef1586277ab307a63f79dcaea4ecaef7986a1d",
+  "scripts/g3/fresh-browser-smoke.py": "526849047eeed6c90eaa3ba724d294ac2abb9c39c0058e5cb47edc0aebeaee09",
+  "scripts/g3/fresh-install-rehearsal.py": "c1cc3e964bf5ec5c5275525733a3e2bc2b6b83e2f1ce3f5c4ec95b6b4f8ec859",
+  "scripts/g3/fresh-route.py": "8e15cee799fc98b148eb67ca695b288d07d5e656d7f0184dd627b99b757ec978",
+  "scripts/g3/operations-rehearsal.py": "7aef03d823e510d4eeddc1eed28df1e83d62449175f01eb9c04701786bc03ec4",
+  "scripts/g3/package-evidence.py": "c0924c60fbb2662f62623899cd7dac28d2fe1cc73a7eb759a8292c57bb0e5957",
+  "scripts/g3/package-fresh-evidence.py": "547f2eecdb596a26b85f9595876445deae267eecc79f14693775f1ca525bb95f",
+  "scripts/g3/personal-beta.py": "ad285fefa07f9c00d8d109335c2c07d411ba39c2cb53db13c0e02fac2f0f0240",
+  "scripts/g3/rehearse.py": "2b8c2fc80d8741fac4b8a8c0d5385125f3d86b206dddf1af26bcc646c72963a4",
+  "scripts/g3/service-runner.py": "7ce28ab011884872cfcb5a2911f102015302a160552347297f52fd532c3d7451"
+}

@@ -1,0 +1,36 @@
+worktree /Users/wangshiqi/Project/NorthstarEnglish
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+branch refs/heads/main
+
+worktree /private/tmp/northstar-r3-perf-g1-20261115-02
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/northstar-10d-qa/NorthstarEnglish
+HEAD ff0dbe1f8b89a1817c2f5a0e7ba0755d5f971188
+branch refs/heads/test/10d-qa
+
+worktree /Users/wangshiqi/.codex/worktrees/phase10e-r1/NorthstarEnglish
+HEAD 76f57d6e07c28830361d1b8c48597fd550a2b8d4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/phase10f-learning-loop/NorthstarEnglish
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/phase10f-r1/NorthstarEnglish
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/phase10f-r2/NorthstarEnglish
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/phase10f-r3/NorthstarEnglish
+HEAD 97e49775feba88eaba8d9bd40dd1a000ef8d92f4
+detached
+
+worktree /Users/wangshiqi/.codex/worktrees/worktree-10d-d02-qa/NorthstarEnglish
+HEAD 0edba8a5f3f44083600ccba4e1f173a805097ba7
+branch refs/heads/codex/qa-d02-r5-retest
+

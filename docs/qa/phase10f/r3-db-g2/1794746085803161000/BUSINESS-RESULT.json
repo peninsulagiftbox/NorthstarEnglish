@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "groups": [
+    "businesstest",
+    "teachingtest",
+    "accounttest"
+  ]
+}

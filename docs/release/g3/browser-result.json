@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "candidate": {
+    "manifestSha256": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+    "sourceFiles": 667,
+    "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+    "webBuildId": "aBTmXloOWxhDVxC7oGAjD"
+  },
+  "scope": "synthetic Chrome; not Safari/hardware",
+  "checks": {
+    "passed": true,
+    "register": true,
+    "catalog": true,
+    "refresh": true,
+    "offlineRecovery": true,
+    "logout401": true
+  },
+  "screenshot": "output/playwright/g3/chrome-courses.png",
+  "ports": {
+    "web": 3196,
+    "api": 51782,
+    "mysql": 56360
+  },
+  "privateEvidence": ".local/g3/1794809260977942000/evidence"
+}

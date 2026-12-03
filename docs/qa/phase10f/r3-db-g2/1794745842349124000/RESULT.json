@@ -1,0 +1,5 @@
+{
+  "DB_INTEGRATION_READY": false,
+  "error": "0006-flyway-a-unexecuted-013.04 failed; /Users/wangshiqi/Project/NorthstarEnglish/docs/qa/phase10f/r3-db-g2/1794745842349124000/0006-flyway-a-unexecuted-013.04.log",
+  "TARGET_HISTORY_NOT_VERIFIED": true
+}

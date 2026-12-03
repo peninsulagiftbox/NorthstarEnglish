@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "decision": "FRESH_PERSONAL_INSTALL_CONFIRMED",
+  "candidate": {
+    "manifestSha256": "ff0c58b8075471ff1f3d288f5224024a23e28925b3a18162490dea060e44a5d9",
+    "sourceFiles": 667,
+    "jarSha256": "cd2631fccf0e56da55b0ecdbcb23679638a31c0476e7831d419a24e80426ab88",
+    "webBuildId": "aBTmXloOWxhDVxC7oGAjD"
+  },
+  "campaign": "northstar-g3-fresh-1794819216142694000",
+  "deploymentAuthorization": "NOT_GRANTED",
+  "personalBeta": "NOT_YET",
+  "beforeBootstrap": {
+    "tables": 0,
+    "flywayHistory": false
+  },
+  "bootstrap": {
+    "status": "PASS",
+    "migrations": 71,
+    "first": "000",
+    "last": "019.03",
+    "route": "V000 + G2 teaching only"
+  },
+  "v019Indexes": [
+    "idx_attempt_owner_exercise\towner_key,exercise_id",
+    "idx_attempt_owner_report\towner_key,id,correct",
+    "idx_context_purpose_baseline\tpurpose,baseline_attempt_id"
+  ],
+  "schema": {
+    "status": "PASS",
+    "tables": 80,
+    "requiredTables": [
+      "user_account",
+      "auth_session",
+      "learning_plan",
+      "learning_step",
+      "learning_task",
+      "plan_instance",
+      "step_progress",
+      "task_evidence",
+      "attempt_context",
+      "assessment_session",
+      "assessment_submission",
+      "output_submission",
+      "output_assessment",
+      "exercise_attempt",
+      "quiz_run",
+      "writing_revision",
+      "review_result",
+      "personal_recording"
+    ],
+    "metadata": {
+      "columns": {
+        "rows": 593,
+        "rawTsvLines": 593,
+        "sha256": "947be41ee524676c6f6b96a71ba91aace13c8d0b16487d043c36a4977b3917ad"
+      },
+      "constraints": {
+        "rows": 423,
+        "rawTsvLines": 423,
+        "sha256": "b4721e5a33d7ace758320541f70edc68cf7385dd53eb279b3240432dd872a55c"
+      },
+      "triggers": {
+        "rows": 65,
+        "rawTsvLines": 158,
+        "sha256": "9e5f344b4a696ed104adf7b3e221f221e5e4293ebbb94d3e8ca4751880e348f9"
+      }
+    }
+  },
+  "http": {
+    "account": true,
+    "accountIsolation": true,
+    "dictationIdempotency": true,
+    "quiz": true,
+    "writing": true,
+    "syntheticRecording": true,
+    "recordingBytes": true,
+    "syntheticPlaybackAndSelfRating": true,
+    "review": true,
+    "teachingAssessment": true,
+    "fiveLayerReport": true,
+    "retention": "not due; no manufactured score"
+  },
+  "backupBytes": 2225299,
+  "restart": "PASS",
+  "repeatedMigration": "PASS_NO_CHANGE",
+  "independentRestore": "PASS",
+  "composeStartStop": "PASS",
+  "exactComparison": {
+    "status": "PASS",
+    "tables": 79,
+    "cells": 8674,
+    "ownerMapping": null
+  },
+  "foreignKeys": {
+    "status": "PASS",
+    "foreignKeys": 147
+  },
+  "backupSha256": {
+    "fresh-backup.sql": "fb6ee2aa54f2139329c1b4af833a769e64cbdbe54e99f84e6b9d18415070d97c",
+    "fresh-backup-triggers.sql": "c5fd2a555547e804fd805d2b6c5b30aaec05045f4d7dca87235a87a683228499",
+    "fresh-backup-media.zip": "30265281d51fa3d95adb4e6603054bd0c9982875e08823b9007e9edb3d914b20",
+    "fresh-backup-recordings.zip": "aab752d54184a2fa6677cc44e95986398a7b0b6d6e73ba3f327ebc4a9e2c54f5"
+  },
+  "routeManifestSha256": "40a6bcc59aac0f58db25459c1cdecb716b8c15a38d911a58eb186a267adc37d9",
+  "privateEvidence": ".local/g3/1794819216142694000/evidence"
+}

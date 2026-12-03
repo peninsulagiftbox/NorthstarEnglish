@@ -1,0 +1,43 @@
+{
+  "docker": {
+    "exitCode": 0,
+    "output": "8319705088"
+  },
+  "containers": {
+    "exitCode": 0,
+    "output": "2b376d37a5ab ghcr.io/tencent/loopforge:0.3.8 Up 2 hours (healthy)\n03a908d0fa78 mysql:8.4 Up 3 hours (healthy)\n5c618892af03 mysql:8.4.9 Up 3 days\nf39f190e5bb7 mysql:8.4.9 Up 3 days\nfa1ecec3b18d mysql:8.4.9 Up 3 days\n07a7f1a91116 mysql:8.4.9 Up 3 days\n7e51c1caf123 mysql:8.4.9 Up 3 days\nb00f348f948a mysql:8.4.9 Up 3 days\nfba45b9f6e72 redis:7-alpine Up 2 days (healthy)\n2c7905597e5e pgvector/pgvector:pg16 Up 2 days (healthy)"
+  },
+  "memory": {
+    "exitCode": 0,
+    "output": "31.12MiB / 7.748GiB\n547.9MiB / 7.748GiB\n382.1MiB / 7.748GiB\n306.9MiB / 7.748GiB\n424.6MiB / 7.748GiB\n72.68MiB / 7.748GiB\n199.9MiB / 7.748GiB\n363.9MiB / 7.748GiB\n5.133MiB / 7.748GiB\n151.7MiB / 7.748GiB"
+  },
+  "swap": {
+    "exitCode": 0,
+    "output": "vm.swapusage: total = 9216.00M  used = 8652.50M  free = 563.50M  (encrypted)"
+  },
+  "hostMemory": {
+    "exitCode": 0,
+    "output": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 6478 \nPages purgeable: 436 \nPages purged: 161196660 \n\nSwap I/O:\nSwapins: 3029439 \nSwapouts: 4111296 \n\nPage Q counts:\nPages active: 214010 \nPages inactive: 208602 \nPages speculative: 4463 \nPages throttled: 0 \nPages wired down: 194881 \n\nCompressor Stats:\nPages used by compressor: 383749 \nPages decompressed: 432238568 \nPages compressed: 477458247 \n\nFile I/O:\nPageins: 63493566 \nPageouts: 257854 \n\nSystem-wide memory free percentage: 42%"
+  },
+  "disk": {
+    "exitCode": 0,
+    "output": "Filesystem   1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on\n/dev/disk3s5   482797652 430925728  17753944    97% 4387216 177539440    2%   /System/Volumes/Data"
+  },
+  "node": {
+    "exitCode": 0,
+    "output": "v22.23.2"
+  },
+  "ports": {
+    "3100": "FREE",
+    "51782": "FREE",
+    "3308": "FREE"
+  },
+  "freeBytes": 18180038656,
+  "formalRootExists": false,
+  "peakBudget": {
+    "artifactBytes": 527447197,
+    "requiredFreeBytes": 11792312634,
+    "actualFreeBytes": 18179956736,
+    "dockerMemoryBytes": 8319705088
+  }
+}
